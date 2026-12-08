@@ -1,7 +1,29 @@
+<a class="skip-link" href="#main">Vai al contenuto</a>
+
 <header class="topbar">
   <a class="brand" routerLink="/">SideQuest</a>
+
+  <button type="button" class="menu-toggle" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()"
+          aria-controls="main-nav" aria-label="Apri o chiudi il menu">
+    <span aria-hidden="true">&#9776;</span>
+  </button>
+
+  <nav id="main-nav" class="nav" [class.open]="menuOpen()" aria-label="Navigazione principale">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Missioni</a>
+
+    @if (session.user(); as user) {
+      @if (session.isAdmin()) {
+        <a routerLink="/admin/users" routerLinkActive="active">Utenti</a>
+      }
+      <a routerLink="/profile" routerLinkActive="active" data-testid="nav-profile">{{ user.nickname }}</a>
+      <button type="button" class="link-button" (click)="logout()" data-testid="nav-logout">Esci</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active" data-testid="nav-login">Accedi</a>
+      <a routerLink="/register" routerLinkActive="active" class="cta">Registrati</a>
+    }
+  </nav>
 </header>
 
-<main class="content">
+<main id="main" class="content">
   <router-outlet />
 </main>

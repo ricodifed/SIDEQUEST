@@ -1,0 +1,122 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { toApiError } from '../../core/api-error';
+import { AdminUser, PageResponse, Role } from '../../core/models';
+import { SessionService } from '../../core/session.service';
+
+@Component({
+  selector: 'app-admin-users',
+  imports: [FormsModule],
+  template: `
+    <h1>Gestione utenti</h1>
+
+    <form class="toolbar" (ngSubmit)="search(0)" role="search">
+      <input type="search" name="q" [(ngModel)]="query" placeholder="Cerca per email o nickname"
+             aria-label="Cerca utenti" data-testid="admin-search" />
+      <button type="submit" class="btn">Cerca</button>
+    </form>
+
+    @if (error()) {
+      <p class="alert error" role="alert">{{ error() }}</p>
+    }
+
+    @if (page(); as p) {
+      <ul class="user-list" data-testid="admin-user-list">
+        @for (u of p.items; track u.id) {
+          <li class="card user-row" [class.disabled]="!u.enabled">
+            <div class="who">
+              <strong>{{ u.nickname }}</strong>
+              <span class="muted">{{ u.email }}</span>
+            </div>
+            <label class="inline">
+              <span class="sr-only">Ruolo di {{ u.nickname }}</span>
+              <select [ngModel]="u.role" (ngModelChange)="changeRole(u, $event)" [name]="'role-' + u.id"
+                      [disabled]="isSelf(u) || busyId() === u.id">
+                @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+              </select>
+            </label>
+            <button type="button" class="btn small" [class.danger]="u.enabled" (click)="toggle(u)"
+                    [disabled]="isSelf(u) || busyId() === u.id">
+              {{ u.enabled ? 'Disabilita' : 'Riabilita' }}
+            </button>
+          </li>
+        } @empty {
+          <li class="muted">Nessun utente trovato.</li>
+        }
+      </ul>
+
+      @if (p.totalPages > 1) {
+        <nav class="pager" aria-label="Pagine">
+          <button class="btn small" (click)="search(p.page - 1)" [disabled]="p.page === 0">Precedente</button>
+          <span>Pagina {{ p.page + 1 }} di {{ p.totalPages }}</span>
+          <button class="btn small" (click)="search(p.page + 1)" [disabled]="p.page + 1 >= p.totalPages">Successiva</button>
+        </nav>
+      }
+    }
+  `,
+  styles: `
+    .toolbar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .toolbar input { flex: 1; }
+    .user-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+    .user-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
+    .user-row.disabled { opacity: 0.6; }
+    .who { display: flex; flex-direction: column; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+    .pager { display: flex; align-items: center; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
+  `,
+})
+export class AdminUsers implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly session = inject(SessionService);
+
+  protected readonly roles: Role[] = ['USER', 'MODERATOR', 'ADMIN'];
+  protected query = '';
+  protected readonly page = signal<PageResponse<AdminUser> | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly busyId = signal<number | null>(null);
+
+  ngOnInit(): void {
+    void this.search(0);
+  }
+
+  protected isSelf(u: AdminUser): boolean {
+    return u.id === this.session.user()?.id;
+  }
+
+  protected async search(pageIndex: number): Promise<void> {
+    this.error.set(null);
+    let params = new HttpParams().set('page', pageIndex).set('size', 20);
+    if (this.query.trim()) {
+      params = params.set('q', this.query.trim());
+    }
+    try {
+      this.page.set(await firstValueFrom(this.http.get<PageResponse<AdminUser>>('/api/admin/users', { params })));
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+    }
+  }
+
+  protected changeRole(u: AdminUser, role: Role): Promise<void> {
+    return this.update(u, `/api/admin/users/${u.id}/role`, { role });
+  }
+
+  protected toggle(u: AdminUser): Promise<void> {
+    return this.update(u, `/api/admin/users/${u.id}/enabled`, { enabled: !u.enabled });
+  }
+
+  private async update(u: AdminUser, url: string, body: object): Promise<void> {
+    this.busyId.set(u.id);
+    this.error.set(null);
+    try {
+      const updated = await firstValueFrom(this.http.patch<AdminUser>(url, body));
+      this.page.update((p) => p && { ...p, items: p.items.map((x) => (x.id === updated.id ? updated : x)) });
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+      // Ripristina il valore mostrato con quello reale del server.
+      this.page.update((p) => p && { ...p, items: [...p.items] });
+    } finally {
+      this.busyId.set(null);
+    }
+  }
+}
