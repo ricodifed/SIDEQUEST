@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 9 di 11**. Il nucleo R01–R06 è completo: account e amministrazione, creazione delle missioni, esplorazione con mappa, accettazione con timer lato server, prove ed esiti, area personale con notifiche in tempo reale. Le fasi successive riguardano rifinitura, test end-to-end e documentazione.
+> Stato: **Fase 10 di 11**. Il nucleo R01–R06 è completo: account e amministrazione, creazione delle missioni, esplorazione con mappa, accettazione con timer lato server, prove ed esiti, area personale con notifiche in tempo reale. Le fasi successive riguardano rifinitura, test end-to-end e documentazione.
 
 ## Funzionalità realizzate
 
@@ -92,20 +92,65 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 ## Test
 
-Backend: unit test e test d'integrazione con PostgreSQL in Testcontainers (serve Docker in esecuzione).
+| Livello | Strumento | Quanti | Cosa copre |
+|---|---|---|---|
+| Unità | JUnit 5 (test parametrizzati) | 148 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 52 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 14 | Gestione errori, validazioni lato client, utilità |
+| End-to-end | Playwright (Chromium) | 15 | Flussi completi nel browser contro lo stack Docker |
+
+### Backend
+
+Serve Docker in esecuzione (Testcontainers avvia PostgreSQL).
 
 ```bash
 cd backend
-./mvnw verify
+./mvnw verify            # test + report di copertura in target/site/jacoco
 ```
 
-Frontend:
+Senza JDK installato si possono eseguire in un container (da Windows/PowerShell, dalla cartella del progetto):
+
+```powershell
+docker run --rm -v "${PWD}ackend:/app" -v sidequest-m2:/root/.m2 -v //var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -w /app maven:3.9-eclipse-temurin-21 sh ./mvnw -B verify '-Djacoco.execFile=/tmp/jacoco.exec'
+```
+
+`-Djacoco.execFile=/tmp/jacoco.exec` tiene il file di copertura fuori dalla cartella montata: su Docker Desktop la sua scrittura byte per byte rallentava la chiusura dei test di 30 secondi.
+
+### Frontend
 
 ```bash
 cd frontend
 npm ci
 npx ng test --watch=false
 ```
+
+### End-to-end (Playwright)
+
+Con lo stack avviato (`docker compose up -d`), un container con Playwright e Chromium esegue i test contro il frontend:
+
+```bash
+docker compose --profile e2e run --rm e2e
+```
+
+Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti e le proprie missioni tramite l'API, quindi i test sono indipendenti tra loro e dai dati demo.
+
+| # | Scenario | Requisito | Tipo |
+|---|---|---|---|
+| 1 | Un visitatore anonimo cerca una missione e ne apre il dettaglio | R03 | positivo |
+| 2 | Gli obiettivi di una missione segreta non arrivano al browser prima dell'accettazione (pagina e risposta HTTP) | R03, TECWEB 4 | **negativo** |
+| 3 | La mappa mostra le missioni georeferenziate con attribuzione OpenStreetMap e popup | R03, TECWEB 5 | positivo |
+| 4 | La registrazione segnala i campi non validi, poi apre la sessione con cookie non leggibile da JavaScript | R01 | negativo + positivo |
+| 5 | Una pagina protetta porta al login, che rifiuta la password sbagliata e poi riporta alla pagina | R01 | **negativo** |
+| 6 | L'autore crea una missione segreta dall'editor (bloccato senza risposta attesa) e la pubblica | R02 | positivo |
+| 7 | Risposta automatica sbagliata, poi corretta, poi chiusura con punteggio | R04, R05 | positivo |
+| 8 | Il conto alla rovescia di una missione segreta non riparte ricaricando la pagina | R04 | **negativo** |
+| 9 | Il partecipante abbandona la missione | R05 | positivo |
+| 10 | Foto inviata dal partecipante, approvata dall'autore; il partecipante vede l'esito senza ricaricare | R05, R06 | positivo |
+| 11 | L'autore riceve in tempo reale la notifica di accettazione | R06, TECWEB 6 | positivo |
+| 12 | Un utente normale non entra nell'area admin (interfaccia e API) e un anonimo non crea missioni | R01 | **autorizzativo** |
+| 13 | Un utente non vede la partecipazione di un altro e non accetta la propria missione | R04 | **autorizzativo** |
+| 14 | Un account disabilitato dall'admin perde subito la sessione | R01 | **autorizzativo** |
+| 15 | Su schermo da 375 px menu, elenco e mappa funzionano senza scorrimento orizzontale | TECWEB 1 | positivo |
 
 ## Sviluppo locale
 
@@ -123,12 +168,12 @@ Per lanciare il backend fuori da Compose, esponi la porta 5432 di postgres o imp
 backend/    Spring Boot 3.5 (Java 21), Flyway, Spring Security
 frontend/   Angular 22 (standalone components), Leaflet
 docs/       traccia, assunzioni (docs/ASSUNZIONI.md)
-e2e/        test Playwright (fase 10)
+e2e/        test end-to-end Playwright
 ```
 
 ## Tecnologie
 
-Java 21, Spring Boot 3.5, Spring Data JPA, Spring Security, Flyway, springdoc-openapi, PostgreSQL 17, Angular 22, Leaflet, nginx, Docker Compose, JUnit 5, Testcontainers.
+Java 21, Spring Boot 3.5, Spring Data JPA, Spring Security, Flyway, springdoc-openapi, PostgreSQL 17, Angular 22, Leaflet, nginx, Docker Compose, JUnit 5, Testcontainers, JaCoCo, Vitest, Playwright.
 
 ## Qualità (opzionale)
 
