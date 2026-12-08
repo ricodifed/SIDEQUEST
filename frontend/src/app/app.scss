@@ -87,6 +87,36 @@
   cursor: pointer;
 }
 
+.banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-weight: 600;
+
+  &.offline {
+    background: #fff4d6;
+    color: #7a5200;
+  }
+
+  &.error {
+    background: #fdecea;
+    color: var(--sq-danger);
+  }
+
+  button {
+    background: none;
+    border: 0;
+    font-size: 1.25rem;
+    color: inherit;
+    cursor: pointer;
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
 .content {
   flex: 1;
   width: 100%;

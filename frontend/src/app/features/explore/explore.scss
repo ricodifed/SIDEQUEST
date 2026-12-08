@@ -1,16 +1,35 @@
 .filters {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.options-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.75rem;
-  align-items: flex-end;
-  margin-bottom: 1rem;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
 
-  .grow {
-    flex: 1 1 16rem;
-  }
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
 
-  .field {
-    margin-bottom: 0.75rem;
+  select {
+    width: auto;
   }
 }
 
@@ -19,7 +38,6 @@
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  margin-bottom: 0.75rem;
 
   input {
     width: auto;
@@ -27,10 +45,15 @@
   }
 }
 
-.filter-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+.link-reset {
+  background: none;
+  border: 0;
+  color: var(--sq-primary);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  margin-left: auto;
 }
 
 .view-switch {

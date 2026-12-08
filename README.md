@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 8 di 11**. Il nucleo R01–R06 è completo: account e amministrazione, creazione delle missioni, esplorazione con mappa, accettazione con timer lato server, prove ed esiti, area personale con notifiche in tempo reale. Le fasi successive riguardano rifinitura, test end-to-end e documentazione.
+> Stato: **Fase 9 di 11**. Il nucleo R01–R06 è completo: account e amministrazione, creazione delle missioni, esplorazione con mappa, accettazione con timer lato server, prove ed esiti, area personale con notifiche in tempo reale. Le fasi successive riguardano rifinitura, test end-to-end e documentazione.
 
 ## Funzionalità realizzate
 
@@ -34,6 +34,11 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
 - **R06 – Area personale e notifiche**
   - Area personale con punti totali, missioni in corso e concluse, missioni create e ultime notifiche.
   - Notifiche per accettazione, prove da revisionare, esito della revisione, completamento, scadenza, abbandono e archiviazione. Arrivano in tempo reale (Server-Sent Events: campanella con contatore e avviso a comparsa) senza ricaricare la pagina, e restano consultabili nella pagina "Notifiche".
+
+- **Trasversali**
+  - Interfaccia responsive (menu a tendina su mobile, elenco e mappa alternati su schermi stretti).
+  - Errori delle API sempre in formato Problem Details con codice stabile; messaggi comprensibili nell'interfaccia, banner quando si è offline, pagina 404.
+  - Intestazioni di sicurezza e Content Security Policy servite da nginx.
 
 Le decisioni di progetto e i rischi residui sono in [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md).
 

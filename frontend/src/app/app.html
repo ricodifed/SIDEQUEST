@@ -33,6 +33,18 @@
   </nav>
 </header>
 
+@if (!status.online()) {
+  <div class="banner offline" role="status" data-testid="offline-banner">
+    Sei offline: le modifiche non verranno salvate finche' la connessione non torna.
+  </div>
+}
+@if (status.unexpectedError()) {
+  <div class="banner error" role="alert">
+    Si e' verificato un errore imprevisto. Se qualcosa non funziona, ricarica la pagina.
+    <button type="button" (click)="status.unexpectedError.set(false)" aria-label="Chiudi avviso">&times;</button>
+  </div>
+}
+
 <main id="main" class="content">
   <router-outlet />
 </main>

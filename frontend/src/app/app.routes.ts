@@ -80,5 +80,5 @@ export const routes: Routes = [
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers),
   },
-  { path: '**', redirectTo: '' },
+  { path: '**', title: 'Pagina non trovata - SideQuest', loadComponent: () => import('./features/not-found').then((m) => m.NotFound) },
 ];

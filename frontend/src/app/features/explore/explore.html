@@ -1,28 +1,28 @@
 <h1>Esplora le missioni</h1>
 
 <form class="filters card" (ngSubmit)="applyFilters()" role="search" aria-label="Filtra le missioni">
-  <label class="field grow">
-    <span>Cerca</span>
-    <input type="search" name="q" [(ngModel)]="text" placeholder="Titolo, descrizione o luogo"
+  <div class="search-row">
+    <label class="sr-only" for="explore-q">Cerca</label>
+    <input id="explore-q" type="search" name="q" [(ngModel)]="text" placeholder="Cerca per titolo, descrizione o luogo"
            maxlength="100" data-testid="explore-search" />
-  </label>
-  <label class="field">
-    <span>Categoria</span>
-    <select name="category" [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()" data-testid="explore-category">
-      <option value="">Tutte</option>
-      @for (c of categories; track c) { <option [value]="c">{{ categoryLabels[c] }}</option> }
-    </select>
-  </label>
-  @if (session.isAuthenticated()) {
-    <label class="check">
-      <input type="checkbox" name="available" [(ngModel)]="onlyAvailable" (ngModelChange)="applyFilters()"
-             data-testid="explore-available" />
-      Solo quelle che posso accettare
-    </label>
-  }
-  <div class="filter-actions">
     <button type="submit" class="btn primary">Cerca</button>
-    <button type="button" class="btn" (click)="resetFilters()">Azzera</button>
+  </div>
+  <div class="options-row">
+    <label class="inline-field">
+      <span>Categoria</span>
+      <select name="category" [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()" data-testid="explore-category">
+        <option value="">Tutte</option>
+        @for (c of categories; track c) { <option [value]="c">{{ categoryLabels[c] }}</option> }
+      </select>
+    </label>
+    @if (session.isAuthenticated()) {
+      <label class="check">
+        <input type="checkbox" name="available" [(ngModel)]="onlyAvailable" (ngModelChange)="applyFilters()"
+               data-testid="explore-available" />
+        Solo quelle che posso accettare
+      </label>
+    }
+    <button type="button" class="link-reset" (click)="resetFilters()">Azzera filtri</button>
   </div>
 </form>
 

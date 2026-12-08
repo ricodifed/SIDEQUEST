@@ -24,6 +24,7 @@ import { MissionsMap } from '../../shared/missions-map';
     .secret-box { border: 2px dashed var(--sq-primary); background: #f3f0fa; }
     app-missions-map { height: 260px; }
     .stack { display: grid; gap: 1rem; }
+    .conditions { margin-top: 1rem; }
     .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
     .full { flex-basis: 100%; margin: 0; }
   `,

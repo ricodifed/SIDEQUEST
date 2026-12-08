@@ -60,6 +60,8 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | S11 | Dati personali modificabili: nickname (unico, senza distinzione maiuscole/minuscole), nome, cognome, presentazione, password (serve quella attuale). L'email non si modifica. | L'email identifica l'account per il login; cambiarla richiederebbe una verifica via posta, fuori dal perimetro. |
 | S12 | Il controllo dei ruoli e' doppio: per prefisso di URL nella configurazione di Spring Security e di nuovo nei service. Le guardie Angular servono solo all'interfaccia. | Un service richiamato da un nuovo endpoint resta protetto. |
 | S13 | Il `returnUrl` del login accetta solo percorsi interni che iniziano con una sola `/`. | Evita redirect verso siti esterni (open redirect). |
+| S14 | nginx invia una Content Security Policy (script solo dallo stesso sito, immagini esterne solo dai tile di OpenStreetMap, chiamate di rete solo verso la stessa origine, niente iframe) e le intestazioni `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`. Il CSS critico inline di Angular e' disattivato perche' richiederebbe uno script inline. | Riduce l'impatto di un eventuale XSS e il clickjacking. Gli stili inline restano ammessi perche' li usano Angular e Leaflet. |
+| S15 | Ogni errore delle API e' un Problem Details con stato corretto: anche gli errori generati da Spring prima dei controller (Content-Type non supportato, parametri non validi) rispondono 4xx e non 500. Gli errori interni non espongono dettagli. | Il front-end puo' sempre mostrare un messaggio comprensibile. |
 
 ### Rischi residui (S1-S4)
 
@@ -76,6 +78,15 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 |---|-----------|-------------|
 | A1 | Package per funzionalita' (`auth`, `user`, `mission`, `participation`, `notification`, `common`), ognuno con `api`, `domain`, `service`, `repository`. | Ogni requisito ha un posto preciso; i pacchetti opzionali si aggiungeranno come nuovi package. |
 | A2 | Le dipendenze tra package vanno in un solo verso: `participation` dipende da `mission`, non il contrario. Quando `mission` deve sapere se ci sono partecipanti usa l'interfaccia `MissionUsage`, implementata in `participation`. | Inversione delle dipendenze: niente cicli tra package, moduli sostituibili e testabili. |
+
+## Interfaccia
+
+| # | Decisione | Motivazione |
+|---|-----------|-------------|
+| U1 | Layout responsive con breakpoint a 640 px (menu a tendina) e 860 px (Esplora: elenco e mappa alternati); controlli toccabili di almeno 44 px. | Tutti i flussi usabili su mobile (requisito TECWEB 1). |
+| U2 | Banner quando il browser e' offline (`navigator.onLine` ed eventi `online`/`offline`); gli errori di rete delle richieste mostrano "Impossibile contattare il server". | Gestione degli errori di rete visibile all'utente. |
+| U3 | Errori JavaScript imprevisti: messaggio generico all'utente e dettaglio in console. Se dopo un aggiornamento la scheda chiede file non piu' esistenti, la pagina si ricarica da sola (al massimo una volta al minuto). | Nessuna interfaccia bloccata senza spiegazioni. |
+| U4 | Indirizzi inesistenti mostrano una pagina "non trovata" invece di reindirizzare in silenzio. | L'utente capisce che il link e' sbagliato. |
 
 ## Dati demo
 
