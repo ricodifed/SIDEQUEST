@@ -18,6 +18,8 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
 
     boolean existsByMissionId(Long missionId);
 
+    long countByMissionId(Long missionId);
+
     List<Participation> findByParticipantIdOrderByAcceptedAtDesc(Long participantId);
 
     List<Participation> findByMissionIdOrderByAcceptedAtDesc(Long missionId);

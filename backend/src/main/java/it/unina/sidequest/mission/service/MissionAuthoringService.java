@@ -1,0 +1,100 @@
+package it.unina.sidequest.mission.service;
+
+import it.unina.sidequest.auth.security.SessionUser;
+import it.unina.sidequest.common.api.ApiException;
+import it.unina.sidequest.mission.api.MissionAuthoringDtos.AuthorMissionSummary;
+import it.unina.sidequest.mission.api.MissionAuthoringDtos.AuthorMissionView;
+import it.unina.sidequest.mission.api.MissionAuthoringDtos.MissionRequest;
+import it.unina.sidequest.mission.domain.Mission;
+import it.unina.sidequest.mission.repository.MissionRepository;
+import it.unina.sidequest.user.domain.User;
+import it.unina.sidequest.user.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.util.List;
+
+/**
+ * Casi d'uso dell'autore (R02). Le regole sul contenuto e sugli stati sono nel dominio
+ * ({@link Mission}); qui si caricano i dati e si controlla chi sta agendo.
+ */
+@Service
+public class MissionAuthoringService {
+
+    private final MissionRepository missions;
+    private final MissionUsage usage;
+    private final UserRepository users;
+    private final Clock clock;
+
+    public MissionAuthoringService(MissionRepository missions, MissionUsage usage,
+                                   UserRepository users, Clock clock) {
+        this.missions = missions;
+        this.usage = usage;
+        this.users = users;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public AuthorMissionView create(SessionUser actor, MissionRequest request) {
+        User author = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente"));
+        Mission mission = missions.save(Mission.draft(author, request.toContent(), clock.instant()));
+        return AuthorMissionView.of(mission, 0);
+    }
+
+    @Transactional
+    public AuthorMissionView update(SessionUser actor, Long missionId, MissionRequest request) {
+        Mission mission = loadOwned(actor, missionId);
+        boolean started = usage.hasParticipants(missionId);
+        mission.update(request.toContent(), started, clock.instant());
+        missions.flush();
+        return view(mission);
+    }
+
+    @Transactional
+    public AuthorMissionView publish(SessionUser actor, Long missionId) {
+        Mission mission = loadOwned(actor, missionId);
+        mission.publish(clock.instant());
+        return view(mission);
+    }
+
+    /** L'autore archivia le proprie missioni; un admin puo' archiviare qualsiasi missione. */
+    @Transactional
+    public AuthorMissionView archive(SessionUser actor, Long missionId) {
+        Mission mission = load(missionId);
+        if (!mission.isAuthoredBy(actor.id()) && !actor.isAdmin()) {
+            throw ApiException.forbidden("Solo l'autore o un amministratore possono archiviare la missione");
+        }
+        mission.archive(clock.instant());
+        return view(mission);
+    }
+
+    @Transactional(readOnly = true)
+    public AuthorMissionView manage(SessionUser actor, Long missionId) {
+        return view(loadOwned(actor, missionId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuthorMissionSummary> mine(SessionUser actor) {
+        return missions.findByAuthorIdOrderByCreatedAtDesc(actor.id()).stream()
+                .map(m -> AuthorMissionSummary.of(m, usage.participantsCount(m.getId())))
+                .toList();
+    }
+
+    private AuthorMissionView view(Mission mission) {
+        return AuthorMissionView.of(mission, usage.participantsCount(mission.getId()));
+    }
+
+    private Mission load(Long missionId) {
+        return missions.findById(missionId).orElseThrow(() -> ApiException.notFound("Missione"));
+    }
+
+    /** Controllo di ownership: solo l'autore gestisce il contenuto della missione. */
+    private Mission loadOwned(SessionUser actor, Long missionId) {
+        Mission mission = load(missionId);
+        if (!mission.isAuthoredBy(actor.id())) {
+            throw ApiException.forbidden("Solo l'autore puo' gestire questa missione");
+        }
+        return mission;
+    }
+}
