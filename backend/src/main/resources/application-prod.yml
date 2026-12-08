@@ -1,0 +1,4 @@
+# Profilo di produzione: cookie di sessione solo su HTTPS.
+sidequest:
+  security:
+    cookie-secure: true
