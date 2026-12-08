@@ -13,7 +13,15 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | D5 | Il confronto `AUTO` e' testuale: si ignorano maiuscole/minuscole e spazi iniziali e finali, nient'altro (niente sinonimi o somiglianza). | Regola semplice, prevedibile e testabile; varianti diverse vanno previste dall'autore. |
 | D6 | Punteggio = somma dei punti degli obiettivi verificati. La missione e' COMPLETATA solo se tutti gli obiettivi obbligatori sono verificati entro la scadenza. ABBANDONATA e SCADUTA non danno punti. | Criterio coerente e verificabile richiesto da R05. |
 | D7 | Luoghi e prove possono essere simulati: nessun controllo GPS. | Ammesso dalla traccia (nota in A.1). |
-| D8 | Missioni ordinarie senza timer; missioni segrete con durata in minuti obbligatoria. | Il timer ha senso solo dove gli obiettivi sono nascosti. |
+| D8 | Missioni ordinarie senza timer; missioni segrete con durata in minuti obbligatoria, da 1 a 1440 (24 ore). | Il timer ha senso solo dove gli obiettivi sono nascosti; un giorno basta per missioni "brevi" come quelle della traccia. |
+| D9 | Si puo' accettare di nuovo una missione solo se nessun tentativo precedente e' attivo o completato; per le missioni segrete non e' ammesso un secondo tentativo in nessun caso. | Chi ha gia' visto gli obiettivi segreti non deve poter ripartire avvantaggiato; una missione completata non deve dare punti due volte. |
+| D10 | "Nessun partecipante ha iniziato" = nessuno ha mai accettato la missione. Dopo la prima accettazione il contenuto e' bloccato; resta possibile archiviarla. | Chi accetta deve trovare le regole che ha accettato; l'accettazione e' l'evento osservabile e non ambiguo. |
+| D11 | Ciclo di vita della missione: DRAFT -> PUBLISHED -> ARCHIVED (anche DRAFT -> ARCHIVED). Si accettano solo missioni PUBLISHED. | Pubblicazione esplicita richiesta da R02; l'archiviazione toglie la missione dal catalogo senza cancellare lo storico. |
+| D12 | Una missione ha da 1 a 20 obiettivi, almeno uno obbligatorio; ogni obiettivo vale da 0 a 1000 punti. | Senza un obiettivo obbligatorio il completamento non avrebbe senso; i limiti evitano abusi. |
+| D13 | Una prova REJECTED si puo' reinviare finche' la partecipazione accetta prove; una prova in revisione no; un obiettivo VERIFIED e' definitivo. | Consente di correggere un errore senza sommergere l'autore di invii doppi. |
+| D14 | Completamento: automatico quando tutti gli obiettivi (anche facoltativi) sono verificati; oppure il partecipante chiude quando tutti gli obbligatori sono verificati. | Il partecipante sceglie se puntare ai facoltativi o chiudere subito. |
+| D15 | Scadenza: allo scoccare esatto della scadenza non si accettano piu' prove. Se a quel punto gli obbligatori sono tutti verificati la missione e' COMPLETATA; se uno o piu' obbligatori hanno una prova ancora in revisione la partecipazione passa in AWAITING_REVIEW e l'esito dipende dalla decisione dell'autore; altrimenti e' SCADUTA. | La prova conta se inviata in tempo: il ritardo dell'autore nel revisionare non deve penalizzare il partecipante. |
+| D16 | Il vincolo D3 e' garantito anche dal database con un indice unico parziale sulle partecipazioni attive. | Due richieste di accettazione simultanee non possono creare due partecipazioni attive. |
 
 ## Sicurezza e architettura
 
