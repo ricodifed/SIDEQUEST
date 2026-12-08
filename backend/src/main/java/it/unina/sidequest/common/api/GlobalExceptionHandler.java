@@ -1,0 +1,116 @@
+package it.unina.sidequest.common.api;
+
+import it.unina.sidequest.common.domain.DomainRuleException;
+import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Traduce le eccezioni in risposte Problem Details coerenti. Ogni risposta ha un campo
+ * {@code code} stabile che il front-end usa per scegliere il messaggio; per gli errori
+ * di validazione c'e' anche {@code errors} (campo -> messaggio).
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(ApiException.class)
+    ProblemDetail handleApi(ApiException e) {
+        return Problems.of(e.getStatus(), e.getCode(), e.getMessage());
+    }
+
+    /** Regola di dominio violata: la richiesta e' ben formata ma in conflitto con lo stato attuale. */
+    @ExceptionHandler(DomainRuleException.class)
+    ProblemDetail handleDomainRule(DomainRuleException e) {
+        return Problems.of(HttpStatus.CONFLICT, e.getCode(), e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail handleValidation(MethodArgumentNotValidException e) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        e.getBindingResult().getFieldErrors()
+                .forEach(fe -> errors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
+        e.getBindingResult().getGlobalErrors()
+                .forEach(ge -> errors.putIfAbsent(ge.getObjectName(), ge.getDefaultMessage()));
+        ProblemDetail problem = Problems.of(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Alcuni campi non sono validi");
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    ProblemDetail handleConstraint(ConstraintViolationException e) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        e.getConstraintViolations().forEach(v -> errors.putIfAbsent(v.getPropertyPath().toString(), v.getMessage()));
+        ProblemDetail problem = Problems.of(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Alcuni parametri non sono validi");
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    /** Validazione nei costruttori del dominio (value object): input non valido. */
+    @ExceptionHandler(IllegalArgumentException.class)
+    ProblemDetail handleIllegalArgument(IllegalArgumentException e) {
+        return Problems.of(HttpStatus.BAD_REQUEST, "INVALID_INPUT", e.getMessage());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    ProblemDetail handleUnreadable(Exception e) {
+        return Problems.of(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Richiesta non leggibile");
+    }
+
+    @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class})
+    ProblemDetail handleAccessDenied(Exception e) {
+        return Problems.of(HttpStatus.FORBIDDEN, "FORBIDDEN", "Non hai i permessi per questa operazione");
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail handleOptimisticLock(OptimisticLockingFailureException e) {
+        return Problems.of(HttpStatus.CONFLICT, "CONCURRENT_UPDATE",
+                "I dati sono stati modificati nel frattempo: ricarica e riprova");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleIntegrity(DataIntegrityViolationException e) {
+        log.warn("Data integrity violation: {}", e.getMostSpecificCause().getMessage());
+        return Problems.of(HttpStatus.CONFLICT, "CONSTRAINT_VIOLATION",
+                "L'operazione e' in conflitto con dati gia' presenti");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail handleTooLarge(MaxUploadSizeExceededException e) {
+        return Problems.of(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "Il file supera la dimensione massima");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    ProblemDetail handleNoResource(NoResourceFoundException e) {
+        return Problems.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "Risorsa non trovata");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ProblemDetail handleMethod(HttpRequestMethodNotSupportedException e) {
+        return Problems.of(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Metodo non supportato");
+    }
+
+    @ExceptionHandler(Exception.class)
+    ProblemDetail handleUnexpected(Exception e) {
+        log.error("Unexpected error", e);
+        return Problems.of(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Errore interno, riprova piu' tardi");
+    }
+}
