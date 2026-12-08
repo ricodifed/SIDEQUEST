@@ -21,6 +21,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.springframework.data.domain.AbstractAggregateRoot;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -41,7 +42,7 @@ import java.util.stream.Collectors;
  */
 @Entity
 @Table(name = "participations")
-public class Participation {
+public class Participation extends AbstractAggregateRoot<Participation> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -100,6 +101,14 @@ public class Participation {
         Objects.requireNonNull(now, "now");
         AcceptancePolicy.check(mission, participant.getId(), previousAttempts);
         return new Participation(mission, participant, now);
+    }
+
+    /**
+     * Registra l'evento di accettazione. Si chiama dopo il primo salvataggio, quando
+     * la partecipazione ha un id; il salvataggio successivo lo pubblica.
+     */
+    public void markAccepted() {
+        registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.ACCEPTED, this, null));
     }
 
     // ---- Timer ----------------------------------------------------------------------------
@@ -165,6 +174,9 @@ public class Participation {
             return created;
         });
         entry.recordSubmission(proof, outcome, now);
+        if (outcome == ProgressStatus.PENDING_REVIEW) {
+            registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.PROOF_AWAITING_REVIEW, this, objective.getTitle()));
+        }
 
         if (status == ParticipationStatus.ACCEPTED) {
             transitionTo(ParticipationStatus.IN_PROGRESS, now);
@@ -184,6 +196,8 @@ public class Participation {
         ObjectiveProgress entry = progressFor(objective).orElseThrow(() ->
                 new DomainRuleException("NOTHING_TO_REVIEW", "Non c'e' una prova in attesa di revisione"));
         entry.recordReview(approved, note, now);
+        registerEvent(ParticipationEvent.of(approved ? ParticipationEvent.Kind.PROOF_APPROVED
+                : ParticipationEvent.Kind.PROOF_REJECTED, this, objective.getTitle()));
 
         Set<Objective> verified = objectivesWith(ProgressStatus.VERIFIED);
         if (status == ParticipationStatus.AWAITING_REVIEW) {
@@ -227,6 +241,9 @@ public class Participation {
             this.score = target == ParticipationStatus.COMPLETED
                     ? ScoreCalculator.score(objectives(), objectivesWith(ProgressStatus.VERIFIED))
                     : 0;
+        }
+        if (target != ParticipationStatus.IN_PROGRESS) {
+            registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.STATUS_CHANGED, this, null));
         }
     }
 

@@ -20,6 +20,8 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
 
     long countByMissionId(Long missionId);
 
+    List<Participation> findByMissionIdAndStatusIn(Long missionId, Collection<ParticipationStatus> statuses);
+
     List<Participation> findByParticipantIdAndMissionIdIn(Long participantId, Collection<Long> missionIds);
 
     List<Participation> findByParticipantIdOrderByAcceptedAtDesc(Long participantId);

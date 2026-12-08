@@ -19,6 +19,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.springframework.data.domain.AbstractAggregateRoot;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -34,7 +35,7 @@ import java.util.Optional;
  */
 @Entity
 @Table(name = "missions")
-public class Mission {
+public class Mission extends AbstractAggregateRoot<Mission> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -142,6 +143,7 @@ public class Mission {
         }
         this.status = target;
         this.updatedAt = now;
+        registerEvent(new MissionEvent(id, title, author.getId(), target));
     }
 
     private void apply(MissionContent content) {

@@ -55,7 +55,7 @@ public class MissionAuthoringService {
     public AuthorMissionView publish(SessionUser actor, Long missionId) {
         Mission mission = loadOwned(actor, missionId);
         mission.publish(clock.instant());
-        return view(mission);
+        return view(missions.save(mission));
     }
 
     /** L'autore archivia le proprie missioni; un admin puo' archiviare qualsiasi missione. */
@@ -66,7 +66,7 @@ public class MissionAuthoringService {
             throw ApiException.forbidden("Solo l'autore o un amministratore possono archiviare la missione");
         }
         mission.archive(clock.instant());
-        return view(mission);
+        return view(missions.save(mission));
     }
 
     @Transactional(readOnly = true)

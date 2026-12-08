@@ -58,6 +58,8 @@ public class ParticipationService {
         } catch (DataIntegrityViolationException e) {
             throw ApiException.conflict(AcceptancePolicy.ALREADY_ACTIVE, "Stai gia' partecipando a questa missione");
         }
+        participation.markAccepted();
+        participations.save(participation); // pubblica l'evento di accettazione
         return ParticipationView.of(participation, now);
     }
 
@@ -69,7 +71,9 @@ public class ParticipationService {
     public ParticipationView get(SessionUser actor, Long participationId) {
         Participation participation = access.visibleTo(actor, participationId);
         Instant now = clock.instant();
-        participation.applyDeadline(now);
+        if (participation.applyDeadline(now)) {
+            participations.save(participation);
+        }
         return ParticipationView.of(participation, now);
     }
 
@@ -77,11 +81,11 @@ public class ParticipationService {
     public ParticipationView abandon(SessionUser actor, Long participationId) {
         Participation participation = access.ownedBy(actor, participationId);
         Instant now = clock.instant();
-        if (participation.applyDeadline(now)) {
-            // Il tempo era gia' scaduto: l'esito e' quello della scadenza, non l'abbandono.
-            return ParticipationView.of(participation, now);
+        // Se il tempo era gia' scaduto l'esito e' quello della scadenza, non l'abbandono.
+        if (!participation.applyDeadline(now)) {
+            participation.abandon(now);
         }
-        participation.abandon(now);
+        participations.save(participation);
         return ParticipationView.of(participation, now);
     }
 
@@ -89,7 +93,7 @@ public class ParticipationService {
     public List<ParticipationSummary> mine(SessionUser actor) {
         Instant now = clock.instant();
         List<Participation> list = participations.findByParticipantIdOrderByAcceptedAtDesc(actor.id());
-        list.forEach(p -> p.applyDeadline(now));
+        list.stream().filter(p -> p.applyDeadline(now)).forEach(participations::save);
         return list.stream().map(p -> ParticipationSummary.of(p, now)).toList();
     }
 }

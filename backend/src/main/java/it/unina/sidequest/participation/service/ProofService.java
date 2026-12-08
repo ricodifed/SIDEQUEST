@@ -68,7 +68,7 @@ public class ProofService {
                         .map(ObjectiveProgress::getProofImage).filter(Objects::nonNull).findFirst().orElse(null);
                 Instant now = clock.instant();
                 p.submitProof(objective, new Proof(text, stored), verifiers, now);
-                participations.flush();
+                participations.saveAndFlush(p);
                 return ParticipationView.of(p, now);
             });
             if (replaced[0] != null && !replaced[0].equals(stored)) {
@@ -88,6 +88,7 @@ public class ProofService {
             Participation p = access.reviewableBy(actor, participationId);
             Instant now = clock.instant();
             p.review(ParticipationAccess.objectiveOf(p, objectiveId), approved, note, now);
+            participations.save(p);
             return ParticipationView.of(p, now);
         });
     }
@@ -98,6 +99,7 @@ public class ProofService {
             Participation p = access.ownedBy(actor, participationId);
             Instant now = clock.instant();
             p.complete(now);
+            participations.save(p);
             return ParticipationView.of(p, now);
         });
     }
@@ -130,6 +132,8 @@ public class ProofService {
 
     private void applyDeadline(Long participationId) {
         Instant now = clock.instant();
-        tx.executeWithoutResult(s -> participations.findById(participationId).ifPresent(p -> p.applyDeadline(now)));
+        tx.executeWithoutResult(s -> participations.findById(participationId)
+                .filter(p -> p.applyDeadline(now))
+                .ifPresent(participations::save));
     }
 }

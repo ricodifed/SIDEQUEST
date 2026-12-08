@@ -53,7 +53,9 @@ public class DeadlineJob {
         for (Long id : due == null ? List.<Long>of() : due) {
             try {
                 Boolean changed = tx.execute(s -> participations.findById(id)
-                        .map(p -> p.applyDeadline(now)).orElse(false));
+                        .filter(p -> p.applyDeadline(now))
+                        .map(p -> participations.save(p) != null)
+                        .orElse(false));
                 if (Boolean.TRUE.equals(changed)) {
                     closed++;
                 }

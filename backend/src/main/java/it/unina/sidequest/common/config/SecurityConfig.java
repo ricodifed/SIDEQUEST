@@ -6,6 +6,7 @@ import it.unina.sidequest.auth.security.ProblemJsonWriter;
 import it.unina.sidequest.auth.security.SecurityProperties;
 import it.unina.sidequest.auth.security.SessionCookies;
 import it.unina.sidequest.user.repository.UserRepository;
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,6 +52,8 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtCookieAuthenticationFilter(jwtService, users, cookies),
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
+                        // Dispatch interni (stream SSE gia' autorizzato all'apertura, pagine di errore)
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         // Infrastruttura e documentazione
                         .requestMatchers("/actuator/health/**", "/api/v3/api-docs/**",
                                 "/api/swagger-ui/**", "/api/swagger-ui.html").permitAll()
