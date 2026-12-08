@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard } from './core/guards';
 
 export const routes: Routes = [
-  { path: '', title: 'SideQuest', loadComponent: () => import('./home/home').then((m) => m.Home) },
+  { path: '', title: 'Esplora - SideQuest', loadComponent: () => import('./features/explore/explore').then((m) => m.Explore) },
   {
     path: 'login',
     title: 'Accedi - SideQuest',
@@ -38,6 +38,11 @@ export const routes: Routes = [
     title: 'Modifica missione - SideQuest',
     canActivate: [authGuard],
     loadComponent: () => import('./features/missions/mission-editor').then((m) => m.MissionEditor),
+  },
+  {
+    path: 'missions/:id',
+    title: 'Missione - SideQuest',
+    loadComponent: () => import('./features/explore/mission-detail').then((m) => m.MissionDetail),
   },
   {
     path: 'admin/users',

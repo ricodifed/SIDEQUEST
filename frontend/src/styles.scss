@@ -211,6 +211,21 @@ textarea.ng-invalid.ng-touched {
     color: var(--sq-success);
   }
 
+  &.secret {
+    background: var(--sq-primary);
+    color: #fff;
+  }
+
+  &[data-availability='IN_PROGRESS'] {
+    background: #fff4d6;
+    color: #7a5200;
+  }
+
+  &[data-availability='COMPLETED'] {
+    background: #e8f5ec;
+    color: var(--sq-success);
+  }
+
   &[data-status='ARCHIVED'] {
     background: #f0f0f2;
     color: var(--sq-muted);

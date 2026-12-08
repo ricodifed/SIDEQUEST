@@ -1,0 +1,82 @@
+<a routerLink="/">&larr; Tutte le missioni</a>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (mission(); as m) {
+  <article class="stack">
+    <header class="head">
+      <div class="badges">
+        <span class="badge neutral">{{ categoryLabels[m.category] }}</span>
+        <span class="badge" [class.secret]="m.mode === 'TIMED_SECRET'">{{ modeLabels[m.mode] }}</span>
+        @if (session.isAuthenticated() && m.availability !== 'AVAILABLE') {
+          <span class="badge" [attr.data-availability]="m.availability">{{ availabilityLabels[m.availability] }}</span>
+        }
+      </div>
+      <h1>{{ m.title }}</h1>
+      <p class="muted">di {{ m.authorNickname }} &middot; pubblicata il {{ m.publishedAt | date: 'dd/MM/yyyy' }}</p>
+    </header>
+
+    <section class="card">
+      <p>{{ m.summary }}</p>
+      <dl class="facts">
+        <div><dt>Obiettivi</dt><dd>{{ m.objectivesCount }}</dd></div>
+        <div><dt>Punti massimi</dt><dd>{{ m.maxScore }}</dd></div>
+        @if (m.durationMinutes) {
+          <div><dt>Tempo a disposizione</dt><dd>{{ m.durationMinutes }} minuti</dd></div>
+        }
+        @if (m.placeName) {
+          <div><dt>Luogo</dt><dd>{{ m.placeName }}</dd></div>
+        }
+      </dl>
+      @if (m.conditions) {
+        <h2 class="conditions">Condizioni di partecipazione</h2>
+        <p>{{ m.conditions }}</p>
+      }
+    </section>
+
+    @if (m.objectives; as objectives) {
+      <section class="card">
+        <h2>Obiettivi</h2>
+        <ol class="objectives">
+          @for (o of objectives; track o.position) {
+            <li>
+              <strong>{{ o.title }}</strong>
+              <span class="muted"> &middot; {{ o.points }} punti{{ o.mandatory ? ' · obbligatorio' : '' }}
+                · {{ o.verificationType === 'AUTO' ? 'risposta automatica' : "approvata dall'autore" }}</span>
+              @if (o.description) { <div>{{ o.description }}</div> }
+            </li>
+          }
+        </ol>
+      </section>
+    } @else {
+      <section class="card secret-box" data-testid="secret-notice">
+        <h2>Obiettivi segreti</h2>
+        <p>
+          Gli obiettivi di questa missione si svelano solo quando la accetti. Da quel momento hai
+          <strong>{{ m.durationMinutes }} minuti</strong> per completarli: il tempo lo misura il server,
+          quindi ricaricare la pagina o cambiare dispositivo non lo ferma.
+        </p>
+      </section>
+    }
+
+    @if (mapPoints().length) {
+      <section class="card">
+        <h2>Dove</h2>
+        <app-missions-map [points]="mapPoints()" />
+      </section>
+    }
+
+    <section class="card actions" aria-label="Azioni">
+      @if (!session.isAuthenticated()) {
+        <a class="btn primary" routerLink="/login" [queryParams]="{ returnUrl: '/missions/' + m.id }">Accedi per partecipare</a>
+      } @else if (m.availability === 'OWN') {
+        <span class="muted">Hai creato tu questa missione.</span>
+        <a class="btn" [routerLink]="['/missions', m.id, 'edit']">Gestisci</a>
+      } @else {
+        <span class="muted">{{ availabilityLabels[m.availability] }}</span>
+      }
+    </section>
+  </article>
+}

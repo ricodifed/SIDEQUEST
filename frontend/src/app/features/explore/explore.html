@@ -1,0 +1,81 @@
+<h1>Esplora le missioni</h1>
+
+<form class="filters card" (ngSubmit)="applyFilters()" role="search" aria-label="Filtra le missioni">
+  <label class="field grow">
+    <span>Cerca</span>
+    <input type="search" name="q" [(ngModel)]="text" placeholder="Titolo, descrizione o luogo"
+           maxlength="100" data-testid="explore-search" />
+  </label>
+  <label class="field">
+    <span>Categoria</span>
+    <select name="category" [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()" data-testid="explore-category">
+      <option value="">Tutte</option>
+      @for (c of categories; track c) { <option [value]="c">{{ categoryLabels[c] }}</option> }
+    </select>
+  </label>
+  @if (session.isAuthenticated()) {
+    <label class="check">
+      <input type="checkbox" name="available" [(ngModel)]="onlyAvailable" (ngModelChange)="applyFilters()"
+             data-testid="explore-available" />
+      Solo quelle che posso accettare
+    </label>
+  }
+  <div class="filter-actions">
+    <button type="submit" class="btn primary">Cerca</button>
+    <button type="button" class="btn" (click)="resetFilters()">Azzera</button>
+  </div>
+</form>
+
+<div class="view-switch" role="tablist" aria-label="Vista">
+  <button type="button" role="tab" [attr.aria-selected]="!showMap" [class.active]="!showMap" (click)="setView('list')">Elenco</button>
+  <button type="button" role="tab" [attr.aria-selected]="showMap" [class.active]="showMap" (click)="setView('map')"
+          data-testid="view-map">Mappa</button>
+</div>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+<p class="muted" aria-live="polite">
+  @if (loading() && cards().length === 0) { Caricamento... } @else { {{ total() }} missioni trovate }
+</p>
+
+<div class="layout" [class.map-mode]="showMap">
+  <section class="list" aria-label="Elenco delle missioni">
+    <ul class="cards" data-testid="mission-cards">
+      @for (m of cards(); track m.id) {
+        <li class="card mission-card">
+          <div class="badges">
+            <span class="badge neutral">{{ categoryLabels[m.category] }}</span>
+            @if (m.mode === 'TIMED_SECRET') {
+              <span class="badge secret">Segreta &middot; {{ m.durationMinutes }} min</span>
+            }
+            @if (session.isAuthenticated() && m.availability !== 'AVAILABLE') {
+              <span class="badge" [attr.data-availability]="m.availability">{{ availabilityLabels[m.availability] }}</span>
+            }
+          </div>
+          <h2><a [routerLink]="['/missions', m.id]">{{ m.title }}</a></h2>
+          <p class="summary">{{ m.summary }}</p>
+          <p class="muted small">
+            di {{ m.authorNickname }}@if (m.placeName) { &middot; {{ m.placeName }} }
+          </p>
+        </li>
+      } @empty {
+        @if (!loading()) {
+          <li class="card muted">Nessuna missione corrisponde ai filtri.</li>
+        }
+      }
+    </ul>
+    @if (page() + 1 < totalPages()) {
+      <button type="button" class="btn block" (click)="loadMore()" [disabled]="loading()">Carica altre missioni</button>
+    }
+  </section>
+
+  <section class="map-pane" aria-label="Mappa">
+    <app-missions-map [points]="points()" />
+    <p class="muted small">
+      {{ points().length }} missioni con un luogo &middot;
+      <span class="legend ordinary"></span> ordinaria <span class="legend secret"></span> segreta
+    </p>
+  </section>
+</div>
