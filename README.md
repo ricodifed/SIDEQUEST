@@ -3,7 +3,17 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 1 – scaffold**. Al momento sono pronti l'infrastruttura, lo schema degli utenti e gli account demo. Le funzionalità R01–R06 arrivano nelle fasi successive.
+> Stato: **Fase 3 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database e R01 (account, accesso, profilo, amministrazione utenti). R02–R06 arrivano nelle fasi successive.
+
+## Funzionalità realizzate
+
+- **R01 – Account, accesso, profilo**
+  - Registrazione, login e logout. La sessione è un JWT in un cookie `HttpOnly`, `SameSite=Strict`: il token non è leggibile da JavaScript.
+  - Profilo personale: nickname, nome, cognome, presentazione, cambio password.
+  - Area amministrativa (solo ADMIN): ricerca utenti, cambio ruolo (USER, MODERATOR, ADMIN), disabilitazione degli account. Ruolo e abilitazione valgono subito, anche per le sessioni già aperte.
+  - Errori delle API in formato Problem Details (RFC 7807), con un codice stabile e gli errori per campo.
+
+Le decisioni di progetto e i rischi residui sono in [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md).
 
 ## Prerequisiti
 

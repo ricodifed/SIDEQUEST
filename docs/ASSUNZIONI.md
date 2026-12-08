@@ -32,13 +32,21 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | S3 | Logout = il server sovrascrive il cookie con uno scaduto. | Con `HttpOnly` il client non puo' cancellarlo da solo. |
 | S4 | Notifiche live con `EventSource` nativo: il cookie viene inviato in automatico, quindi non serve l'header `Authorization`. | API standard del browser, nessuna libreria in piu'. |
 | S5 | Utenti non autenticati ricevono 401, utenti autenticati senza permesso ricevono 403. | Semantica HTTP corretta, il front-end distingue "fai login" da "non puoi". |
-| S6 | Password con BCrypt. | Hash lento e con sale, standard di Spring Security. |
+| S6 | Password con BCrypt; regole: 8-72 caratteri con almeno una lettera e una cifra (72 e' il limite di BCrypt). | Hash lento e con sale, standard di Spring Security. |
+| S7 | Il JWT contiene solo l'id utente. A ogni richiesta l'utente si rilegge dal database: ruolo e abilitazione valgono subito, e un account disabilitato perde la sessione alla richiesta successiva. | Riduce il problema della revoca dei token stateless al costo di una lettura per richiesta. |
+| S8 | Un cookie con token scaduto, manomesso o di un utente disabilitato viene cancellato e la richiesta prosegue come anonima: le API pubbliche rispondono normalmente, quelle protette con 401. | Un cookie vecchio non deve bloccare l'esplorazione pubblica (R03). |
+| S9 | Il login risponde allo stesso modo (401 `BAD_CREDENTIALS`) per email inesistente e password sbagliata, e confronta comunque un hash BCrypt per non rivelare dal tempo di risposta quali email esistono. Un account disabilitato riceve 403 solo dopo una password corretta. | Evita l'enumerazione degli account. |
+| S10 | Ogni nuovo account ha ruolo USER; i ruoli li cambia un ADMIN. Un admin non puo' cambiare ruolo o disabilitare se stesso. | Impedisce di restare senza amministratori per errore. |
+| S11 | Dati personali modificabili: nickname (unico, senza distinzione maiuscole/minuscole), nome, cognome, presentazione, password (serve quella attuale). L'email non si modifica. | L'email identifica l'account per il login; cambiarla richiederebbe una verifica via posta, fuori dal perimetro. |
+| S12 | Il controllo dei ruoli e' doppio: per prefisso di URL nella configurazione di Spring Security e di nuovo nei service. Le guardie Angular servono solo all'interfaccia. | Un service richiamato da un nuovo endpoint resta protetto. |
+| S13 | Il `returnUrl` del login accetta solo percorsi interni che iniziano con una sola `/`. | Evita redirect verso siti esterni (open redirect). |
 
 ### Rischi residui (S1-S4)
 
 - **CSRF**: con l'autenticazione via cookie il browser allega il cookie da solo. La protezione e' `SameSite=Strict`, supportato da tutti i browser moderni; non c'e' un token CSRF dedicato. Un browser molto vecchio che ignora `SameSite` resterebbe esposto.
-- **Revoca**: il JWT e' stateless, quindi un token gia' emesso resta valido fino alla scadenza anche dopo il logout (che toglie il cookie solo da quel browser). La durata e' limitata (default 120 minuti).
+- **Revoca**: il JWT e' stateless, quindi un token gia' emesso resta valido fino alla scadenza anche dopo il logout (che toglie il cookie solo da quel browser). La durata e' limitata (default 120 minuti) e la disabilitazione dell'account lo invalida subito (S7).
 - **XSS**: il cookie `HttpOnly` impedisce di leggere il token, ma uno script iniettato potrebbe comunque fare richieste a nome dell'utente finche' la pagina e' aperta. Angular applica l'escaping dei template per default.
+- **Forza bruta sul login**: non c'e' limitazione del numero di tentativi. BCrypt rallenta ogni tentativo ma non lo blocca.
 - **HTTP in locale**: in Compose il cookie non e' `Secure` perche' l'app gira su `http://localhost`. In produzione si attiva il profilo `prod` dietro HTTPS.
 
 ## Dati demo
