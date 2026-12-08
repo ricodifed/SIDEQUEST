@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 3 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database e R01 (account, accesso, profilo, amministrazione utenti). R02–R06 arrivano nelle fasi successive.
+> Stato: **Fase 4 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database, R01 (account, accesso, profilo, amministrazione utenti) e R02 (creazione e pubblicazione delle missioni). R03–R06 arrivano nelle fasi successive.
 
 ## Funzionalità realizzate
 
@@ -12,6 +12,11 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
   - Profilo personale: nickname, nome, cognome, presentazione, cambio password.
   - Area amministrativa (solo ADMIN): ricerca utenti, cambio ruolo (USER, MODERATOR, ADMIN), disabilitazione degli account. Ruolo e abilitazione valgono subito, anche per le sessioni già aperte.
   - Errori delle API in formato Problem Details (RFC 7807), con un codice stabile e gli errori per campo.
+- **R02 – Creazione e pubblicazione missioni**
+  - Editor con titolo, presentazione, categoria, modalità ordinaria o segreta a tempo (durata 1–1440 minuti), condizioni, luogo facoltativo scelto su mappa Leaflet/OpenStreetMap e da 1 a 20 obiettivi.
+  - Ogni obiettivo ha punti, obbligatorietà e tipo di verifica: risposta automatica (con risposta attesa, mai mostrata ai partecipanti) o approvazione dell'autore.
+  - Ciclo di vita bozza → pubblicata → archiviata. La modifica è bloccata appena qualcuno accetta la missione.
+  - Pagina "Le mie missioni" con stato, numero di partecipanti e azioni.
 
 Le decisioni di progetto e i rischi residui sono in [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md).
 
@@ -47,6 +52,21 @@ Li crea il seeder del profilo `demo`, attivo per default in Compose.
 | user2@sidequest.test | USER | `SideQuest!2026` |
 | moderator@sidequest.test | MODERATOR | `SideQuest!2026` |
 | admin@sidequest.test | ADMIN | `SideQuest!2026` |
+
+### Missioni demo
+
+Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I luoghi sono simulati: non serve spostarsi.
+
+| Missione | Autore | Modalità | Risposte automatiche |
+|---|---|---|---|
+| I murales dei Quartieri Spagnoli | esploratore | Ordinaria | `azzurro` |
+| L'enigma di Castel dell'Ovo | viandante | Ordinaria | `virgilio`, `marinari` |
+| Tramonto segreto sul lungomare | esploratore | Segreta, 20 min | `comunale` |
+| Tre tappe nel centro storico | viandante | Segreta, 45 min | `chiara`, `immacolata` |
+| Sfida creativa: un haiku sulla città | viandante | Ordinaria | – (solo approvazione) |
+| Bozza: caccia al tesoro al Vomero | esploratore | Ordinaria, in bozza | – |
+
+`esploratore` è `user@sidequest.test`, `viandante` è `user2@sidequest.test`.
 
 ## Test
 

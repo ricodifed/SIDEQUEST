@@ -21,6 +21,8 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | D13 | Una prova REJECTED si puo' reinviare finche' la partecipazione accetta prove; una prova in revisione no; un obiettivo VERIFIED e' definitivo. | Consente di correggere un errore senza sommergere l'autore di invii doppi. |
 | D14 | Completamento: automatico quando tutti gli obiettivi (anche facoltativi) sono verificati; oppure il partecipante chiude quando tutti gli obbligatori sono verificati. | Il partecipante sceglie se puntare ai facoltativi o chiudere subito. |
 | D15 | Scadenza: allo scoccare esatto della scadenza non si accettano piu' prove. Se a quel punto gli obbligatori sono tutti verificati la missione e' COMPLETATA; se uno o piu' obbligatori hanno una prova ancora in revisione la partecipazione passa in AWAITING_REVIEW e l'esito dipende dalla decisione dell'autore; altrimenti e' SCADUTA. | La prova conta se inviata in tempo: il ritardo dell'autore nel revisionare non deve penalizzare il partecipante. |
+| D17 | L'autore gestisce contenuto, pubblicazione e archiviazione delle proprie missioni. Un ADMIN puo' archiviare qualsiasi missione (funzione amministrativa di R01), ma non modificarne il contenuto. | Chi gestisce la piattaforma deve poter togliere una missione dal catalogo senza riscriverla. |
+| D18 | Le missioni in bozza e la vista completa con le risposte attese (`/api/missions/{id}/manage`) sono visibili solo all'autore. | Le risposte AUTO non devono mai arrivare ad altri utenti. |
 | D16 | Il vincolo D3 e' garantito anche dal database con un indice unico parziale sulle partecipazioni attive. | Due richieste di accettazione simultanee non possono creare due partecipazioni attive. |
 
 ## Sicurezza e architettura
@@ -48,6 +50,13 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 - **XSS**: il cookie `HttpOnly` impedisce di leggere il token, ma uno script iniettato potrebbe comunque fare richieste a nome dell'utente finche' la pagina e' aperta. Angular applica l'escaping dei template per default.
 - **Forza bruta sul login**: non c'e' limitazione del numero di tentativi. BCrypt rallenta ogni tentativo ma non lo blocca.
 - **HTTP in locale**: in Compose il cookie non e' `Secure` perche' l'app gira su `http://localhost`. In produzione si attiva il profilo `prod` dietro HTTPS.
+
+## Architettura
+
+| # | Decisione | Motivazione |
+|---|-----------|-------------|
+| A1 | Package per funzionalita' (`auth`, `user`, `mission`, `participation`, `notification`, `common`), ognuno con `api`, `domain`, `service`, `repository`. | Ogni requisito ha un posto preciso; i pacchetti opzionali si aggiungeranno come nuovi package. |
+| A2 | Le dipendenze tra package vanno in un solo verso: `participation` dipende da `mission`, non il contrario. Quando `mission` deve sapere se ci sono partecipanti usa l'interfaccia `MissionUsage`, implementata in `participation`. | Inversione delle dipendenze: niente cicli tra package, moduli sostituibili e testabili. |
 
 ## Dati demo
 
