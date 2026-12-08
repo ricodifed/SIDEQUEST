@@ -1,21 +1,13 @@
 package it.unina.sidequest.auth;
 
 import it.unina.sidequest.auth.security.SessionCookies;
-import it.unina.sidequest.demo.DemoDataSeederAccess;
-import it.unina.sidequest.support.PostgresTestcontainersConfig;
+import it.unina.sidequest.support.ApiTestSupport;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -31,46 +23,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * R01 end-to-end lato API: sessione via cookie, profilo, ruoli e controlli autorizzativi.
  * Ogni test che modifica dati usa un account appena registrato, cosi' i test sono indipendenti.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("demo")
-@Import(PostgresTestcontainersConfig.class)
-class AuthAndAccountIntegrationTest {
+class AuthAndAccountIntegrationTest extends ApiTestSupport {
 
-    private static final String PASSWORD = "Password123";
-
-    @Autowired
-    private MockMvc mvc;
 
     // ---- helper ----------------------------------------------------------------------------
 
-    private record Account(long id, String email, String nickname, Cookie session) {
-    }
-
-    private Account register() throws Exception {
-        String suffix = UUID.randomUUID().toString().substring(0, 8);
-        String email = "u" + suffix + "@test.it";
-        String nickname = "u" + suffix;
-        MvcResult result = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"email":"%s","nickname":"%s","password":"%s"}""".formatted(email, nickname, PASSWORD)))
-                .andExpect(status().isCreated())
-                .andReturn();
-        long id = Long.parseLong(com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.id")
-                .toString());
-        return new Account(id, email, nickname, result.getResponse().getCookie(SessionCookies.NAME));
-    }
-
-    private Cookie login(String email, String password) throws Exception {
-        return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"email":"%s","password":"%s"}""".formatted(email, password)))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getCookie(SessionCookies.NAME);
-    }
-
     private Cookie admin() throws Exception {
-        return login("admin@sidequest.test", DemoDataSeederAccess.demoPassword());
+        return demoAdmin();
     }
 
     // ---- sessione --------------------------------------------------------------------------

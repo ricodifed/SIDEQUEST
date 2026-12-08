@@ -49,3 +49,6 @@ sidequest:
     cookie-secure: false
   uploads:
     dir: ${UPLOADS_DIR:./uploads}
+  participations:
+    # Ogni quanto il job chiude le partecipazioni scadute (le letture le chiudono comunque subito).
+    deadline-check-ms: ${DEADLINE_CHECK_MS:30000}

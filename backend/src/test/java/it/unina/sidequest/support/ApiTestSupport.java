@@ -4,6 +4,7 @@ import com.jayway.jsonpath.JsonPath;
 import it.unina.sidequest.auth.security.SessionCookies;
 import it.unina.sidequest.demo.DemoDataSeederAccess;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,16 +23,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Base per i test d'integrazione delle API: stesso contesto Spring e stesso PostgreSQL
  * (Testcontainers) per tutte le classi, con helper per creare account e sessioni.
  */
-@SpringBootTest
+// Il job di scadenza non parte da solo nei test: lo invocano i test che lo verificano.
+@SpringBootTest(properties = "sidequest.participations.deadline-check-ms=86400000")
 @AutoConfigureMockMvc
 @ActiveProfiles("demo")
-@Import(PostgresTestcontainersConfig.class)
+@Import({PostgresTestcontainersConfig.class, TestClockConfig.class})
 public abstract class ApiTestSupport {
 
     protected static final String PASSWORD = "Password123";
 
     @Autowired
     protected MockMvc mvc;
+
+    @Autowired
+    protected MutableClock clock;
+
+    @AfterEach
+    void resetClock() {
+        clock.reset();
+    }
 
     public record Account(long id, String email, String nickname, Cookie session) {
     }
