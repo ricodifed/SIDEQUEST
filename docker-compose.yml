@@ -45,6 +45,23 @@ services:
       backend:
         condition: service_healthy
 
+  # Test end-to-end (opzionale): docker compose --profile e2e run --rm e2e
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    profiles: ["e2e"]
+    working_dir: /e2e
+    environment:
+      E2E_BASE_URL: http://frontend
+      CI: "true"
+    ipc: host
+    volumes:
+      - ./e2e:/e2e
+      - e2e-node-modules:/e2e/node_modules
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npx playwright test"]
+    depends_on:
+      frontend:
+        condition: service_started
+
   # Analisi di qualita' del backend (opzionale): docker compose --profile quality up -d sonarqube
   sonarqube:
     image: sonarqube:community
@@ -56,6 +73,7 @@ services:
       - sonar-extensions:/opt/sonarqube/extensions
 
 volumes:
+  e2e-node-modules:
   db-data:
   uploads:
   sonar-data:

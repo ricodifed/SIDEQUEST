@@ -1,0 +1,14 @@
+{
+  "name": "sidequest-e2e",
+  "private": true,
+  "description": "Test end-to-end di SideQuest con Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "typescript": "~6.0.2"
+  }
+}
