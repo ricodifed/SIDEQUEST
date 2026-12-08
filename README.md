@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 5 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database, R01 (account, accesso, profilo, amministrazione utenti), R02 (creazione e pubblicazione delle missioni) e R03 (esplorazione, ricerca e mappa). R04–R06 arrivano nelle fasi successive.
+> Stato: **Fase 6 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database, R01 (account, accesso, profilo, amministrazione utenti), R02 (creazione e pubblicazione delle missioni), R03 (esplorazione, ricerca e mappa) e R04 (accettazione e timer lato server). R05–R06 arrivano nelle fasi successive.
 
 ## Funzionalità realizzate
 
@@ -21,6 +21,11 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
   - Elenco e mappa interattiva (Leaflet + OpenStreetMap, con attribuzione) delle missioni pubblicate. Su schermi stretti si passa da una vista all'altra.
   - Ricerca per parola chiave, filtro per categoria e, per chi ha fatto l'accesso, filtro "solo quelle che posso accettare". I filtri stanno nell'URL, quindi una ricerca si può condividere.
   - Dettaglio pubblico: per le missioni segrete mostra solo la presentazione, la durata e il numero di obiettivi. Gli obiettivi non sono in nessuna risposta dell'API prima dell'accettazione, e un test lo verifica.
+- **R04 – Accettazione e timer**
+  - Un utente accetta una missione disponibile (non la propria). Per le segrete l'accettazione avvia il conto alla rovescia e svela gli obiettivi.
+  - Scadenza fissata dal server all'accettazione (`accettata_il + durata`) e mai modificabile. Il tempo residuo lo calcola il server: ricaricare la pagina, cambiare dispositivo o spostare l'orologio locale non lo allungano, e un test d'integrazione lo verifica.
+  - Le partecipazioni scadute si chiudono alla prima lettura e con un job schedulato ogni 30 secondi.
+  - Pagine "Le mie partecipazioni" e dettaglio della partecipazione, con conto alla rovescia e abbandono.
 
 Le decisioni di progetto e i rischi residui sono in [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md).
 
