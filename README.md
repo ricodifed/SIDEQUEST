@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 10 di 11**. Il nucleo R01–R06 è completo: account e amministrazione, creazione delle missioni, esplorazione con mappa, accettazione con timer lato server, prove ed esiti, area personale con notifiche in tempo reale. Le fasi successive riguardano rifinitura, test end-to-end e documentazione.
+> Nucleo comune **R01–R06** completo, con i requisiti trasversali di Tecnologie Web e Ingegneria del Software. I pacchetti opzionali non sono ancora realizzati.
 
 ## Funzionalità realizzate
 
@@ -162,21 +162,33 @@ cd frontend && npm start        # http://localhost:4200, /api inoltrato a :8080
 
 Per lanciare il backend fuori da Compose, esponi la porta 5432 di postgres o imposta `DB_URL`.
 
+## Documentazione
+
+| Documento | Contenuto |
+|---|---|
+| [docs/SCHEDA.md](docs/SCHEDA.md) | Scheda sintetica: gruppo, componenti, tecnologie, API principali |
+| [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md) | Decisioni di progetto, assunzioni e rischi residui |
+| [docs/api/openapi.json](docs/api/openapi.json) | Specifica OpenAPI 3 esportata (la versione viva è su `/api/swagger-ui.html`) |
+| [docs/qualita/SONARQUBE.md](docs/qualita/SONARQUBE.md) | Report SonarQube del back-end con l'analisi delle criticità |
+
 ## Struttura
 
 ```
 backend/    Spring Boot 3.5 (Java 21), Flyway, Spring Security
 frontend/   Angular 22 (standalone components), Leaflet
-docs/       traccia, assunzioni (docs/ASSUNZIONI.md)
 e2e/        test end-to-end Playwright
+docs/       traccia, scheda, assunzioni, OpenAPI, report di qualità
 ```
 
 ## Tecnologie
 
 Java 21, Spring Boot 3.5, Spring Data JPA, Spring Security, Flyway, springdoc-openapi, PostgreSQL 17, Angular 22, Leaflet, nginx, Docker Compose, JUnit 5, Testcontainers, JaCoCo, Vitest, Playwright.
 
-## Qualità (opzionale)
+## Qualità
 
 ```bash
 docker compose --profile quality up -d sonarqube   # http://localhost:9000
+cd backend && ./mvnw verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=<token>
 ```
+
+Ultima analisi: quality gate superato, 0 bug, 0 vulnerabilità, 0 code smell, copertura 91 % (dettagli in [docs/qualita/SONARQUBE.md](docs/qualita/SONARQUBE.md)).

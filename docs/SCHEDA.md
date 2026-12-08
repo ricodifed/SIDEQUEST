@@ -1,0 +1,45 @@
+# SideQuest – Scheda sintetica
+
+| | |
+|---|---|
+| **Identificativo del gruppo** | 2627_XXX *(da completare)* |
+| **Componenti** | *(da completare: nome, cognome, matricola, email istituzionale)* |
+| **Tipologia** | Progetto integrato (Tecnologie Web + Ingegneria del Software) |
+| **Requisiti realizzati** | Nucleo comune R01–R06 |
+| **Pacchetti assegnati** | *(da completare in base all'identificativo; non ancora realizzati)* |
+| **Repository** | Monorepo: `backend/`, `frontend/`, `e2e/`, `docs/` |
+| **Avvio** | `docker compose up --build` → <http://localhost:8081> (account demo nel README) |
+
+## Componenti e tecnologie
+
+| Componente | Tecnologie | Responsabilità |
+|---|---|---|
+| Front-end (SPA) | Angular 22 (standalone, signals), Leaflet + OpenStreetMap, servito da nginx | Interfaccia responsive, mappa, conto alla rovescia, notifiche live con `EventSource` |
+| Back-end | Java 21, Spring Boot 3.5 (Web, Data JPA, Security, Validation), Flyway, springdoc-openapi | API REST, regole di dominio, timer autorevole, verifica delle prove, notifiche SSE |
+| Database | PostgreSQL 17 | Persistenza di account, missioni, partecipazioni, progressi, notifiche |
+| Infrastruttura | Docker Compose (postgres, backend, frontend; profili `e2e` e `quality`) | Avvio riproducibile in un comando |
+| Qualità e test | JUnit 5, Testcontainers, JaCoCo, Vitest, Playwright, SonarQube | 200 test back-end, 14 front-end, 15 end-to-end; report SonarQube |
+
+**Sicurezza**: sessione JWT in cookie `HttpOnly`, `SameSite=Strict`, con scadenza; password BCrypt; ruoli USER / MODERATOR / ADMIN controllati nella configurazione di sicurezza e di nuovo nei service; CSP e intestazioni di sicurezza da nginx; nessun segreto nel repository (`.env.example`).
+
+## API principali
+
+Documentazione completa: Swagger UI su `/api/swagger-ui.html`, specifica in `docs/api/openapi.json`. Errori in formato Problem Details (RFC 7807).
+
+| Area | Endpoint | Accesso |
+|---|---|---|
+| Sessione | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` | pubblico |
+| Profilo | `GET/PUT /api/users/me`, `PUT /api/users/me/password` | autenticato |
+| Amministrazione | `GET /api/admin/users`, `PATCH /api/admin/users/{id}/role`, `PATCH /api/admin/users/{id}/enabled` | ADMIN |
+| Catalogo (R03) | `GET /api/missions`, `GET /api/missions/map`, `GET /api/missions/{id}` | pubblico (gli obiettivi delle missioni segrete non sono mai inclusi) |
+| Autore (R02) | `POST /api/missions`, `PUT /api/missions/{id}`, `POST /api/missions/{id}/publish`, `POST /api/missions/{id}/archive`, `GET /api/missions/{id}/manage`, `GET /api/me/missions` | autore (archiviazione anche ADMIN) |
+| Partecipazione (R04) | `POST /api/missions/{id}/participations`, `GET /api/participations/{id}`, `POST /api/participations/{id}/abandon`, `GET /api/me/participations` | partecipante (lettura anche autore) |
+| Prove (R05) | `POST /api/participations/{id}/objectives/{o}/proof` (multipart), `POST .../review`, `POST /api/participations/{id}/complete`, `GET .../image`, `GET /api/me/reviews` | partecipante / autore |
+| Notifiche (R06) | `GET /api/notifications/stream` (SSE), `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all` | destinatario |
+
+## Punti chiave
+
+- **Timer delle missioni segrete**: la scadenza (`accettata_il + durata`) la fissa il server all'accettazione e non è più modificabile. Il tempo residuo lo calcola sempre il server, che chiude le partecipazioni scadute a ogni lettura e con un job ogni 30 secondi.
+- **Obiettivi segreti**: nessun DTO pubblico li contiene; si leggono solo dalla partecipazione, dopo l'accettazione.
+- **Notifiche**: nascono da eventi di dominio, vengono salvate e inviate via SSE dopo il commit, e restano consultabili via REST.
+- **Decisioni e assunzioni**: `docs/ASSUNZIONI.md`. Qualità: `docs/qualita/SONARQUBE.md`.
