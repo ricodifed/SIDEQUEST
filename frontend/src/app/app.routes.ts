@@ -57,6 +57,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/participations/participation-page').then((m) => m.ParticipationPage),
   },
   {
+    path: 'my/reviews',
+    title: 'Revisioni - SideQuest',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/participations/reviews').then((m) => m.Reviews),
+  },
+  {
     path: 'admin/users',
     title: 'Utenti - SideQuest',
     canActivate: [authGuard, adminGuard],

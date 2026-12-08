@@ -1,0 +1,78 @@
+import { HttpClient } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { toApiError } from '../../core/api-error';
+import { ReviewActions } from '../../shared/review-actions';
+
+interface PendingReview {
+  participationId: number;
+  missionId: number;
+  missionTitle: string;
+  participantNickname: string;
+  objectiveId: number;
+  objectiveTitle: string;
+  points: number;
+  mandatory: boolean;
+  proofText: string | null;
+  hasImage: boolean;
+  attempts: number;
+  submittedAt: string;
+}
+
+@Component({
+  selector: 'app-reviews',
+  imports: [RouterLink, DatePipe, ReviewActions],
+  template: `
+    <h1>Prove da revisionare</h1>
+    <p class="muted">Le prove inviate per gli obiettivi "approvati dall'autore" delle tue missioni.</p>
+    @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+    @if (items(); as list) {
+      <ul class="list" data-testid="review-list">
+        @for (r of list; track r.participationId + '-' + r.objectiveId) {
+          <li class="card">
+            <div class="muted small">
+              <a [routerLink]="['/participations', r.participationId]">{{ r.missionTitle }}</a>
+              &middot; {{ r.participantNickname }} &middot; {{ r.submittedAt | date: 'dd/MM HH:mm' }}
+              @if (r.attempts > 1) { &middot; tentativo {{ r.attempts }} }
+            </div>
+            <h2>{{ r.objectiveTitle }} <span class="muted small">({{ r.points }} punti{{ r.mandatory ? ', obbligatorio' : '' }})</span></h2>
+            @if (r.proofText) { <p class="proof-text">{{ r.proofText }}</p> }
+            @if (r.hasImage) {
+              <img class="proof-image" [src]="'/api/participations/' + r.participationId + '/objectives/' + r.objectiveId + '/image?v=' + r.attempts"
+                   [alt]="'Prova di ' + r.participantNickname" loading="lazy" />
+            }
+            <app-review-actions [participationId]="r.participationId" [objectiveId]="r.objectiveId" (decided)="load()" />
+          </li>
+        } @empty {
+          <li class="card muted">Nessuna prova in attesa.</li>
+        }
+      </ul>
+    }
+  `,
+  styles: `
+    .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+    h2 { font-size: 1.05rem; margin: 0.35rem 0; }
+    .small { font-size: 0.875rem; }
+    .proof-text { white-space: pre-wrap; background: var(--sq-background); padding: 0.5rem 0.75rem; border-radius: 6px; }
+    .proof-image { max-width: 100%; max-height: 320px; border-radius: 8px; display: block; }
+  `,
+})
+export class Reviews implements OnInit {
+  private readonly http = inject(HttpClient);
+  protected readonly items = signal<PendingReview[] | null>(null);
+  protected readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    void this.load();
+  }
+
+  protected async load(): Promise<void> {
+    try {
+      this.items.set(await firstValueFrom(this.http.get<PendingReview[]>('/api/me/reviews')));
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+    }
+  }
+}

@@ -8,17 +8,20 @@ import {
   ACTIVE_STATUSES,
   PARTICIPATION_LABELS,
   PROGRESS_LABELS,
+  ParticipantObjective,
   ParticipationView,
 } from '../../core/participation-models';
 import { SessionService } from '../../core/session.service';
 import { Countdown } from '../../shared/countdown';
+import { ProofForm } from '../../shared/proof-form';
+import { ReviewActions } from '../../shared/review-actions';
 
 /** Ogni quanto la pagina rilegge lo stato dal server mentre la partecipazione e' attiva. */
 const RESYNC_MS = 30_000;
 
 @Component({
   selector: 'app-participation-page',
-  imports: [RouterLink, DatePipe, Countdown],
+  imports: [RouterLink, DatePipe, Countdown, ProofForm, ReviewActions],
   templateUrl: './participation-page.html',
   styleUrl: './participation-page.scss',
 })
@@ -40,6 +43,17 @@ export class ParticipationPage {
   });
   protected readonly isParticipant = computed(() => this.view()?.participantId === this.session.user()?.id);
 
+  /** Tutti gli obbligatori verificati, ma la partecipazione e' ancora aperta (restano facoltativi). */
+  protected readonly canComplete = computed(() => {
+    const v = this.view();
+    return !!v && this.isParticipant() && v.status === 'IN_PROGRESS' && v.acceptsProofs
+      && v.objectives.filter((o) => o.mandatory).every((o) => o.progress?.status === 'VERIFIED');
+  });
+
+  protected readonly verifiedPoints = computed(() =>
+    (this.view()?.objectives ?? []).filter((o) => o.progress?.status === 'VERIFIED').reduce((sum, o) => sum + o.points, 0),
+  );
+
   constructor() {
     effect(() => {
       const id = this.id();
@@ -49,6 +63,27 @@ export class ParticipationPage {
       if (this.isActive()) void this.load(this.id());
     }, RESYNC_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  protected canSubmit(o: ParticipantObjective): boolean {
+    const v = this.view();
+    return !!v && this.isParticipant() && v.acceptsProofs && (!o.progress || o.progress.status === 'REJECTED');
+  }
+
+  protected imageUrl(participationId: number, objectiveId: number, attempts: number): string {
+    // "v" cambia a ogni nuovo invio, cosi' il browser non mostra la foto precedente dalla cache.
+    return `/api/participations/${participationId}/objectives/${objectiveId}/image?v=${attempts}`;
+  }
+
+  protected async complete(): Promise<void> {
+    this.busy.set(true);
+    try {
+      this.view.set(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/complete`, {})));
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   /** Il conto alla rovescia e' arrivato a zero: il server decide l'esito. */

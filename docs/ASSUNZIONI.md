@@ -32,6 +32,11 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | D25 | L'orologio del server ha risoluzione al millisecondo. | PostgreSQL salva i microsecondi: con i nanosecondi di Java l'istante restituito all'accettazione e quello riletto dal database differirebbero. |
 | D26 | Il conto alla rovescia nel browser parte dai secondi residui del server e misura il tempo trascorso con `performance.now()`, un orologio monotono che non cambia se si sposta l'ora del dispositivo. La pagina si risincronizza con il server ogni 30 secondi e allo zero. | E' solo una visualizzazione: l'esito lo decide comunque il server. |
 | D27 | La partecipazione e' visibile al partecipante e all'autore della missione (che dovra' revisionare le prove); solo il partecipante puo' abbandonarla. | Ownership verificata nel service. |
+| D28 | Prova = testo (max 1000 caratteri) e/o un'immagine PNG, JPEG o WebP fino a 5 MB. Per gli obiettivi AUTO serve il testo, che e' la risposta. | Prove simulate ammesse dalla traccia; i limiti proteggono spazio e banda. |
+| D29 | Il formato dell'immagine si riconosce dai primi byte del file e deve coincidere con il Content-Type dichiarato; il nome del file lo genera il server (UUID). Le immagini stanno sul volume `uploads`, fuori dalla cartella pubblica, e si leggono solo da `/api/participations/{id}/objectives/{o}/image` (partecipante e autore) con `X-Content-Type-Options: nosniff`. | Evita file travestiti da immagine, path traversal e accesso diretto alle prove di altri. |
+| D30 | Reinviando una prova rifiutata, l'immagine precedente viene cancellata; se l'invio fallisce, la nuova immagine non resta sul disco. | Nessun file orfano. |
+| D31 | Ogni operazione su una partecipazione applica prima l'eventuale scadenza in una transazione separata. | Lo stato SCADUTA resta salvato anche quando la richiesta (per esempio una prova in ritardo) viene rifiutata. |
+| D32 | L'autore vede in "Revisioni" tutte le prove in attesa delle proprie missioni e le approva o rifiuta con una nota facoltativa. | Verifica REVIEW di D4. |
 | D16 | Il vincolo D3 e' garantito anche dal database con un indice unico parziale sulle partecipazioni attive. | Due richieste di accettazione simultanee non possono creare due partecipazioni attive. |
 
 ## Sicurezza e architettura

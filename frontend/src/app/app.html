@@ -14,6 +14,7 @@
     @if (session.user(); as user) {
       <a routerLink="/my/participations" routerLinkActive="active" data-testid="nav-my-participations">Partecipazioni</a>
       <a routerLink="/my/missions" routerLinkActive="active" data-testid="nav-my-missions">Le mie missioni</a>
+      <a routerLink="/my/reviews" routerLinkActive="active" data-testid="nav-reviews">Revisioni</a>
       @if (session.isAdmin()) {
         <a routerLink="/admin/users" routerLinkActive="active">Utenti</a>
       }

@@ -54,12 +54,33 @@
             · {{ o.verificationType === 'AUTO' ? 'risposta automatica' : "approvato dall'autore" }}
           </div>
           @if (o.description) { <p>{{ o.description }}</p> }
-          @if (o.progress?.reviewNote; as note) { <p class="note">Nota dell'autore: {{ note }}</p> }
+          @if (o.progress; as p) {
+            @if (p.proofText) { <p class="proof-text">{{ p.proofText }}</p> }
+            @if (p.hasImage) {
+              <img class="proof-image" [src]="imageUrl(v.id, o.id, p.attempts)" alt="Foto inviata come prova" loading="lazy" />
+            }
+            @if (p.reviewNote) { <p class="note">Nota dell'autore: {{ p.reviewNote }}</p> }
+          }
+          @if (canSubmit(o)) {
+            <app-proof-form [participationId]="v.id" [objective]="o" (submitted)="view.set($event)" />
+          }
+          @if (!isParticipant() && o.progress?.status === 'PENDING_REVIEW') {
+            <app-review-actions [participationId]="v.id" [objectiveId]="o.id" (decided)="view.set($event)" />
+          }
         </li>
       }
     </ol>
-    <p class="muted small">L'invio delle prove arriva con il requisito R05.</p>
   </section>
+
+  @if (canComplete()) {
+    <div class="card complete-box">
+      <p>Hai completato tutti gli obiettivi obbligatori. Puoi chiudere la missione ora con
+        <strong>{{ verifiedPoints() }} punti</strong>, oppure continuare con quelli facoltativi.</p>
+      <button type="button" class="btn primary" (click)="complete()" [disabled]="busy()" data-testid="complete">
+        Concludi la missione
+      </button>
+    </div>
+  }
 
   @if (isParticipant() && (v.status === 'ACCEPTED' || v.status === 'IN_PROGRESS')) {
     <div class="actions">

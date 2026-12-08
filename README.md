@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 6 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database, R01 (account, accesso, profilo, amministrazione utenti), R02 (creazione e pubblicazione delle missioni), R03 (esplorazione, ricerca e mappa) e R04 (accettazione e timer lato server). R05–R06 arrivano nelle fasi successive.
+> Stato: **Fase 7 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database e i requisiti R01–R05: account e amministrazione, creazione delle missioni, esplorazione con mappa, accettazione con timer lato server, prove ed esiti. R06 (area personale e notifiche live) arriva nella prossima fase.
 
 ## Funzionalità realizzate
 
@@ -26,6 +26,11 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
   - Scadenza fissata dal server all'accettazione (`accettata_il + durata`) e mai modificabile. Il tempo residuo lo calcola il server: ricaricare la pagina, cambiare dispositivo o spostare l'orologio locale non lo allungano, e un test d'integrazione lo verifica.
   - Le partecipazioni scadute si chiudono alla prima lettura e con un job schedulato ogni 30 secondi.
   - Pagine "Le mie partecipazioni" e dettaglio della partecipazione, con conto alla rovescia e abbandono.
+- **R05 – Progressi, prove e completamento**
+  - Il partecipante invia per ogni obiettivo una prova: testo e/o foto (PNG, JPEG o WebP, max 5 MB, formato controllato dal server leggendo il contenuto del file).
+  - Obiettivi a risposta automatica: il server confronta la risposta senza distinguere maiuscole e spazi ai bordi; se è sbagliata si può riprovare.
+  - Obiettivi approvati dall'autore: la prova va nella pagina "Revisioni" dell'autore, che la approva o la rifiuta con una nota.
+  - Esiti distinti: completata, abbandonata, scaduta (più "in attesa di revisione" quando alla scadenza una prova obbligatoria inviata in tempo non è ancora stata valutata). Punteggio = somma dei punti degli obiettivi verificati; abbandonate e scadute valgono 0.
 
 Le decisioni di progetto e i rischi residui sono in [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md).
 
