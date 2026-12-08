@@ -1,0 +1,23 @@
+:root {
+  --sq-primary: #3b2a6b;
+  --sq-accent: #1a8a7f;
+  --sq-text: #1d1b22;
+  --sq-muted: #5f5a6b;
+  --sq-surface: #ffffff;
+  --sq-background: #f5f4f8;
+  --sq-danger: #b3261e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--sq-text);
+  background: var(--sq-background);
+}
