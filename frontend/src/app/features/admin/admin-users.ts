@@ -10,6 +10,7 @@ import { SessionService } from '../../core/session.service';
   selector: 'app-admin-users',
   imports: [FormsModule],
   template: `
+    <span class="eyebrow">Registro</span>
     <h1>Gestione utenti</h1>
 
     <form class="toolbar" (ngSubmit)="search(0)" role="search">
@@ -43,7 +44,7 @@ import { SessionService } from '../../core/session.service';
             </button>
           </li>
         } @empty {
-          <li class="muted">Nessun utente trovato.</li>
+          <li class="card empty">Nessun utente trovato.</li>
         }
       </ul>
 
@@ -61,7 +62,10 @@ import { SessionService } from '../../core/session.service';
     .toolbar input { flex: 1; }
     .user-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
     .user-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
-    .user-row.disabled { opacity: 0.6; }
+    .user-row.disabled { background: var(--sq-surface-sunk); box-shadow: none; border-style: dashed; }
+    .user-row.disabled strong { text-decoration: line-through; text-decoration-color: var(--sq-danger); }
+    .inline select { width: auto; min-width: 7.5rem; }
+    .who strong { font: 650 1.1rem/1.3 var(--sq-font-display); }
     .who { display: flex; flex-direction: column; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
     .pager { display: flex; align-items: center; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
   `,

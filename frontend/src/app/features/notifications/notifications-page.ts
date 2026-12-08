@@ -1,15 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api-error';
 import { notificationLink } from '../../core/notification-links';
 import { AppNotification, NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-notifications-page',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   template: `
-    <div class="heading">
+    <div class="page-head">
       <h1>Notifiche</h1>
       @if (notifications.unread() > 0) {
         <button type="button" class="btn small" (click)="markAll()">Segna tutte come lette</button>
@@ -26,7 +26,10 @@ import { AppNotification, NotificationService } from '../../core/notification.se
           @if (!n.read) { <span class="dot" aria-label="Non letta"></span> }
         </li>
       } @empty {
-        <li class="card muted">Nessuna notifica.</li>
+        <li class="card empty">
+          <p>Nessuna notifica.</p>
+          <a class="btn small" routerLink="/">Esplora le missioni</a>
+        </li>
       }
     </ul>
     @if (page() + 1 < totalPages()) {
@@ -34,14 +37,16 @@ import { AppNotification, NotificationService } from '../../core/notification.se
     }
   `,
   styles: `
-    .heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+        .list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
     .item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
-    .item.unread { border-left: 4px solid var(--sq-accent); }
+    .item.unread { border-left: 4px solid var(--sq-terra); background: #fffaf1; }
+    .item.unread .open > span:first-child { font-weight: 700; }
+    .item:hover { border-color: var(--sq-line-strong); }
     .open { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; text-align: left; background: none; border: 0;
       font: inherit; color: inherit; cursor: pointer; padding: 0; min-height: 44px; }
     .small { font-size: 0.85rem; }
-    .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--sq-accent); flex: none; }
+    .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--sq-terra); flex: none;
+      box-shadow: 0 0 0 3px var(--sq-terra-soft); }
   `,
 })
 export class NotificationsPage implements OnInit {

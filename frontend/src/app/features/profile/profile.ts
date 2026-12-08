@@ -12,6 +12,7 @@ import { NICKNAME_HINT, NICKNAME_PATTERN, PASSWORD_HINT, PASSWORD_PATTERN, error
   selector: 'app-profile',
   imports: [ReactiveFormsModule],
   template: `
+    <span class="eyebrow">Passaporto</span>
     <h1>Il mio profilo</h1>
 
     @if (profile(); as p) {

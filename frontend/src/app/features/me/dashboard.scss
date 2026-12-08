@@ -1,25 +1,60 @@
+.intro {
+  h1 {
+    margin: 0.4rem 0 0.2rem;
+  }
+}
+
+.greeting {
+  margin: 0 0 1.25rem;
+  font-size: 1.05rem;
+  color: var(--sq-ink-2);
+}
+
+// Statistiche come un quadrante di strumenti: numeri grandi in serif
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0;
+  margin: 0 0 1.25rem;
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-line);
+  border-radius: var(--sq-radius);
+  box-shadow: var(--sq-shadow);
+  overflow: hidden;
 
   div {
-    background: var(--sq-surface);
-    border: 1px solid var(--sq-border);
-    border-radius: var(--sq-radius);
-    padding: 0.75rem 1rem;
+    padding: 1rem 1.15rem;
+    border-right: 1px dashed var(--sq-line);
+    border-bottom: 1px dashed var(--sq-line);
+    margin: 0 -1px -1px 0;
   }
 
   dt {
-    font-size: 0.8rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--sq-muted);
   }
 
   dd {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 800;
+    margin: 0.15rem 0 0;
+    font: 600 2.4rem/1.05 var(--sq-font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--sq-ink);
+  }
+
+  .score {
+    color: var(--sq-paper);
+    background: var(--sq-topo-light) 10% 20% / 900px auto, var(--sq-ink);
+
+    dt {
+      color: var(--sq-peach);
+    }
+
+    dd {
+      color: var(--sq-paper);
+    }
   }
 }
 
@@ -35,11 +70,18 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 0.5rem;
-}
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sq-line);
 
-h3 {
-  font-size: 1rem;
-  margin: 1rem 0 0.5rem;
+  h2 {
+    margin: 0;
+  }
+
+  a {
+    font-weight: 750;
+    font-size: 0.9rem;
+  }
 }
 
 .rows {
@@ -47,18 +89,49 @@ h3 {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 0.5rem;
 
   li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem 0.6rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dotted var(--sq-line-strong);
     overflow-wrap: anywhere;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    > a {
+      font-weight: 650;
+      margin-right: auto;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    &.muted {
+      display: block;
+
+      > a {
+        text-decoration: underline;
+      }
+    }
   }
 
-  li.unread a {
-    font-weight: 700;
+  li.unread > a {
+    font-weight: 800;
+  }
+
+  li.unread::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--sq-terra);
   }
 }
 

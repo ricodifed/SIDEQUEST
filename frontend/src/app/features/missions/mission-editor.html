@@ -1,8 +1,8 @@
-<a routerLink="/my/missions" class="back">&larr; Le mie missioni</a>
+<a routerLink="/my/missions" class="back-link">&larr; Le mie missioni</a>
 <h1>{{ isNew() ? 'Nuova missione' : 'Modifica missione' }}</h1>
 
 @if (mission(); as m) {
-  <p class="muted">
+  <p class="status-line">
     Stato: <strong>{{ statusLabels[m.status] }}</strong> &middot; {{ m.participantsCount }} partecipanti
   </p>
   @if (!m.editable) {
@@ -21,7 +21,7 @@
 }
 
 @if (loading()) {
-  <p class="muted">Caricamento...</p>
+  <p class="muted loading">Caricamento...</p>
 } @else {
   <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
     <section class="card">
@@ -50,8 +50,8 @@
 
         <fieldset class="field mode">
           <legend>Modalita'</legend>
-          <label class="inline"><input type="radio" formControlName="mode" value="ORDINARY" /> Ordinaria</label>
-          <label class="inline">
+          <label class="inline choice"><input type="radio" formControlName="mode" value="ORDINARY" /> Ordinaria</label>
+          <label class="inline choice secret">
             <input type="radio" formControlName="mode" value="TIMED_SECRET" data-testid="mode-secret" /> Segreta a tempo
           </label>
         </fieldset>
@@ -151,7 +151,7 @@
         <p class="field-error">Serve almeno un obiettivo obbligatorio.</p>
       }
       @if (!readOnly() && objectives.length < limits.maxObjectives) {
-        <button type="button" class="btn" (click)="addObjective()" data-testid="add-objective">+ Aggiungi obiettivo</button>
+        <button type="button" class="btn add" (click)="addObjective()" data-testid="add-objective">+ Aggiungi obiettivo</button>
       }
     </section>
 

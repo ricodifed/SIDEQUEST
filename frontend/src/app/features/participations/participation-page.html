@@ -1,18 +1,18 @@
-<a routerLink="/me">&larr; Area personale</a>
+<a class="back-link" routerLink="/me">&larr; Area personale</a>
 
 @if (error()) {
   <p class="alert error" role="alert">{{ error() }}</p>
 }
 
 @if (view(); as v) {
-  <header class="head">
-    <div>
+  <header class="head" [class.secret]="v.mode === 'TIMED_SECRET'">
+    <div class="head-text">
       <div class="badges">
         <span class="badge" [attr.data-pstatus]="v.status" data-testid="participation-status">{{ statusLabels[v.status] }}</span>
         @if (v.mode === 'TIMED_SECRET') { <span class="badge secret">Segreta &middot; {{ v.durationMinutes }} min</span> }
       </div>
       <h1><a [routerLink]="['/missions', v.missionId]">{{ v.missionTitle }}</a></h1>
-      <p class="muted">
+      <p class="byline">
         Accettata il {{ v.acceptedAt | date: 'dd/MM/yyyy HH:mm' }}
         @if (v.deadline) { &middot; scadenza {{ v.deadline | date: 'HH:mm:ss' }} }
         @if (!isParticipant()) { &middot; partecipante: {{ v.participantNickname }} }
@@ -38,7 +38,7 @@
     }
   }
 
-  <section class="card">
+  <section class="card log">
     <h2>Obiettivi</h2>
     <ol class="objectives" data-testid="participation-objectives">
       @for (o of v.objectives; track o.id) {

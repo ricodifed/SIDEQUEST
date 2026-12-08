@@ -1,10 +1,13 @@
-<h1>Area personale</h1>
-<p class="muted">Ciao {{ session.user()?.nickname }}.</p>
+<header class="intro">
+  <span class="eyebrow">Taccuino personale</span>
+  <h1>Area personale</h1>
+  <p class="greeting">Ciao {{ session.user()?.nickname }}.</p>
+</header>
 
 @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
 
 <dl class="stats">
-  <div><dt>Punti totali</dt><dd data-testid="total-score">{{ totalScore() }}</dd></div>
+  <div class="score"><dt>Punti totali</dt><dd data-testid="total-score">{{ totalScore() }}</dd></div>
   <div><dt>Missioni completate</dt><dd>{{ completedCount() }}</dd></div>
   <div><dt>In corso</dt><dd>{{ active().length }}</dd></div>
   <div><dt>Missioni create</dt><dd>{{ missions().length }}</dd></div>

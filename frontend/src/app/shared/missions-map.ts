@@ -20,10 +20,11 @@ import { DEFAULT_CENTER, osmTileLayer } from './osm';
  */
 @Component({
   selector: 'app-missions-map',
+  host: { class: 'map-frame' },
   template: `<div #map class="map" role="region" aria-label="Mappa delle missioni" data-testid="missions-map"></div>`,
   styles: `
-    :host { display: block; }
-    .map { height: 100%; min-height: 320px; border-radius: 10px; border: 1px solid var(--sq-border); }
+    :host { display: flex; flex-direction: column; min-height: 260px; }
+    .map { flex: 1; min-height: 0; }
   `,
 })
 export class MissionsMap implements OnDestroy {
@@ -51,11 +52,12 @@ export class MissionsMap implements OnDestroy {
     this.layer.clearLayers();
     for (const p of points) {
       L.circleMarker([p.latitude, p.longitude], {
-        radius: 10,
-        color: '#fff',
-        weight: 2,
-        fillColor: p.mode === 'TIMED_SECRET' ? '#3b2a6b' : '#127a70',
-        fillOpacity: 0.9,
+        radius: p.mode === 'TIMED_SECRET' ? 11 : 10,
+        color: '#fbf7ee',
+        weight: 3,
+        fillColor: p.mode === 'TIMED_SECRET' ? '#1b2a41' : '#2a6a5d',
+        fillOpacity: 0.95,
+        dashArray: p.mode === 'TIMED_SECRET' ? '4 3' : undefined,
       })
         .bindPopup(() => this.popup(p))
         .addTo(this.layer);

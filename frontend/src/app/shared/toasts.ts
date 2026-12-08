@@ -20,10 +20,16 @@ import { NotificationService } from '../core/notification.service';
   styles: `
     .toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 3000; display: grid; gap: 0.5rem;
       width: min(24rem, calc(100vw - 2rem)); }
-    .toast { display: flex; gap: 0.5rem; align-items: flex-start; background: var(--sq-primary); color: #fff;
-      padding: 0.75rem 0.9rem; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
-    .toast a { color: #fff; flex: 1; text-decoration: none; }
-    .toast button { background: none; border: 0; color: #fff; font-size: 1.25rem; cursor: pointer; line-height: 1; min-width: 32px; min-height: 32px; }
+    .toast { display: flex; gap: 0.5rem; align-items: center; background: var(--sq-ink); color: var(--sq-paper);
+      padding: 0.6rem 0.5rem 0.6rem 1rem; border-radius: 8px; border-left: 5px solid var(--sq-terra);
+      box-shadow: 0 14px 30px -12px rgba(27, 42, 65, 0.6); animation: in 0.3s var(--sq-ease); }
+    .toast a { color: inherit; flex: 1; text-decoration: none; font-weight: 600; }
+    .toast a:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--sq-peach); }
+    .toast button { background: none; border: 0; color: inherit; font-size: 1.4rem; cursor: pointer; line-height: 1;
+      min-width: 44px; min-height: 44px; border-radius: 6px; }
+    .toast button:hover { background: rgba(243, 234, 216, 0.12); }
+    .toast :focus-visible { outline-color: var(--sq-peach); }
+    @keyframes in { from { opacity: 0; transform: translateY(12px) rotate(-1deg); } }
   `,
 })
 export class Toasts {

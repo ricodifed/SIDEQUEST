@@ -12,6 +12,7 @@ import { format } from '../../shared/countdown';
   selector: 'app-my-participations',
   imports: [RouterLink, DatePipe],
   template: `
+    <span class="eyebrow">Diario di viaggio</span>
     <h1>Le mie partecipazioni</h1>
     @if (error()) {
       <p class="alert error" role="alert">{{ error() }}</p>
@@ -19,13 +20,13 @@ import { format } from '../../shared/countdown';
     @if (items(); as list) {
       <ul class="list" data-testid="my-participations">
         @for (p of list; track p.id) {
-          <li class="card row">
+          <li class="card row" [class.secret]="p.mode === 'TIMED_SECRET'">
             <div class="main">
               <div class="badges">
                 <span class="badge" [attr.data-pstatus]="p.status">{{ statusLabels[p.status] }}</span>
                 <span class="badge neutral">{{ modeLabels[p.mode] }}</span>
               </div>
-              <a [routerLink]="['/participations', p.id]"><strong>{{ p.missionTitle }}</strong></a>
+              <a class="title" [routerLink]="['/participations', p.id]">{{ p.missionTitle }}</a>
               <span class="muted small">
                 Accettata il {{ p.acceptedAt | date: 'dd/MM/yyyy HH:mm' }}
                 @if (p.remainingSeconds !== null && p.remainingSeconds > 0) { &middot; restano {{ fmt(p.remainingSeconds) }} }
@@ -35,13 +36,16 @@ import { format } from '../../shared/countdown';
             <a class="btn small" [routerLink]="['/participations', p.id]">Apri</a>
           </li>
         } @empty {
-          <li class="card muted">Non hai ancora accettato missioni. <a routerLink="/">Esplora il catalogo</a>.</li>
+          <li class="card empty">Non hai ancora accettato missioni. <a routerLink="/">Esplora il catalogo</a>.</li>
         }
       </ul>
     }
   `,
   styles: `
     .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+    .row.secret { border-left: 4px dashed var(--sq-ink); }
+    .title { font: 650 1.2rem/1.25 var(--sq-font-display); text-decoration: none; }
+    .title:hover { text-decoration: underline; }
     .row { display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap; }
     .main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1 1 16rem; overflow-wrap: anywhere; }
     .small { font-size: 0.875rem; }

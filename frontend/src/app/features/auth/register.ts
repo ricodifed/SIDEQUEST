@@ -14,7 +14,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   selector: 'app-register',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <section class="card narrow">
+    <section class="card narrow auth-card">
       <h1>Crea un account</h1>
 
       @if (error()) {

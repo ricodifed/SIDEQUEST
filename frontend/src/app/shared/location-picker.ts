@@ -19,7 +19,7 @@ import { DEFAULT_CENTER, osmTileLayer } from './osm';
 @Component({
   selector: 'app-location-picker',
   template: `
-    <div #map class="map" role="application" aria-label="Mappa: fai clic per scegliere il luogo"></div>
+    <div class="map-frame"><div #map class="map" role="application" aria-label="Mappa: fai clic per scegliere il luogo"></div></div>
     <div class="actions">
       <span class="muted">
         @if (value(); as v) {
@@ -34,8 +34,8 @@ import { DEFAULT_CENTER, osmTileLayer } from './osm';
     </div>
   `,
   styles: `
-    .map { height: 280px; border-radius: 8px; border: 1px solid var(--sq-border); }
-    .actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.4rem; flex-wrap: wrap; }
+    .map { height: 280px; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
   `,
 })
 export class LocationPicker implements OnDestroy {
@@ -78,10 +78,11 @@ export class LocationPicker implements OnDestroy {
     this.marker = undefined;
     if (value) {
       this.marker = L.circleMarker([value.latitude, value.longitude], {
-        radius: 9,
-        color: '#3b2a6b',
-        fillColor: '#127a70',
-        fillOpacity: 0.85,
+        radius: 10,
+        color: '#1b2a41',
+        weight: 3,
+        fillColor: '#b13f1a',
+        fillOpacity: 0.9,
       }).addTo(this.map);
     }
   }

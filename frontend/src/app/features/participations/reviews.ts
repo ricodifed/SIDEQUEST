@@ -25,6 +25,7 @@ interface PendingReview {
   selector: 'app-reviews',
   imports: [RouterLink, DatePipe, ReviewActions],
   template: `
+    <span class="eyebrow">Sportello del timbro</span>
     <h1>Prove da revisionare</h1>
     <p class="muted">Le prove inviate per gli obiettivi "approvati dall'autore" delle tue missioni.</p>
     @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
@@ -46,17 +47,22 @@ interface PendingReview {
             <app-review-actions [participationId]="r.participationId" [objectiveId]="r.objectiveId" (decided)="load()" />
           </li>
         } @empty {
-          <li class="card muted">Nessuna prova in attesa.</li>
+          <li class="card empty">
+            <p>Nessuna prova in attesa.</p>
+            <a class="btn small" routerLink="/my/missions">Vai alle tue missioni</a>
+          </li>
         }
       </ul>
     }
   `,
   styles: `
     .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
-    h2 { font-size: 1.05rem; margin: 0.35rem 0; }
+    h2 { font-size: 1.25rem; margin: 0.4rem 0 0.6rem; }
     .small { font-size: 0.875rem; }
-    .proof-text { white-space: pre-wrap; background: var(--sq-background); padding: 0.5rem 0.75rem; border-radius: 6px; }
-    .proof-image { max-width: 100%; max-height: 320px; border-radius: 8px; display: block; }
+    .proof-text { white-space: pre-wrap; background: var(--sq-surface-sunk); padding: 0.5rem 0.75rem; border-radius: 6px;
+      border: 1px solid var(--sq-line); }
+    .proof-image { max-width: 100%; max-height: 320px; display: block; padding: 6px 6px 18px; background: #fff;
+      box-shadow: var(--sq-shadow); transform: rotate(-1deg); }
   `,
 })
 export class Reviews implements OnInit {

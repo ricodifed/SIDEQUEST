@@ -1,11 +1,14 @@
 <a class="skip-link" href="#main">Vai al contenuto</a>
 
 <header class="topbar">
-  <a class="brand" routerLink="/">SideQuest</a>
+  <a class="brand" routerLink="/">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 2.2"/><path d="M16 5l3.2 11L16 27l-3.2-11z" fill="currentColor"/><path d="M16 5l3.2 11h-6.4z" fill="#e8794d"/></svg>
+    <span>SideQuest</span>
+  </a>
 
   <button type="button" class="menu-toggle" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()"
           aria-controls="main-nav" aria-label="Apri o chiudi il menu">
-    <span aria-hidden="true">&#9776;</span>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path [attr.d]="menuOpen() ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h12M4 17h16'" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
 
   <nav id="main-nav" class="nav" [class.open]="menuOpen()" aria-label="Navigazione principale">
@@ -18,7 +21,7 @@
       }
       <a routerLink="/notifications" routerLinkActive="active" class="bell" data-testid="nav-notifications"
          [attr.aria-label]="'Notifiche' + (notifications.unread() ? ', ' + notifications.unread() + ' non lette' : '')">
-        <span aria-hidden="true">&#128276;</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <span class="bell-label">Notifiche</span>
         @if (notifications.unread() > 0) {
           <span class="count" data-testid="unread-count">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span>

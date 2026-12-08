@@ -9,7 +9,7 @@ import { errorMessage } from '../../core/validation';
   selector: 'app-login',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <section class="card narrow">
+    <section class="card narrow auth-card">
       <h1>Accedi</h1>
 
       @if (expired()) {

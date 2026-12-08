@@ -23,8 +23,10 @@ import { ParticipationView } from '../core/participation-models';
     </div>
   `,
   styles: `
-    .review { margin-top: 0.5rem; }
-    .buttons { display: flex; gap: 0.5rem; }
+    .review { margin-top: 0.6rem; padding: 0.9rem 1rem; border-radius: 8px; border: 1.5px solid var(--sq-amber);
+      background: var(--sq-amber-soft); }
+    .field { margin-bottom: 0.75rem; }
+    .buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
   `,
 })
 export class ReviewActions {

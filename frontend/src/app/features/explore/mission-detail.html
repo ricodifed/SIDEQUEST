@@ -1,11 +1,11 @@
-<a routerLink="/">&larr; Tutte le missioni</a>
+<a class="back-link" routerLink="/">&larr; Tutte le missioni</a>
 
 @if (error()) {
   <p class="alert error" role="alert">{{ error() }}</p>
 }
 
 @if (mission(); as m) {
-  <article class="stack">
+  <article class="stack" [class.is-secret]="m.mode === 'TIMED_SECRET'">
     <header class="head">
       <div class="badges">
         <span class="badge neutral">{{ categoryLabels[m.category] }}</span>
@@ -15,11 +15,11 @@
         }
       </div>
       <h1>{{ m.title }}</h1>
-      <p class="muted">di {{ m.authorNickname }} &middot; pubblicata il {{ m.publishedAt | date: 'dd/MM/yyyy' }}</p>
+      <p class="byline">di {{ m.authorNickname }} &middot; pubblicata il {{ m.publishedAt | date: 'dd/MM/yyyy' }}</p>
     </header>
 
     <section class="card">
-      <p>{{ m.summary }}</p>
+      <p class="summary">{{ m.summary }}</p>
       <dl class="facts">
         <div><dt>Obiettivi</dt><dd>{{ m.objectivesCount }}</dd></div>
         <div><dt>Punti massimi</dt><dd>{{ m.maxScore }}</dd></div>
@@ -52,6 +52,7 @@
       </section>
     } @else {
       <section class="card secret-box" data-testid="secret-notice">
+        <span class="seal" aria-hidden="true">S</span>
         <h2>Obiettivi segreti</h2>
         <p>
           Gli obiettivi di questa missione si svelano solo quando la accetti. Da quel momento hai
@@ -64,7 +65,7 @@
     @if (mapPoints().length) {
       <section class="card">
         <h2>Dove</h2>
-        <app-missions-map [points]="mapPoints()" />
+        <app-missions-map class="where" [points]="mapPoints()" />
       </section>
     }
 

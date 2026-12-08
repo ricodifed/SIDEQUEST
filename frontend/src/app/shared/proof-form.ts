@@ -49,8 +49,11 @@ export function validateImage(file: File | null): string | null {
     </form>
   `,
   styles: `
-    .proof { margin-top: 0.5rem; padding: 0.75rem; border: 1px dashed var(--sq-border); border-radius: 8px; background: #fbfaff; }
-    .preview { max-width: 100%; max-height: 220px; border-radius: 6px; display: block; margin-bottom: 0.5rem; }
+    .proof { margin-top: 0.6rem; padding: 0.9rem 1rem; border: 1.5px dashed var(--sq-line-strong); border-radius: 8px;
+      background: var(--sq-surface-sunk); }
+    .proof .field { margin-bottom: 0.75rem; }
+    .preview { max-width: 100%; max-height: 220px; display: block; margin-bottom: 0.75rem; padding: 5px 5px 14px;
+      background: #fff; box-shadow: var(--sq-shadow); transform: rotate(1deg); }
   `,
 })
 export class ProofForm {

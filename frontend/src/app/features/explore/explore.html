@@ -1,9 +1,13 @@
-<h1>Esplora le missioni</h1>
+<header class="hero">
+  <span class="eyebrow">Taccuino di bordo</span>
+  <h1>Esplora le missioni</h1>
+  <p class="lead">Esplorazioni, enigmi e sfide fotografiche sparse per la citta'. Scegli la prossima tappa e segnala il tuo passaggio.</p>
+</header>
 
 <form class="filters card" (ngSubmit)="applyFilters()" role="search" aria-label="Filtra le missioni">
   <div class="search-row">
     <label class="sr-only" for="explore-q">Cerca</label>
-    <input id="explore-q" type="search" name="q" [(ngModel)]="text" placeholder="Cerca per titolo, descrizione o luogo"
+    <input id="explore-q" type="search" name="q" [(ngModel)]="text" placeholder="Cerca missioni o luoghi"
            maxlength="100" data-testid="explore-search" />
     <button type="submit" class="btn primary">Cerca</button>
   </div>
@@ -36,7 +40,7 @@
   <p class="alert error" role="alert">{{ error() }}</p>
 }
 
-<p class="muted" aria-live="polite">
+<p class="muted result-count" [class.loading]="loading() && cards().length === 0" aria-live="polite">
   @if (loading() && cards().length === 0) { Caricamento... } @else { {{ total() }} missioni trovate }
 </p>
 
@@ -44,7 +48,7 @@
   <section class="list" aria-label="Elenco delle missioni">
     <ul class="cards" data-testid="mission-cards">
       @for (m of cards(); track m.id) {
-        <li class="card mission-card">
+        <li class="card mission-card" [class.secret]="m.mode === 'TIMED_SECRET'">
           <div class="badges">
             <span class="badge neutral">{{ categoryLabels[m.category] }}</span>
             @if (m.mode === 'TIMED_SECRET') {
@@ -56,13 +60,16 @@
           </div>
           <h2><a [routerLink]="['/missions', m.id]">{{ m.title }}</a></h2>
           <p class="summary">{{ m.summary }}</p>
-          <p class="muted small">
+          <p class="meta small">
             di {{ m.authorNickname }}@if (m.placeName) { &middot; {{ m.placeName }} }
           </p>
         </li>
       } @empty {
         @if (!loading()) {
-          <li class="card muted">Nessuna missione corrisponde ai filtri.</li>
+          <li class="card empty">
+            <p>Nessuna missione corrisponde ai filtri.</p>
+            <button type="button" class="btn small" (click)="resetFilters()">Mostra tutte le missioni</button>
+          </li>
         }
       }
     </ul>
@@ -73,7 +80,7 @@
 
   <section class="map-pane" aria-label="Mappa">
     <app-missions-map [points]="points()" />
-    <p class="muted small">
+    <p class="muted small legend-line">
       {{ points().length }} missioni con un luogo &middot;
       <span class="legend ordinary"></span> ordinaria <span class="legend secret"></span> segreta
     </p>
