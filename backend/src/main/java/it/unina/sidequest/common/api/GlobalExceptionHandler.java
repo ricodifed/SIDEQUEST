@@ -11,6 +11,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -108,9 +109,36 @@ public class GlobalExceptionHandler {
         return Problems.of(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Metodo non supportato");
     }
 
+    /**
+     * Ultima rete: le eccezioni standard di Spring MVC (Content-Type non supportato, parametro
+     * o parte multipart mancante, validazione dei parametri...) portano gia' il proprio stato
+     * HTTP e lo si rispetta; tutto il resto e' un errore interno, registrato nel log.
+     */
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception e) {
+        if (e instanceof ErrorResponse standard && !standard.getStatusCode().is5xxServerError()) {
+            HttpStatus status = HttpStatus.valueOf(standard.getStatusCode().value());
+            return Problems.of(status, codeFor(status), messageFor(status));
+        }
         log.error("Unexpected error", e);
         return Problems.of(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Errore interno, riprova piu' tardi");
+    }
+
+    private static String codeFor(HttpStatus status) {
+        return switch (status) {
+            case UNSUPPORTED_MEDIA_TYPE -> "UNSUPPORTED_MEDIA_TYPE";
+            case NOT_ACCEPTABLE -> "NOT_ACCEPTABLE";
+            case BAD_REQUEST -> "MALFORMED_REQUEST";
+            default -> "HTTP_" + status.value();
+        };
+    }
+
+    private static String messageFor(HttpStatus status) {
+        return switch (status) {
+            case UNSUPPORTED_MEDIA_TYPE -> "Formato della richiesta non supportato";
+            case NOT_ACCEPTABLE -> "Formato della risposta non disponibile";
+            case BAD_REQUEST -> "Richiesta non valida o incompleta";
+            default -> status.getReasonPhrase();
+        };
     }
 }
