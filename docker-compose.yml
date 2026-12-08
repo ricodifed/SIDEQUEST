@@ -1,0 +1,62 @@
+# Avvio: docker compose up --build   ->  http://localhost:8081
+# I valori di default vanno bene in locale; per cambiarli copia .env.example in .env.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sidequest}
+      POSTGRES_USER: ${POSTGRES_USER:-sidequest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sidequest-local}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-sidequest}
+      DB_USER: ${POSTGRES_USER:-sidequest}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-sidequest-local}
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-at-least-32-chars}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-120}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Analisi di qualita' del backend (opzionale): docker compose --profile quality up -d sonarqube
+  sonarqube:
+    image: sonarqube:community
+    profiles: ["quality"]
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+
+volumes:
+  db-data:
+  uploads:
+  sonar-data:
+  sonar-extensions:
