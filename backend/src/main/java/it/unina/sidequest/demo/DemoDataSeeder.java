@@ -1,5 +1,6 @@
 package it.unina.sidequest.demo;
 
+import it.unina.sidequest.mission.repository.MissionRepository;
 import it.unina.sidequest.user.domain.Role;
 import it.unina.sidequest.user.domain.User;
 import it.unina.sidequest.user.repository.UserRepository;
@@ -17,8 +18,9 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Crea gli account dimostrativi documentati nel README. Attivo solo con il profilo
- * "demo" ed idempotente: a ogni avvio crea soltanto gli account che mancano.
+ * Crea gli account e le missioni dimostrative documentati nel README. Attivo solo con il profilo
+ * "demo" ed idempotente: a ogni avvio crea soltanto gli account che mancano, e le missioni
+ * solo se il database non ne contiene ancora.
  * Le password sono credenziali di test pubbliche, non segreti.
  */
 @Component
@@ -39,11 +41,14 @@ public class DemoDataSeeder implements ApplicationRunner {
             new DemoAccount("admin@sidequest.test", "admin", Role.ADMIN));
 
     private final UserRepository users;
+    private final MissionRepository missions;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
-    public DemoDataSeeder(UserRepository users, PasswordEncoder passwordEncoder, Clock clock) {
+    public DemoDataSeeder(UserRepository users, MissionRepository missions, PasswordEncoder passwordEncoder,
+                          Clock clock) {
         this.users = users;
+        this.missions = missions;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
     }
@@ -61,5 +66,12 @@ public class DemoDataSeeder implements ApplicationRunner {
             }
         }
         log.info("Demo seed: {} account creati, {} gia' presenti", created, ACCOUNTS.size() - created);
+
+        if (missions.count() == 0) {
+            User explorer = users.findByEmail("user@sidequest.test").orElseThrow();
+            User wanderer = users.findByEmail("user2@sidequest.test").orElseThrow();
+            missions.saveAll(DemoMissions.build(explorer, wanderer, now));
+            log.info("Demo seed: missioni dimostrative create");
+        }
     }
 }
