@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
-import java.util.List;
 
 /**
  * DTO di account e profilo. Le regole di validazione sono le stesse usate dal front-end
@@ -83,7 +82,4 @@ public final class UserDtos {
     public record ChangeEnabledRequest(@NotNull Boolean enabled) {
     }
 
-    /** Pagina di risultati con un formato JSON stabile (non quello interno di Spring Data). */
-    public record PageResponse<T>(List<T> items, int page, int size, long totalItems, int totalPages) {
-    }
 }

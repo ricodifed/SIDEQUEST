@@ -59,8 +59,8 @@ public class SecurityConfig {
                                 "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/session").permitAll()
                         // Esplorazione pubblica (R03)
-                        .requestMatchers(HttpMethod.GET, "/api/missions", "/api/missions/*",
-                                "/api/missions/categories").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/missions", "/api/missions/map",
+                                "/api/missions/{id:\\d+}").permitAll()
                         // Amministrazione
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated());

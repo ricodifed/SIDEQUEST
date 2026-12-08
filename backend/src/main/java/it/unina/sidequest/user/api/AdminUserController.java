@@ -4,7 +4,7 @@ import it.unina.sidequest.auth.security.SessionUser;
 import it.unina.sidequest.user.api.UserDtos.AdminUserResponse;
 import it.unina.sidequest.user.api.UserDtos.ChangeEnabledRequest;
 import it.unina.sidequest.user.api.UserDtos.ChangeRoleRequest;
-import it.unina.sidequest.user.api.UserDtos.PageResponse;
+import it.unina.sidequest.common.api.PageResponse;
 import it.unina.sidequest.user.domain.User;
 import it.unina.sidequest.user.service.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
