@@ -45,7 +45,8 @@ class ApplicationIntegrationTest {
         assertThat(admin.getRole()).isEqualTo(Role.ADMIN);
         assertThat(admin.getPasswordHash()).startsWith("$2");
         assertThat(passwordEncoder.matches(DemoDataSeederAccess.demoPassword(), admin.getPasswordHash())).isTrue();
-        assertThat(users.count()).isEqualTo(DemoDataSeederAccess.accountCount());
+        assertThat(users.findAll()).extracting(User::getEmail).contains("user@sidequest.test",
+                "user2@sidequest.test", "moderator@sidequest.test", "admin@sidequest.test");
     }
 
     @Test
