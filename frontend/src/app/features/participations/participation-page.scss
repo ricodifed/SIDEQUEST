@@ -1,0 +1,40 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1rem;
+
+  h1 {
+    margin: 0.35rem 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.objectives {
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.objective-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.note {
+  font-style: italic;
+}
+
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}

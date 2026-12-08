@@ -226,6 +226,27 @@ textarea.ng-invalid.ng-touched {
     color: var(--sq-success);
   }
 
+  &[data-pstatus='ACCEPTED'],
+  &[data-pstatus='IN_PROGRESS'],
+  &[data-pstatus='AWAITING_REVIEW'],
+  &[data-progress='PENDING_REVIEW'] {
+    background: #fff4d6;
+    color: #7a5200;
+  }
+
+  &[data-pstatus='COMPLETED'],
+  &[data-progress='VERIFIED'] {
+    background: #e8f5ec;
+    color: var(--sq-success);
+  }
+
+  &[data-pstatus='EXPIRED'],
+  &[data-pstatus='ABANDONED'],
+  &[data-progress='REJECTED'] {
+    background: #fdecea;
+    color: var(--sq-danger);
+  }
+
   &[data-status='ARCHIVED'] {
     background: #f0f0f2;
     color: var(--sq-muted);

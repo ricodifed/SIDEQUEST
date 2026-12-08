@@ -1,0 +1,71 @@
+<a routerLink="/my/participations">&larr; Le mie partecipazioni</a>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (view(); as v) {
+  <header class="head">
+    <div>
+      <div class="badges">
+        <span class="badge" [attr.data-pstatus]="v.status" data-testid="participation-status">{{ statusLabels[v.status] }}</span>
+        @if (v.mode === 'TIMED_SECRET') { <span class="badge secret">Segreta &middot; {{ v.durationMinutes }} min</span> }
+      </div>
+      <h1><a [routerLink]="['/missions', v.missionId]">{{ v.missionTitle }}</a></h1>
+      <p class="muted">
+        Accettata il {{ v.acceptedAt | date: 'dd/MM/yyyy HH:mm' }}
+        @if (v.deadline) { &middot; scadenza {{ v.deadline | date: 'HH:mm:ss' }} }
+        @if (!isParticipant()) { &middot; partecipante: {{ v.participantNickname }} }
+      </p>
+    </div>
+    @if (v.remainingSeconds !== null && v.acceptsProofs) {
+      <app-countdown [remainingSeconds]="v.remainingSeconds" (expired)="onExpired()" />
+    }
+  </header>
+
+  @switch (v.status) {
+    @case ('COMPLETED') {
+      <p class="alert success" role="status">Missione completata con {{ v.score }} punti su {{ v.maxScore }}.</p>
+    }
+    @case ('EXPIRED') {
+      <p class="alert error" role="status">Il tempo e' scaduto prima di completare gli obiettivi obbligatori.</p>
+    }
+    @case ('ABANDONED') {
+      <p class="alert info" role="status">Hai abbandonato questa missione.</p>
+    }
+    @case ('AWAITING_REVIEW') {
+      <p class="alert info" role="status">Tempo scaduto: l'esito dipende dalla revisione delle prove inviate.</p>
+    }
+  }
+
+  <section class="card">
+    <h2>Obiettivi</h2>
+    <ol class="objectives" data-testid="participation-objectives">
+      @for (o of v.objectives; track o.id) {
+        <li class="objective">
+          <div class="objective-head">
+            <strong>{{ o.title }}</strong>
+            @if (o.progress; as p) {
+              <span class="badge" [attr.data-progress]="p.status">{{ progressLabels[p.status] }}</span>
+            }
+          </div>
+          <div class="muted small">
+            {{ o.points }} punti{{ o.mandatory ? ' · obbligatorio' : ' · facoltativo' }}
+            · {{ o.verificationType === 'AUTO' ? 'risposta automatica' : "approvato dall'autore" }}
+          </div>
+          @if (o.description) { <p>{{ o.description }}</p> }
+          @if (o.progress?.reviewNote; as note) { <p class="note">Nota dell'autore: {{ note }}</p> }
+        </li>
+      }
+    </ol>
+    <p class="muted small">L'invio delle prove arriva con il requisito R05.</p>
+  </section>
+
+  @if (isParticipant() && (v.status === 'ACCEPTED' || v.status === 'IN_PROGRESS')) {
+    <div class="actions">
+      <button type="button" class="btn danger" (click)="abandon()" [disabled]="busy()" data-testid="abandon">
+        Abbandona la missione
+      </button>
+    </div>
+  }
+}

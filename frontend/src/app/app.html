@@ -12,6 +12,7 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Missioni</a>
 
     @if (session.user(); as user) {
+      <a routerLink="/my/participations" routerLinkActive="active" data-testid="nav-my-participations">Partecipazioni</a>
       <a routerLink="/my/missions" routerLinkActive="active" data-testid="nav-my-missions">Le mie missioni</a>
       @if (session.isAdmin()) {
         <a routerLink="/admin/users" routerLinkActive="active">Utenti</a>

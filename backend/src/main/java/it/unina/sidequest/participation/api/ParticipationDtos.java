@@ -50,7 +50,7 @@ public final class ParticipationDtos {
      */
     public record ParticipationView(Long id, ParticipationStatus status, Long missionId, String missionTitle,
                                     String missionSummary, MissionMode mode, Integer durationMinutes,
-                                    String participantNickname, Instant acceptedAt, Instant deadline,
+                                    Long participantId, String participantNickname, Instant acceptedAt, Instant deadline,
                                     Instant closedAt, Instant serverNow, Long remainingSeconds, int score,
                                     int maxScore, boolean acceptsProofs, List<ParticipantObjective> objectives) {
 
@@ -61,7 +61,8 @@ public final class ParticipationDtos {
                             .filter(pr -> pr.getObjective().equals(o)).findFirst()))
                     .toList();
             return new ParticipationView(p.getId(), p.getStatus(), m.getId(), m.getTitle(), m.getSummary(),
-                    m.getMode(), m.getDurationMinutes(), p.getParticipant().getNickname(), p.getAcceptedAt(),
+                    m.getMode(), m.getDurationMinutes(), p.getParticipant().getId(),
+                    p.getParticipant().getNickname(), p.getAcceptedAt(),
                     p.getDeadline(), p.getClosedAt(), now, secondsLeft(p, now), p.getScore(), m.maxScore(),
                     p.getStatus().acceptsSubmissions() && !p.isPastDeadline(now), objectives);
         }

@@ -45,6 +45,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/explore/mission-detail').then((m) => m.MissionDetail),
   },
   {
+    path: 'my/participations',
+    title: 'Le mie partecipazioni - SideQuest',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/participations/my-participations').then((m) => m.MyParticipations),
+  },
+  {
+    path: 'participations/:id',
+    title: 'Partecipazione - SideQuest',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/participations/participation-page').then((m) => m.ParticipationPage),
+  },
+  {
     path: 'admin/users',
     title: 'Utenti - SideQuest',
     canActivate: [authGuard, adminGuard],

@@ -69,13 +69,31 @@
     }
 
     <section class="card actions" aria-label="Azioni">
-      @if (!session.isAuthenticated()) {
-        <a class="btn primary" routerLink="/login" [queryParams]="{ returnUrl: '/missions/' + m.id }">Accedi per partecipare</a>
-      } @else if (m.availability === 'OWN') {
-        <span class="muted">Hai creato tu questa missione.</span>
-        <a class="btn" [routerLink]="['/missions', m.id, 'edit']">Gestisci</a>
-      } @else {
-        <span class="muted">{{ availabilityLabels[m.availability] }}</span>
+      @if (acceptError()) {
+        <p class="alert error full" role="alert" data-testid="accept-error">{{ acceptError() }}</p>
+      }
+      @switch (session.isAuthenticated() ? m.availability : 'ANONYMOUS') {
+        @case ('ANONYMOUS') {
+          <a class="btn primary" routerLink="/login" [queryParams]="{ returnUrl: '/missions/' + m.id }">Accedi per partecipare</a>
+        }
+        @case ('OWN') {
+          <span class="muted">Hai creato tu questa missione.</span>
+          <a class="btn" [routerLink]="['/missions', m.id, 'edit']">Gestisci</a>
+        }
+        @case ('AVAILABLE') {
+          @if (m.mode === 'TIMED_SECRET') {
+            <span class="muted">Accettando partono subito {{ m.durationMinutes }} minuti e vedrai gli obiettivi.</span>
+          }
+          <button type="button" class="btn primary" (click)="accept(m)" [disabled]="accepting()" data-testid="accept-mission">
+            {{ m.mode === 'TIMED_SECRET' ? 'Accetta e avvia il timer' : 'Accetta la missione' }}
+          </button>
+        }
+        @default {
+          <span class="muted">{{ availabilityLabels[m.availability] }}</span>
+          @if (m.participationId) {
+            <a class="btn" [routerLink]="['/participations', m.participationId]">Vai alla partecipazione</a>
+          }
+        }
       }
     </section>
   </article>

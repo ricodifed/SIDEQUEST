@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
 import { AVAILABILITY_LABELS, MapPoint, MissionDetail as Detail } from '../../core/explore-models';
@@ -25,6 +25,7 @@ import { MissionsMap } from '../../shared/missions-map';
     app-missions-map { height: 260px; }
     .stack { display: grid; gap: 1rem; }
     .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .full { flex-basis: 100%; margin: 0; }
   `,
 })
 export class MissionDetail {
@@ -38,7 +39,11 @@ export class MissionDetail {
   protected readonly modeLabels = MODE_LABELS;
   protected readonly availabilityLabels = AVAILABILITY_LABELS;
 
+  private readonly router = inject(Router);
+
   protected readonly mission = signal<Detail | null>(null);
+  protected readonly accepting = signal(false);
+  protected readonly acceptError = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
   protected readonly mapPoints = computed<MapPoint[]>(() => {
@@ -54,6 +59,26 @@ export class MissionDetail {
       const id = this.id();
       untracked(() => void this.load(id));
     });
+  }
+
+  protected async accept(m: Detail): Promise<void> {
+    if (m.mode === 'TIMED_SECRET'
+        && !confirm(`Il conto alla rovescia di ${m.durationMinutes} minuti parte subito e non si puo' fermare. Accetti?`)) {
+      return;
+    }
+    this.accepting.set(true);
+    this.acceptError.set(null);
+    try {
+      const created = await firstValueFrom(
+        this.http.post<{ id: number }>(`/api/missions/${m.id}/participations`, {}),
+      );
+      await this.router.navigate(['/participations', created.id]);
+    } catch (e) {
+      this.acceptError.set(toApiError(e).message);
+      void this.load(String(m.id));
+    } finally {
+      this.accepting.set(false);
+    }
   }
 
   private async load(id: string): Promise<void> {
