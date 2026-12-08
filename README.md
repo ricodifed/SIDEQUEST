@@ -3,7 +3,7 @@
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
 Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
 
-> Stato: **Fase 4 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database, R01 (account, accesso, profilo, amministrazione utenti) e R02 (creazione e pubblicazione delle missioni). R03–R06 arrivano nelle fasi successive.
+> Stato: **Fase 5 di 11**. Sono pronti l'infrastruttura, il modello di dominio con lo schema del database, R01 (account, accesso, profilo, amministrazione utenti), R02 (creazione e pubblicazione delle missioni) e R03 (esplorazione, ricerca e mappa). R04–R06 arrivano nelle fasi successive.
 
 ## Funzionalità realizzate
 
@@ -17,6 +17,10 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
   - Ogni obiettivo ha punti, obbligatorietà e tipo di verifica: risposta automatica (con risposta attesa, mai mostrata ai partecipanti) o approvazione dell'autore.
   - Ciclo di vita bozza → pubblicata → archiviata. La modifica è bloccata appena qualcuno accetta la missione.
   - Pagina "Le mie missioni" con stato, numero di partecipanti e azioni.
+- **R03 – Esplorazione e ricerca** (anche senza login)
+  - Elenco e mappa interattiva (Leaflet + OpenStreetMap, con attribuzione) delle missioni pubblicate. Su schermi stretti si passa da una vista all'altra.
+  - Ricerca per parola chiave, filtro per categoria e, per chi ha fatto l'accesso, filtro "solo quelle che posso accettare". I filtri stanno nell'URL, quindi una ricerca si può condividere.
+  - Dettaglio pubblico: per le missioni segrete mostra solo la presentazione, la durata e il numero di obiettivi. Gli obiettivi non sono in nessuna risposta dell'API prima dell'accettazione, e un test lo verifica.
 
 Le decisioni di progetto e i rischi residui sono in [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md).
 
