@@ -63,6 +63,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/participations/reviews').then((m) => m.Reviews),
   },
   {
+    path: 'me',
+    title: 'Area personale - SideQuest',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/me/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'notifications',
+    title: 'Notifiche - SideQuest',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/notifications/notifications-page').then((m) => m.NotificationsPage),
+  },
+  {
     path: 'admin/users',
     title: 'Utenti - SideQuest',
     canActivate: [authGuard, adminGuard],

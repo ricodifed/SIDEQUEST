@@ -12,12 +12,18 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Missioni</a>
 
     @if (session.user(); as user) {
-      <a routerLink="/my/participations" routerLinkActive="active" data-testid="nav-my-participations">Partecipazioni</a>
-      <a routerLink="/my/missions" routerLinkActive="active" data-testid="nav-my-missions">Le mie missioni</a>
-      <a routerLink="/my/reviews" routerLinkActive="active" data-testid="nav-reviews">Revisioni</a>
+      <a routerLink="/me" routerLinkActive="active" data-testid="nav-me">Area personale</a>
       @if (session.isAdmin()) {
         <a routerLink="/admin/users" routerLinkActive="active">Utenti</a>
       }
+      <a routerLink="/notifications" routerLinkActive="active" class="bell" data-testid="nav-notifications"
+         [attr.aria-label]="'Notifiche' + (notifications.unread() ? ', ' + notifications.unread() + ' non lette' : '')">
+        <span aria-hidden="true">&#128276;</span>
+        <span class="bell-label">Notifiche</span>
+        @if (notifications.unread() > 0) {
+          <span class="count" data-testid="unread-count">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span>
+        }
+      </a>
       <a routerLink="/profile" routerLinkActive="active" data-testid="nav-profile">{{ user.nickname }}</a>
       <button type="button" class="link-button" (click)="logout()" data-testid="nav-logout">Esci</button>
     } @else {
@@ -30,3 +36,5 @@
 <main id="main" class="content">
   <router-outlet />
 </main>
+
+<app-toasts />

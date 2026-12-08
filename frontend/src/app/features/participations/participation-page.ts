@@ -11,6 +11,7 @@ import {
   ParticipantObjective,
   ParticipationView,
 } from '../../core/participation-models';
+import { NotificationService } from '../../core/notification.service';
 import { SessionService } from '../../core/session.service';
 import { Countdown } from '../../shared/countdown';
 import { ProofForm } from '../../shared/proof-form';
@@ -28,6 +29,7 @@ const RESYNC_MS = 30_000;
 export class ParticipationPage {
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionService);
+  private readonly notifications = inject(NotificationService);
 
   readonly id = input.required<string>();
 
@@ -58,6 +60,13 @@ export class ParticipationPage {
     effect(() => {
       const id = this.id();
       untracked(() => void this.load(id));
+    });
+    // Una notifica su questa partecipazione (prova revisionata, scadenza...) la ricarica subito.
+    effect(() => {
+      const latest = this.notifications.latest();
+      if (latest?.participationId !== null && String(latest?.participationId) === untracked(() => this.id())) {
+        untracked(() => void this.load(this.id()));
+      }
     });
     const timer = setInterval(() => {
       if (this.isActive()) void this.load(this.id());

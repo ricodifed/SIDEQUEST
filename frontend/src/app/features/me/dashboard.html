@@ -1,0 +1,81 @@
+<h1>Area personale</h1>
+<p class="muted">Ciao {{ session.user()?.nickname }}.</p>
+
+@if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+
+<dl class="stats">
+  <div><dt>Punti totali</dt><dd data-testid="total-score">{{ totalScore() }}</dd></div>
+  <div><dt>Missioni completate</dt><dd>{{ completedCount() }}</dd></div>
+  <div><dt>In corso</dt><dd>{{ active().length }}</dd></div>
+  <div><dt>Missioni create</dt><dd>{{ missions().length }}</dd></div>
+</dl>
+
+<div class="grid">
+  <section class="card">
+    <div class="section-head">
+      <h2>Missioni in corso</h2>
+      <a routerLink="/my/participations">Tutte</a>
+    </div>
+    <ul class="rows" data-testid="dashboard-active">
+      @for (p of active(); track p.id) {
+        <li>
+          <a [routerLink]="['/participations', p.id]">{{ p.missionTitle }}</a>
+          <span class="badge" [attr.data-pstatus]="p.status">{{ participationLabels[p.status] }}</span>
+          @if (p.remainingSeconds !== null && p.remainingSeconds > 0) {
+            <span class="muted small">restano {{ fmt(p.remainingSeconds) }}</span>
+          }
+        </li>
+      } @empty {
+        <li class="muted">Nessuna missione in corso. <a routerLink="/">Esplora il catalogo</a>.</li>
+      }
+    </ul>
+    @if (closed().length) {
+      <h3>Concluse</h3>
+      <ul class="rows">
+        @for (p of closed().slice(0, 5); track p.id) {
+          <li>
+            <a [routerLink]="['/participations', p.id]">{{ p.missionTitle }}</a>
+            <span class="badge" [attr.data-pstatus]="p.status">{{ participationLabels[p.status] }}</span>
+            @if (p.status === 'COMPLETED') { <span class="muted small">{{ p.score }} punti</span> }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Missioni create</h2>
+      <a routerLink="/my/missions">Gestisci</a>
+    </div>
+    <ul class="rows" data-testid="dashboard-missions">
+      @for (m of missions().slice(0, 6); track m.id) {
+        <li>
+          <a [routerLink]="['/missions', m.id, 'edit']">{{ m.title }}</a>
+          <span class="badge" [attr.data-status]="m.status">{{ statusLabels[m.status] }}</span>
+          <span class="muted small">{{ m.participantsCount }} partecipanti</span>
+        </li>
+      } @empty {
+        <li class="muted">Non hai ancora creato missioni. <a routerLink="/missions/new">Creane una</a>.</li>
+      }
+    </ul>
+    <p><a routerLink="/my/reviews">Prove da revisionare</a></p>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Ultime notifiche</h2>
+      <a routerLink="/notifications">Tutte</a>
+    </div>
+    <ul class="rows" data-testid="dashboard-notifications">
+      @for (n of recent(); track n.id) {
+        <li [class.unread]="!n.read">
+          <a [routerLink]="link(n)">{{ n.message }}</a>
+          <span class="muted small">{{ n.createdAt | date: 'dd/MM HH:mm' }}</span>
+        </li>
+      } @empty {
+        <li class="muted">Nessuna notifica.</li>
+      }
+    </ul>
+  </section>
+</div>

@@ -50,6 +50,25 @@
   }
 }
 
+.bell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+}
+
+.count {
+  background: #e0442f;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  text-align: center;
+  line-height: 1.35rem;
+}
+
 .link-button {
   background: none;
   border: 0;

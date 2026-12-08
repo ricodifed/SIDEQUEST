@@ -37,6 +37,10 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | D30 | Reinviando una prova rifiutata, l'immagine precedente viene cancellata; se l'invio fallisce, la nuova immagine non resta sul disco. | Nessun file orfano. |
 | D31 | Ogni operazione su una partecipazione applica prima l'eventuale scadenza in una transazione separata. | Lo stato SCADUTA resta salvato anche quando la richiesta (per esempio una prova in ritardo) viene rifiutata. |
 | D32 | L'autore vede in "Revisioni" tutte le prove in attesa delle proprie missioni e le approva o rifiuta con una nota facoltativa. | Verifica REVIEW di D4. |
+| D33 | Eventi che generano notifiche: accettazione (all'autore), prova da revisionare (all'autore), prova approvata o rifiutata (al partecipante), missione completata (a partecipante e autore), scaduta o in attesa di revisione (al partecipante), abbandonata (all'autore), missione archiviata (ai partecipanti attivi). L'esito delle risposte automatiche e' immediato nella pagina e non genera una notifica. | Copre gli eventi chiesti da R06 senza notificare l'utente delle azioni che ha appena fatto lui stesso. |
+| D34 | Le notifiche nascono da eventi di dominio registrati dagli aggregati (`ParticipationEvent`, `MissionEvent`) e ascoltati dal modulo notifiche dopo il commit. | I moduli del nucleo non conoscono le notifiche; pacchetti futuri (classifiche, badge) potranno ascoltare gli stessi eventi. Se l'operazione fallisce, nessuna notifica parte. |
+| D35 | Ogni notifica viene prima salvata e poi inviata via SSE alle connessioni aperte del destinatario (piu' schede o dispositivi). Il client usa l'`EventSource` nativo; a ogni (ri)connessione ricarica il conteggio delle non lette. Un commento SSE ogni 25 secondi tiene viva la connessione, e la connessione scade dopo 30 minuti (il browser si riconnette da solo). | Notifiche senza refresh (R06) che restano consultabili; nessuna notifica persa durante una disconnessione. |
+| D36 | Una notifica e' visibile e modificabile solo dal destinatario; per gli altri risponde 404. | Non rivela l'esistenza di notifiche altrui. |
 | D16 | Il vincolo D3 e' garantito anche dal database con un indice unico parziale sulle partecipazioni attive. | Due richieste di accettazione simultanee non possono creare due partecipazioni attive. |
 
 ## Sicurezza e architettura
@@ -62,6 +66,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 - **CSRF**: con l'autenticazione via cookie il browser allega il cookie da solo. La protezione e' `SameSite=Strict`, supportato da tutti i browser moderni; non c'e' un token CSRF dedicato. Un browser molto vecchio che ignora `SameSite` resterebbe esposto.
 - **Revoca**: il JWT e' stateless, quindi un token gia' emesso resta valido fino alla scadenza anche dopo il logout (che toglie il cookie solo da quel browser). La durata e' limitata (default 120 minuti) e la disabilitazione dell'account lo invalida subito (S7).
 - **XSS**: il cookie `HttpOnly` impedisce di leggere il token, ma uno script iniettato potrebbe comunque fare richieste a nome dell'utente finche' la pagina e' aperta. Angular applica l'escaping dei template per default.
+- **Stream SSE dopo la disabilitazione**: un account disabilitato non apre nuove connessioni, ma uno stream gia' aperto resta attivo fino alla sua scadenza (max 30 minuti).
 - **Forza bruta sul login**: non c'e' limitazione del numero di tentativi. BCrypt rallenta ogni tentativo ma non lo blocca.
 - **HTTP in locale**: in Compose il cookie non e' `Secure` perche' l'app gira su `http://localhost`. In produzione si attiva il profilo `prod` dietro HTTPS.
 

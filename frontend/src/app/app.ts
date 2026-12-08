@@ -1,16 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { NotificationService } from './core/notification.service';
 import { SessionService } from './core/session.service';
+import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   protected readonly session = inject(SessionService);
+  /** Iniettato qui perche' apra lo stream SSE appena c'e' una sessione. */
+  protected readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
 
   /** Menu a tendina su schermi stretti. */
