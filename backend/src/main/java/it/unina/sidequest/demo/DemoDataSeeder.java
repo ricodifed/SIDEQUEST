@@ -6,6 +6,7 @@ import it.unina.sidequest.user.domain.User;
 import it.unina.sidequest.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -29,8 +30,6 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
 
-    static final String DEMO_PASSWORD = "SideQuest!2026";
-
     record DemoAccount(String email, String nickname, Role role) {
     }
 
@@ -44,9 +43,12 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final MissionRepository missions;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    /** Credenziale di test pubblica (documentata nel README), configurabile con DEMO_PASSWORD. */
+    private final String demoPassword;
 
     public DemoDataSeeder(UserRepository users, MissionRepository missions, PasswordEncoder passwordEncoder,
-                          Clock clock) {
+                          Clock clock, @Value("${sidequest.demo.password}") String demoPassword) {
+        this.demoPassword = demoPassword;
         this.users = users;
         this.missions = missions;
         this.passwordEncoder = passwordEncoder;
@@ -61,7 +63,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         for (DemoAccount account : ACCOUNTS) {
             if (!users.existsByEmail(account.email())) {
                 users.save(new User(account.email(), account.nickname(),
-                        passwordEncoder.encode(DEMO_PASSWORD), account.role(), now));
+                        passwordEncoder.encode(demoPassword), account.role(), now));
                 created++;
             }
         }

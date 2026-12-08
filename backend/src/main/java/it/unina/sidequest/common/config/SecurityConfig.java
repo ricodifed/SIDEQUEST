@@ -36,6 +36,9 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 public class SecurityConfig {
 
     @Bean
+    // CSRF: protezione affidata al cookie SameSite=Strict con front-end e API sulla stessa origine;
+    // decisione e rischio residuo documentati in docs/ASSUNZIONI.md (S1-S4).
+    @SuppressWarnings("java:S4502")
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, UserRepository users,
                                                    SessionCookies cookies, ProblemJsonWriter problems) throws Exception {
         http

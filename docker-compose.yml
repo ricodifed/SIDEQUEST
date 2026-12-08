@@ -66,6 +66,9 @@ services:
   sonarqube:
     image: sonarqube:community
     profiles: ["quality"]
+    environment:
+      # In locale (Docker Desktop) il controllo di vm.max_map_count di Elasticsearch fa fallire l'avvio.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
     ports:
       - "9000:9000"
     volumes:

@@ -6,8 +6,9 @@ public final class DemoDataSeederAccess {
     private DemoDataSeederAccess() {
     }
 
+    /** Valore di default di sidequest.demo.password (application.yml), documentato nel README. */
     public static String demoPassword() {
-        return DemoDataSeeder.DEMO_PASSWORD;
+        return "SideQuest!2026";
     }
 
     public static long accountCount() {

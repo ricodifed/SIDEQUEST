@@ -49,6 +49,9 @@ sidequest:
     cookie-secure: false
   uploads:
     dir: ${UPLOADS_DIR:./uploads}
+  demo:
+    # Password degli account demo (profilo demo): credenziale di test pubblica, vedi README.
+    password: ${DEMO_PASSWORD:SideQuest!2026}
   participations:
     # Ogni quanto il job chiude le partecipazioni scadute (le letture le chiudono comunque subito).
     deadline-check-ms: ${DEADLINE_CHECK_MS:30000}

@@ -19,7 +19,9 @@ public final class UserDtos {
     public static final String NICKNAME_PATTERN = "^[A-Za-z0-9_.-]{3,30}$";
     public static final String NICKNAME_MESSAGE = "3-30 caratteri: lettere, numeri, punto, trattino o underscore";
     /** Almeno una lettera e una cifra; 72 e' il massimo che BCrypt considera. */
+    @SuppressWarnings("java:S2068") // regola di formato della password, non una password
     public static final String PASSWORD_PATTERN = "^(?=.*[A-Za-z])(?=.*\\d).{8,72}$";
+    @SuppressWarnings("java:S2068") // messaggio di errore, non una password
     public static final String PASSWORD_MESSAGE = "8-72 caratteri, con almeno una lettera e una cifra";
 
     private UserDtos() {

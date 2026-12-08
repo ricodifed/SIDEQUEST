@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -112,7 +113,23 @@ public class ProofService {
                 .toList();
     }
 
+    /** Contenuto di un'immagine: equals/hashCode/toString considerano i byte, non il riferimento all'array. */
     public record StoredImage(byte[] bytes, ImageType type) {
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof StoredImage other && type == other.type && Arrays.equals(bytes, other.bytes);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Arrays.hashCode(bytes) + Objects.hashCode(type);
+        }
+
+        @Override
+        public String toString() {
+            return "StoredImage[type=" + type + ", bytes=" + bytes.length + "]";
+        }
     }
 
     /** Immagine di una prova: solo per il partecipante e per l'autore della missione. */

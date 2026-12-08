@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Registrazione e verifica delle credenziali. L'emissione del cookie e' nel controller. */
 @Service
@@ -30,7 +31,7 @@ public class AuthService {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
-        this.dummyHash = passwordEncoder.encode("timing-equalizer");
+        this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     /** Ogni nuovo account ha ruolo USER: i ruoli superiori li assegna un admin. */

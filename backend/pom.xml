@@ -21,6 +21,7 @@
         <java.version>21</java.version>
         <springdoc.version>2.10.1</springdoc.version>
         <sonar.projectKey>sidequest-backend</sonar.projectKey>
+        <sonar.projectName>SideQuest backend</sonar.projectName>
         <!-- File dei dati di copertura. Nei test eseguiti in Docker Desktop su Windows conviene
              spostarlo fuori dalla cartella montata (-Djacoco.execFile=/tmp/jacoco.exec): JaCoCo
              lo scrive byte per byte alla chiusura della JVM e il mount lo rende molto lento. -->
@@ -106,6 +107,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- Analisi SonarQube: ./mvnw verify sonar:sonar -Dsonar.host.url=... -Dsonar.token=... -->
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>5.9.0.7382</version>
             </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>
