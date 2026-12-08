@@ -1,0 +1,76 @@
+.back {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.mode {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.9rem;
+
+  legend {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+
+  input {
+    width: auto;
+    min-height: auto;
+  }
+}
+
+.duration {
+  max-width: 16rem;
+}
+
+.objectives {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.objective {
+  border: 1px solid var(--sq-border);
+  border-radius: 8px;
+  padding: 0.9rem;
+  background: #fbfaff;
+}
+
+.objective-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.objective-tools {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,171 @@
+<a routerLink="/my/missions" class="back">&larr; Le mie missioni</a>
+<h1>{{ isNew() ? 'Nuova missione' : 'Modifica missione' }}</h1>
+
+@if (mission(); as m) {
+  <p class="muted">
+    Stato: <strong>{{ statusLabels[m.status] }}</strong> &middot; {{ m.participantsCount }} partecipanti
+  </p>
+  @if (!m.editable) {
+    <p class="alert info" role="status">
+      @if (m.status === 'ARCHIVED') {
+        La missione e' archiviata e non si puo' modificare.
+      } @else {
+        Qualcuno ha gia' accettato questa missione: il contenuto non si puo' piu' modificare.
+      }
+    </p>
+  }
+}
+
+@if (error()) {
+  <p class="alert error" role="alert" data-testid="editor-error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Caricamento...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+    <section class="card">
+      <h2>Presentazione</h2>
+      <p class="muted small">Visibile a tutti, anche prima di accettare (per le segrete e' l'unica cosa visibile).</p>
+
+      <label class="field">
+        <span>Titolo</span>
+        <input type="text" formControlName="title" maxlength="100" data-testid="mission-title" />
+        @if (msg(form.controls.title); as m) { <small class="field-error">{{ m }}</small> }
+      </label>
+
+      <label class="field">
+        <span>Presentazione</span>
+        <textarea formControlName="summary" rows="3" maxlength="500" data-testid="mission-summary"></textarea>
+        @if (msg(form.controls.summary); as m) { <small class="field-error">{{ m }}</small> }
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span>Categoria</span>
+          <select formControlName="category" data-testid="mission-category">
+            @for (c of categories; track c) { <option [value]="c">{{ categoryLabels[c] }}</option> }
+          </select>
+        </label>
+
+        <fieldset class="field mode">
+          <legend>Modalita'</legend>
+          <label class="inline"><input type="radio" formControlName="mode" value="ORDINARY" /> Ordinaria</label>
+          <label class="inline">
+            <input type="radio" formControlName="mode" value="TIMED_SECRET" data-testid="mode-secret" /> Segreta a tempo
+          </label>
+        </fieldset>
+      </div>
+
+      @if (isSecret()) {
+        <label class="field duration">
+          <span>Durata massima (minuti)</span>
+          <input type="number" formControlName="durationMinutes" min="1" [max]="limits.maxDurationMinutes"
+                 inputmode="numeric" data-testid="mission-duration" />
+          <small class="hint">Da 1 a {{ limits.maxDurationMinutes }}. Il conto alla rovescia parte quando un utente accetta.</small>
+          @if (msg(form.controls.durationMinutes); as m) { <small class="field-error">{{ m }}</small> }
+        </label>
+      }
+
+      <label class="field">
+        <span>Condizioni di partecipazione <em>(facoltative)</em></span>
+        <textarea formControlName="conditions" rows="2" maxlength="1000"></textarea>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Luogo <span class="muted small">(facoltativo, puo' essere simulato)</span></h2>
+      <label class="field">
+        <span>Nome del luogo</span>
+        <input type="text" formControlName="placeName" maxlength="120" />
+      </label>
+      <app-location-picker [value]="location()" [disabled]="readOnly()" (changed)="setLocation($event)" />
+    </section>
+
+    <section class="card">
+      <h2>Obiettivi</h2>
+      <p class="muted small">
+        Per le missioni segrete restano nascosti finche' un utente non accetta. Serve almeno un obiettivo obbligatorio.
+      </p>
+
+      <ol class="objectives" formArrayName="objectives">
+        @for (group of objectives.controls; track group; let i = $index) {
+          <li class="objective" [formGroupName]="i" data-testid="objective">
+            <div class="objective-head">
+              <strong>Obiettivo {{ i + 1 }}</strong>
+              @if (!readOnly()) {
+                <div class="objective-tools">
+                  <button type="button" class="btn small" (click)="moveObjective(i, -1)" [disabled]="i === 0"
+                          [attr.aria-label]="'Sposta su obiettivo ' + (i + 1)">&uarr;</button>
+                  <button type="button" class="btn small" (click)="moveObjective(i, 1)"
+                          [disabled]="i === objectives.length - 1"
+                          [attr.aria-label]="'Sposta giu obiettivo ' + (i + 1)">&darr;</button>
+                  <button type="button" class="btn small danger" (click)="removeObjective(i)"
+                          [disabled]="objectives.length === 1">Rimuovi</button>
+                </div>
+              }
+            </div>
+
+            <label class="field">
+              <span>Titolo</span>
+              <input type="text" formControlName="title" maxlength="100" data-testid="objective-title" />
+              @if (msg(group.get('title')); as m) { <small class="field-error">{{ m }}</small> }
+            </label>
+            <label class="field">
+              <span>Descrizione <em>(facoltativa)</em></span>
+              <textarea formControlName="description" rows="2" maxlength="1000"></textarea>
+            </label>
+
+            <div class="row">
+              <label class="field">
+                <span>Punti</span>
+                <input type="number" formControlName="points" min="0" [max]="limits.maxPoints" inputmode="numeric" />
+                @if (msg(group.get('points')); as m) { <small class="field-error">{{ m }}</small> }
+              </label>
+              <label class="field">
+                <span>Verifica</span>
+                <select formControlName="verificationType" data-testid="objective-verification">
+                  <option value="REVIEW">Approvata dall'autore</option>
+                  <option value="AUTO">Risposta automatica</option>
+                </select>
+              </label>
+            </div>
+
+            @if (group.get('verificationType')?.value === 'AUTO') {
+              <label class="field">
+                <span>Risposta attesa</span>
+                <input type="text" formControlName="expectedAnswer" maxlength="200" data-testid="objective-answer" />
+                <small class="hint">Confronto senza distinzione di maiuscole e spazi ai bordi. Non viene mai mostrata ai partecipanti.</small>
+                @if (answerMissing(i)) { <small class="field-error">Indica la risposta attesa</small> }
+              </label>
+            }
+
+            <label class="inline">
+              <input type="checkbox" formControlName="mandatory" /> Obbligatorio per completare la missione
+            </label>
+          </li>
+        }
+      </ol>
+
+      @if (objectives.hasError('noMandatory')) {
+        <p class="field-error">Serve almeno un obiettivo obbligatorio.</p>
+      }
+      @if (!readOnly() && objectives.length < limits.maxObjectives) {
+        <button type="button" class="btn" (click)="addObjective()" data-testid="add-objective">+ Aggiungi obiettivo</button>
+      }
+    </section>
+
+    @if (!readOnly()) {
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="busy()" data-testid="save-draft">
+          {{ mission()?.status === 'PUBLISHED' ? 'Salva modifiche' : 'Salva bozza' }}
+        </button>
+        @if (mission()?.status !== 'PUBLISHED') {
+          <button type="button" class="btn primary" (click)="save(true)" [disabled]="busy()" data-testid="save-publish">
+            Salva e pubblica
+          </button>
+        }
+      </div>
+    }
+  </form>
+}

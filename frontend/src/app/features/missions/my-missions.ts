@@ -1,0 +1,123 @@
+import { HttpClient } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { toApiError } from '../../core/api-error';
+import {
+  AuthorMission,
+  AuthorMissionSummary,
+  CATEGORY_LABELS,
+  MODE_LABELS,
+  STATUS_LABELS,
+} from '../../core/mission-models';
+
+@Component({
+  selector: 'app-my-missions',
+  imports: [RouterLink, DatePipe],
+  template: `
+    <div class="heading">
+      <h1>Le mie missioni</h1>
+      <a class="btn primary" routerLink="/missions/new" data-testid="new-mission">Nuova missione</a>
+    </div>
+
+    @if (error()) {
+      <p class="alert error" role="alert">{{ error() }}</p>
+    }
+
+    @if (missions(); as list) {
+      <ul class="mission-list" data-testid="my-missions">
+        @for (m of list; track m.id) {
+          <li class="card mission-row">
+            <div class="main">
+              <div class="badges">
+                <span class="badge" [attr.data-status]="m.status">{{ statusLabels[m.status] }}</span>
+                <span class="badge neutral">{{ modeLabels[m.mode] }}</span>
+                <span class="badge neutral">{{ categoryLabels[m.category] }}</span>
+              </div>
+              <strong class="title">{{ m.title }}</strong>
+              <span class="muted small">
+                {{ m.objectivesCount }} obiettivi &middot; {{ m.participantsCount }} partecipanti &middot;
+                creata il {{ m.createdAt | date: 'dd/MM/yyyy' }}
+              </span>
+            </div>
+            <div class="actions">
+              @if (m.status !== 'ARCHIVED') {
+                <a class="btn small" [routerLink]="['/missions', m.id, 'edit']">
+                  {{ m.participantsCount === 0 ? 'Modifica' : 'Dettagli' }}
+                </a>
+              }
+              @if (m.status === 'DRAFT') {
+                <button type="button" class="btn small primary" (click)="publish(m)" [disabled]="busyId() === m.id">
+                  Pubblica
+                </button>
+              }
+              @if (m.status !== 'ARCHIVED') {
+                <button type="button" class="btn small danger" (click)="archive(m)" [disabled]="busyId() === m.id">
+                  Archivia
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="card muted">Non hai ancora creato missioni.</li>
+        }
+      </ul>
+    }
+  `,
+  styles: `
+    .heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .mission-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+    .mission-row { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; }
+    .main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1 1 18rem; }
+    .title { overflow-wrap: anywhere; }
+    .small { font-size: 0.875rem; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  `,
+})
+export class MyMissions implements OnInit {
+  private readonly http = inject(HttpClient);
+
+  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly modeLabels = MODE_LABELS;
+  protected readonly categoryLabels = CATEGORY_LABELS;
+  protected readonly missions = signal<AuthorMissionSummary[] | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly busyId = signal<number | null>(null);
+
+  ngOnInit(): void {
+    void this.load();
+  }
+
+  protected publish(m: AuthorMissionSummary): Promise<void> {
+    return this.act(m, 'publish');
+  }
+
+  protected archive(m: AuthorMissionSummary): Promise<void> {
+    if (!confirm(`Archiviare "${m.title}"? Non sara' piu' visibile nel catalogo.`)) {
+      return Promise.resolve();
+    }
+    return this.act(m, 'archive');
+  }
+
+  private async act(m: AuthorMissionSummary, action: 'publish' | 'archive'): Promise<void> {
+    this.busyId.set(m.id);
+    this.error.set(null);
+    try {
+      await firstValueFrom(this.http.post<AuthorMission>(`/api/missions/${m.id}/${action}`, {}));
+      await this.load();
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+    } finally {
+      this.busyId.set(null);
+    }
+  }
+
+  private async load(): Promise<void> {
+    try {
+      this.missions.set(await firstValueFrom(this.http.get<AuthorMissionSummary[]>('/api/me/missions')));
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+    }
+  }
+}
