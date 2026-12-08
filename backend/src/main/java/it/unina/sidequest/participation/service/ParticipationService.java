@@ -30,11 +30,13 @@ public class ParticipationService {
     private final ParticipationRepository participations;
     private final MissionRepository missions;
     private final UserRepository users;
+    private final ParticipationAccess access;
     private final Clock clock;
 
     public ParticipationService(ParticipationRepository participations, MissionRepository missions,
-                                UserRepository users, Clock clock) {
+                                UserRepository users, ParticipationAccess access, Clock clock) {
         this.participations = participations;
+        this.access = access;
         this.missions = missions;
         this.users = users;
         this.clock = clock;
@@ -65,7 +67,7 @@ public class ParticipationService {
      */
     @Transactional
     public ParticipationView get(SessionUser actor, Long participationId) {
-        Participation participation = loadVisible(actor, participationId);
+        Participation participation = access.visibleTo(actor, participationId);
         Instant now = clock.instant();
         participation.applyDeadline(now);
         return ParticipationView.of(participation, now);
@@ -73,7 +75,7 @@ public class ParticipationService {
 
     @Transactional
     public ParticipationView abandon(SessionUser actor, Long participationId) {
-        Participation participation = loadOwned(actor, participationId);
+        Participation participation = access.ownedBy(actor, participationId);
         Instant now = clock.instant();
         if (participation.applyDeadline(now)) {
             // Il tempo era gia' scaduto: l'esito e' quello della scadenza, non l'abbandono.
@@ -89,27 +91,5 @@ public class ParticipationService {
         List<Participation> list = participations.findByParticipantIdOrderByAcceptedAtDesc(actor.id());
         list.forEach(p -> p.applyDeadline(now));
         return list.stream().map(p -> ParticipationSummary.of(p, now)).toList();
-    }
-
-    /** Il partecipante e l'autore della missione (che dovra' revisionare le prove). */
-    private Participation loadVisible(SessionUser actor, Long participationId) {
-        Participation participation = load(participationId);
-        if (!participation.isOwnedBy(actor.id()) && !participation.getMission().isAuthoredBy(actor.id())) {
-            throw ApiException.forbidden("Non puoi vedere questa partecipazione");
-        }
-        return participation;
-    }
-
-    private Participation loadOwned(SessionUser actor, Long participationId) {
-        Participation participation = load(participationId);
-        if (!participation.isOwnedBy(actor.id())) {
-            throw ApiException.forbidden("Solo il partecipante puo' farlo");
-        }
-        return participation;
-    }
-
-    private Participation load(Long participationId) {
-        return participations.findById(participationId)
-                .orElseThrow(() -> ApiException.notFound("Partecipazione"));
     }
 }

@@ -24,7 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * (Testcontainers) per tutte le classi, con helper per creare account e sessioni.
  */
 // Il job di scadenza non parte da solo nei test: lo invocano i test che lo verificano.
-@SpringBootTest(properties = "sidequest.participations.deadline-check-ms=86400000")
+@SpringBootTest(properties = {"sidequest.participations.deadline-check-ms=86400000",
+        "sidequest.uploads.dir=target/test-uploads"})
 @AutoConfigureMockMvc
 @ActiveProfiles("demo")
 @Import({PostgresTestcontainersConfig.class, TestClockConfig.class})
