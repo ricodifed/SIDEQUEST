@@ -100,8 +100,8 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
-| Unità | JUnit 5 (test parametrizzati) | 188 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 58 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Unità | JUnit 5 (test parametrizzati) | 191 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 59 | API REST, sicurezza, persistenza, notifiche e stream SSE |
 | Frontend | Vitest | 18 | Gestione errori, validazioni lato client, geolocalizzazione, utilità |
 | End-to-end | Playwright (Chromium) | 18 | Flussi completi nel browser contro lo stack Docker |
 
@@ -117,17 +117,17 @@ cd backend
 Senza JDK installato si possono eseguire in un container (da Windows/PowerShell, dalla cartella del progetto):
 
 ```powershell
-docker run --rm -v "${PWD}ackend:/app" -v sidequest-m2:/root/.m2 -v //var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -w /app maven:3.9-eclipse-temurin-21 sh ./mvnw -B verify '-Djacoco.execFile=/tmp/jacoco.exec'
+docker run --rm -v "${PWD}\backend:/app" -v sidequest-m2:/root/.m2 -v //var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -w /app maven:3.9-eclipse-temurin-21 sh ./mvnw -B verify '-Djacoco.execFile=/tmp/jacoco.exec'
 ```
 
 `-Djacoco.execFile=/tmp/jacoco.exec` tiene il file di copertura fuori dalla cartella montata: su Docker Desktop la sua scrittura byte per byte rallentava la chiusura dei test di 30 secondi.
 
 ### Frontend
 
-```bash
-cd frontend
-npm ci
-npx ng test --watch=false
+Anche il front-end si testa in un container, senza Node sull'host. Le dipendenze stanno in un volume Docker e non nella cartella del progetto (da Windows/PowerShell, dalla cartella del progetto):
+
+```powershell
+docker run --rm -v "${PWD}\frontend:/app" -v sidequest-frontend-modules:/app/node_modules -w /app node:24-alpine sh -c "npm ci --no-audit --no-fund && npx ng test --watch=false"
 ```
 
 ### End-to-end (Playwright)
@@ -165,12 +165,14 @@ Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti
 | 17 | Con la geolocalizzazione concessa le missioni vicine sono ordinate per distanza e filtrate per raggio | R20 | positivo |
 | 18 | Con il permesso di geolocalizzazione negato si sceglie il punto con un clic sulla mappa | R20 | **negativo** |
 
-## Sviluppo locale
+## Sviluppo locale (alternativa a Docker)
+
+Richiede JDK 21 e Node 24 installati sull'host. Il database resta in Docker:
 
 ```bash
 docker compose up -d postgres
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
-cd frontend && npm start        # http://localhost:4200, /api inoltrato a :8080
+cd frontend && npm ci && npm start    # http://localhost:4200, /api inoltrato a :8080
 ```
 
 Per lanciare il backend fuori da Compose, esponi la porta 5432 di postgres o imposta `DB_URL`.
