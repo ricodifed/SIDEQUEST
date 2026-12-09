@@ -46,6 +46,9 @@ class PathProgressTest {
             "WC;N    | COMPLETED,AVAILABLE           | 1 | 2 | 1    | false | false",
             "C;WN    | COMPLETED,WITHDRAWN           | 1 | 1 |      | true  | false",
             "ON;N    | OWN,AVAILABLE                 | 0 | 1 | 1    | false | false",
+            "N;WN;N  | AVAILABLE,WITHDRAWN,LOCKED    | 0 | 2 | 0    | false | false",
+            "N;ON;N  | AVAILABLE,OWN,LOCKED          | 0 | 2 | 0    | false | false",
+            "C;WN;N  | COMPLETED,WITHDRAWN,AVAILABLE | 1 | 2 | 2    | false | false",
             "N;C     | AVAILABLE,COMPLETED           | 1 | 2 | 0    | false | false",
             "WN;WN   | WITHDRAWN,WITHDRAWN           | 0 | 0 |      | false | false"
     })
