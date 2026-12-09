@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { PASSWORD, loginThroughUi, registerUser, unique } from '../support/api';
+import { PASSWORD, loginThroughUi, registerUser, nextPerson } from '../support/api';
 
 test.describe('R01 - account e accesso', () => {
   test('la registrazione segnala i campi non validi e poi apre la sessione', async ({ page }) => {
-    const nickname = unique('reg');
+    const person = nextPerson();
+    const nickname = person.nickname;
     await page.goto('/register');
 
     await page.getByTestId('register-email').fill('non-una-email');
@@ -16,7 +17,7 @@ test.describe('R01 - account e accesso', () => {
     await expect(page.getByText('Le password non coincidono')).toBeVisible();
     await expect(page).toHaveURL(/\/register$/);
 
-    await page.getByTestId('register-email').fill(`${nickname}@test.it`);
+    await page.getByTestId('register-email').fill(person.email);
     await page.getByTestId('register-nickname').fill(nickname);
     await page.getByTestId('register-password').fill(PASSWORD);
     await page.getByTestId('register-confirm').fill(PASSWORD);

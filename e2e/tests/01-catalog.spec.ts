@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { createMission, registerUser, unique } from '../support/api';
+import { createMission, registerUser, nextMissionTitle } from '../support/api';
 
 test.describe('R03 - catalogo pubblico', () => {
   test('un visitatore anonimo cerca una missione e ne apre il dettaglio', async ({ page }) => {
     const author = await registerUser();
-    const title = unique('Catalogo ');
+    const title = nextMissionTitle();
     const { id } = await createMission(author, { title });
 
     await page.goto('/');
     await page.getByTestId('explore-search').fill(title);
     await page.getByRole('button', { name: 'Cerca', exact: true }).click();
 
-    await expect(page).toHaveURL(/q=Catalogo/);
+    await expect(page).toHaveURL(/[?&]q=/);
     const cards = page.getByTestId('mission-cards').locator('li');
     await expect(cards).toHaveCount(1);
     await cards.getByRole('link', { name: title }).click();
@@ -24,7 +24,7 @@ test.describe('R03 - catalogo pubblico', () => {
 
   test('gli obiettivi di una missione segreta non arrivano al browser prima dell\'accettazione', async ({ page }) => {
     const author = await registerUser();
-    const secretObjective = unique('Obiettivo nascosto ');
+    const secretObjective = `Il portone segreto ${nextMissionTitle()}`;
     const { id } = await createMission(author, {
       mode: 'TIMED_SECRET',
       durationMinutes: 15,
@@ -44,7 +44,7 @@ test.describe('R03 - catalogo pubblico', () => {
 
   test('la mappa mostra le missioni georeferenziate con l\'attribuzione OpenStreetMap', async ({ page }) => {
     const author = await registerUser();
-    const title = unique('Mappa ');
+    const title = nextMissionTitle();
     await createMission(author, { title, location: { latitude: 40.8399, longitude: 14.2523 } });
 
     await page.goto(`/?q=${encodeURIComponent(title)}`);

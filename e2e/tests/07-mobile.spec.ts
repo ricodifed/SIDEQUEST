@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { createMission, pageAs, registerUser, unique } from '../support/api';
+import { createMission, pageAs, registerUser, nextMissionTitle } from '../support/api';
 
 test.describe('Uso da mobile', () => {
   test('su schermo stretto il menu a tendina e il passaggio elenco/mappa funzionano', async ({ browser }) => {
     const user = await registerUser();
-    const title = unique('Mobile ');
+    const title = nextMissionTitle();
     await createMission(user, { title });
     const page = await pageAs(browser, user, { viewport: { width: 375, height: 812 } });
 

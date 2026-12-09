@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { pageAs, registerUser, unique } from '../support/api';
+import { pageAs, registerUser, nextMissionTitle } from '../support/api';
 
 test.describe('R02 - creazione e pubblicazione', () => {
   test('l\'autore crea una missione segreta dall\'editor e la pubblica nel catalogo', async ({ browser }) => {
     const author = await registerUser();
     const page = await pageAs(browser, author);
-    const title = unique('Editor ');
+    const title = nextMissionTitle();
 
     await page.goto('/missions/new');
     await page.getByTestId('mission-title').fill(title);

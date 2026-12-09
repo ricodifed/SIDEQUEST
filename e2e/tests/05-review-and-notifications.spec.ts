@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PNG, acceptMission, createMission, pageAs, registerUser, unique } from '../support/api';
+import { PNG, acceptMission, createMission, pageAs, registerUser, nextMissionTitle } from '../support/api';
 
 test.describe('R05/R06 - revisione delle prove e notifiche live', () => {
   test('la foto inviata dal partecipante viene approvata dall\'autore e la missione risulta completata', async ({ browser }) => {
@@ -33,7 +33,7 @@ test.describe('R05/R06 - revisione delle prove e notifiche live', () => {
   test('l\'autore riceve in tempo reale la notifica di accettazione, senza ricaricare', async ({ browser }) => {
     const author = await registerUser();
     const player = await registerUser();
-    const title = unique('Notifica ');
+    const title = nextMissionTitle();
     const { id } = await createMission(author, { title });
 
     const authorPage = await pageAs(browser, author);

@@ -1,4 +1,5 @@
 import { APIRequestContext, Browser, Page, expect, request } from '@playwright/test';
+import { nextMissionTitle, nextPerson } from './names';
 
 export const DEMO_PASSWORD = 'SideQuest!2026';
 export const PASSWORD = 'Password123';
@@ -15,23 +16,29 @@ export interface TestUser {
   api: APIRequestContext;
 }
 
-export function unique(prefix: string): string {
-  return `${prefix}${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-}
+export { nextMissionTitle, nextPerson } from './names';
 
 function baseURL(): string {
   return process.env.E2E_BASE_URL ?? 'http://localhost:8081';
 }
 
-/** Registra un utente nuovo tramite l'API (gia' loggato nel suo contesto). */
+/**
+ * Registra un utente nuovo con nome e cognome realistici (gia' loggato nel suo contesto).
+ * Se il nickname esiste gia' (database non vuoto) passa alla persona successiva.
+ */
 export async function registerUser(): Promise<TestUser> {
   const api = await request.newContext({ baseURL: baseURL() });
-  const nickname = unique('e2e');
-  const email = `${nickname}@test.it`;
-  const response = await api.post('/api/auth/register', { data: { email, nickname, password: PASSWORD } });
-  expect(response.status()).toBe(201);
-  const body = await response.json();
-  return { id: body.id, email, nickname, password: PASSWORD, api };
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const person = nextPerson();
+    const response = await api.post('/api/auth/register', {
+      data: { ...person, password: PASSWORD },
+    });
+    if (response.status() === 409) continue;
+    expect(response.status()).toBe(201);
+    const body = await response.json();
+    return { id: body.id, email: person.email, nickname: person.nickname, password: PASSWORD, api };
+  }
+  throw new Error('Nessun nickname libero per un utente di test');
 }
 
 export async function loginUser(email: string, password: string): Promise<TestUser> {
@@ -65,12 +72,12 @@ export interface MissionOptions {
 
 /** Crea (e di default pubblica) una missione; restituisce id e titolo. */
 export async function createMission(author: TestUser, options: MissionOptions = {}): Promise<{ id: number; title: string }> {
-  const title = options.title ?? unique('Missione E2E ');
+  const title = options.title ?? nextMissionTitle();
   const mode = options.mode ?? 'ORDINARY';
   const response = await author.api.post('/api/missions', {
     data: {
       title,
-      summary: 'Missione creata dai test end-to-end.',
+      summary: "Un breve itinerario tra le strade della citta', da completare in giornata.",
       category: 'PUZZLE',
       mode,
       durationMinutes: mode === 'TIMED_SECRET' ? (options.durationMinutes ?? 30) : null,
