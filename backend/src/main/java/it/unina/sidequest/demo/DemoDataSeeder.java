@@ -30,14 +30,16 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
 
-    record DemoAccount(String email, String nickname, Role role) {
+    record DemoAccount(String email, String nickname, String firstName, String lastName, String bio, Role role) {
     }
 
     static final List<DemoAccount> ACCOUNTS = List.of(
-            new DemoAccount("user@sidequest.test", "esploratore", Role.USER),
-            new DemoAccount("user2@sidequest.test", "viandante", Role.USER),
-            new DemoAccount("moderator@sidequest.test", "moderatore", Role.MODERATOR),
-            new DemoAccount("admin@sidequest.test", "admin", Role.ADMIN));
+            new DemoAccount("user@sidequest.test", "giulia.esposito", "Giulia", "Esposito",
+                    "Fotografa per passione, cammino per i vicoli di Napoli.", Role.USER),
+            new DemoAccount("user2@sidequest.test", "marco.russo", "Marco", "Russo",
+                    "Appassionato di storia e di enigmi.", Role.USER),
+            new DemoAccount("moderator@sidequest.test", "anna.romano", "Anna", "Romano", null, Role.MODERATOR),
+            new DemoAccount("admin@sidequest.test", "luca.ferrari", "Luca", "Ferrari", null, Role.ADMIN));
 
     private final UserRepository users;
     private final MissionRepository missions;
@@ -62,8 +64,10 @@ public class DemoDataSeeder implements ApplicationRunner {
         int created = 0;
         for (DemoAccount account : ACCOUNTS) {
             if (!users.existsByEmail(account.email())) {
-                users.save(new User(account.email(), account.nickname(),
-                        passwordEncoder.encode(demoPassword), account.role(), now));
+                User user = new User(account.email(), account.nickname(),
+                        passwordEncoder.encode(demoPassword), account.role(), now);
+                user.updateProfile(account.nickname(), account.firstName(), account.lastName(), account.bio(), now);
+                users.save(user);
                 created++;
             }
         }
