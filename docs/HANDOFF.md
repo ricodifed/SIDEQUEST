@@ -24,7 +24,7 @@ Stato del progetto al 9 dicembre 2026, per riprendere il lavoro in una nuova ses
 
 ```
 backend/    Spring Boot: package per funzionalità (auth, user, mission, participation, notification,
-            explore, common, demo) + exploration (pacchetto E); migrazioni Flyway V1–V4
+            explore, common, demo) + exploration (pacchetto E); migrazioni Flyway V1–V5
 frontend/   Angular: core/ (servizi, modelli, guardie), features/<area>/, shared/ (mappa);
             nginx.conf, security-headers.conf (CSP), proxy.conf.json
 e2e/        Playwright: tests/01–09, support/, run-isolated.ps1 / .sh
@@ -87,7 +87,7 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 |---|---|
 | `giulia.esposito@sidequest.test` | USER |
 | `marco.russo@sidequest.test` | USER |
-| `anna.romano@sidequest.test` | MODERATOR |
+| `anna.romano@sidequest.test` | USER |
 | `luca.ferrari@sidequest.test` | ADMIN |
 
 **Ultimo risultato dei test (9 dicembre 2026):** tutti verdi.
@@ -117,7 +117,7 @@ Tutti i requisiti sono **realizzati e coperti da test**. I numeri E2E corrispond
 | SPA responsive, tutti i flussi su mobile | fatto | Angular; breakpoint documentati in ASSUNZIONI U1; E2E 15 (`07-mobile`, 375 px) |
 | Back-end con framework e API documentate | fatto | Spring Boot; springdoc su `/api/swagger-ui.html`; `docs/api/openapi.json` (36 path) |
 | Autenticazione e autorizzazione lato server | fatto | `SecurityConfig` + controlli nei service (ASSUNZIONI S12); E2E 12, 13, 14, 16 |
-| Persistenza lato server | fatto | PostgreSQL + Flyway V1–V4; `DomainPersistenceIntegrationTest` |
+| Persistenza lato server | fatto | PostgreSQL + Flyway V1–V5; `DomainPersistenceIntegrationTest` |
 | Timer autorevole lato server, obiettivi non inviati prima del consentito | fatto | `TimerCalculatorTest`, `ParticipationIntegrationTest`; E2E 2 (risposta HTTP senza obiettivi) e 8 |
 | Mappa Leaflet + OSM con attribuzione | fatto | `shared/missions-map.ts`; E2E 3 |
 | Notifiche senza refresh | fatto | SSE con `EventSource` nativo; E2E 10, 11 |
@@ -180,8 +180,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
   - uno stream SSE già aperto sopravvive alla disabilitazione fino a 30 minuti;
   - cookie non `Secure` in locale su HTTP.
 - **Sblocco delle tappe solo nell'interfaccia del percorso:** dal catalogo la missione resta accettabile, perché il nucleo non conosce i percorsi (ASSUNZIONI E4). È una scelta, ma va saputa motivare alla discussione.
-- **Ruolo MODERATOR senza permessi propri:** esiste (account demo Anna Romano) ma lato server ha gli stessi permessi di USER. Da decidere con l'utente se dargli funzioni di moderazione dei contenuti o documentarlo come ruolo riservato.
-- **Revisione generale del 9 dicembre 2026:** corretti due bug (prove di partecipazioni chiuse nella coda Revisioni; tappa saltata che sbloccava la successiva) e tolto il codice morto. Le rotte sono state visitate tutte (anonimo e tre ruoli, 1280 e 375 px) senza errori.
+- **Revisione generale del 9 dicembre 2026:** corretti due bug (prove di partecipazioni chiuse nella coda Revisioni; tappa saltata che sbloccava la successiva), tolto il codice morto e, su decisione dell'utente, il ruolo MODERATOR (non richiesto dalla traccia e senza permessi propri; migrazione V5). Ruoli: USER e ADMIN. Le rotte sono state visitate tutte (anonimo e tre ruoli, 1280 e 375 px) senza errori.
 - Nessun altro bug aperto noto. Il comportamento manuale su browser diversi da Chromium è **da verificare**.
 
 ## 7. Cosa resta da fare, in ordine

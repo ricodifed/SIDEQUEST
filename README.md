@@ -10,7 +10,7 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
 - **R01 – Account, accesso, profilo**
   - Registrazione, login e logout. La sessione è un JWT in un cookie `HttpOnly`, `SameSite=Strict`: il token non è leggibile da JavaScript.
   - Profilo personale: nickname, nome, cognome e presentazione modificabili. Il nickname è unico (senza distinzione tra maiuscole e minuscole): la disponibilità si verifica mentre si scrive, in registrazione e nel profilo, e il server la ricontrolla al salvataggio.
-  - Area amministrativa (solo ADMIN): ricerca utenti, cambio ruolo (USER, MODERATOR, ADMIN), disabilitazione degli account. Ruolo e abilitazione valgono subito, anche per le sessioni già aperte.
+  - Area amministrativa (solo ADMIN): ricerca utenti, cambio ruolo (USER, ADMIN), disabilitazione degli account. Ruolo e abilitazione valgono subito, anche per le sessioni già aperte.
   - Errori delle API in formato Problem Details (RFC 7807), con un codice stabile e gli errori per campo.
 - **R02 – Creazione e pubblicazione missioni**
   - Editor con titolo, presentazione, categoria, modalità ordinaria o segreta a tempo (durata 1–1440 minuti), condizioni, luogo facoltativo scelto su mappa Leaflet/OpenStreetMap e da 1 a 20 obiettivi.
@@ -79,7 +79,7 @@ Li crea il seeder del profilo `demo`, attivo per default in Compose.
 |---|---|---|---|---|
 | giulia.esposito@sidequest.test | Giulia Esposito | giulia.esposito | USER | `SideQuest!2026` |
 | marco.russo@sidequest.test | Marco Russo | marco.russo | USER | `SideQuest!2026` |
-| anna.romano@sidequest.test | Anna Romano | anna.romano | MODERATOR | `SideQuest!2026` |
+| anna.romano@sidequest.test | Anna Romano | anna.romano | USER | `SideQuest!2026` |
 | luca.ferrari@sidequest.test | Luca Ferrari | luca.ferrari | ADMIN | `SideQuest!2026` |
 
 ### Missioni demo
