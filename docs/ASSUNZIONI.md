@@ -6,7 +6,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 
 | # | Decisione | Motivazione |
 |---|-----------|-------------|
-| D1 | "Autore" non e' un ruolo ma la relazione utente -> missione creata. Ruoli: USER e ADMIN. | Chiunque puo' creare missioni; i ruoli servono solo per i permessi di gestione. La traccia chiede funzioni di "amministrazione o moderazione" (A.1) e funzioni amministrative (R01), che ha ADMIN; la moderazione dei contenuti e' il pacchetto C, non assegnato. Il ruolo MODERATOR, che non aveva permessi propri, e' stato tolto (migrazione V5). |
+| D1 | "Autore" non e' un ruolo ma la relazione utente -> missione creata. Ruoli: USER e ADMIN. | Chiunque puo' creare missioni; i ruoli servono solo per i permessi di gestione. La traccia chiede funzioni di "amministrazione o moderazione" (A.1) e funzioni amministrative (R01), che ha ADMIN; la moderazione dei contenuti e' il pacchetto C, non assegnato. Il ruolo MODERATOR, che non aveva permessi propri, e' stato tolto. |
 | D2 | Un autore non puo' accettare la propria missione. | Evita punteggi ottenuti senza sfida. |
 | D3 | Un utente non puo' avere due partecipazioni attive alla stessa missione. | Rende univoco il timer e lo stato dei progressi. |
 | D4 | Obiettivi con verifica `AUTO` (risposta testuale confrontata dal server) o `REVIEW` (l'autore approva o rifiuta la prova). | Copre sia enigmi con risposta certa sia prove creative non verificabili automaticamente. |
@@ -57,7 +57,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | S8 | Un cookie con token scaduto, manomesso o di un utente disabilitato viene cancellato e la richiesta prosegue come anonima: le API pubbliche rispondono normalmente, quelle protette con 401. | Un cookie vecchio non deve bloccare l'esplorazione pubblica (R03). |
 | S9 | Il login risponde allo stesso modo (401 `BAD_CREDENTIALS`) per email inesistente e password sbagliata, e confronta comunque un hash BCrypt per non rivelare dal tempo di risposta quali email esistono. Un account disabilitato riceve 403 solo dopo una password corretta. | Evita l'enumerazione degli account. |
 | S10 | Ogni nuovo account ha ruolo USER; i ruoli li cambia un ADMIN. Un admin non puo' cambiare ruolo o disabilitare se stesso. | Impedisce di restare senza amministratori per errore. |
-| S11 | Dati personali modificabili (R01): nickname, nome, cognome e presentazione. Il nickname e' unico senza distinzione tra maiuscole e minuscole: il client verifica la disponibilita' mentre si scrive (`GET /api/auth/nickname-availability`), il service la ricontrolla al salvataggio e un indice unico su `lower(nickname)` (migrazione V3) la garantisce anche con richieste simultanee. L'email identifica l'account e non si modifica; il cambio password non e' previsto (non richiesto dalla traccia). | Nome e cognome restano modificabili perche' R01 chiede "informazioni personali modificabili". |
+| S11 | Dati personali modificabili (R01): nickname, nome, cognome e presentazione. Il nickname e' unico senza distinzione tra maiuscole e minuscole: il client verifica la disponibilita' mentre si scrive (`GET /api/auth/nickname-availability`), il service la ricontrolla al salvataggio e un indice unico su `lower(nickname)` (schema iniziale, `V1__create_schema.sql`) la garantisce anche con richieste simultanee. L'email identifica l'account e non si modifica; il cambio password non e' previsto (non richiesto dalla traccia). | Nome e cognome restano modificabili perche' R01 chiede "informazioni personali modificabili". |
 | S12 | Il controllo dei ruoli e' doppio: per prefisso di URL nella configurazione di Spring Security e di nuovo nei service. Le guardie Angular servono solo all'interfaccia. | Un service richiamato da un nuovo endpoint resta protetto. |
 | S13 | Il `returnUrl` del login accetta solo percorsi interni che iniziano con una sola `/`. | Evita redirect verso siti esterni (open redirect). |
 | S14 | nginx invia una Content Security Policy (script solo dallo stesso sito, immagini esterne solo dai tile di OpenStreetMap, chiamate di rete solo verso la stessa origine, niente iframe) e le intestazioni `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`. Il CSS critico inline di Angular e' disattivato perche' richiederebbe uno script inline. | Riduce l'impatto di un eventuale XSS e il clickjacking. Gli stili inline restano ammessi perche' li usano Angular e Leaflet. |
@@ -91,7 +91,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 
 ## Pacchetto E – Esplorazione avanzata (R19, R20)
 
-Codice nel package `exploration` (back-end) e in `features/exploration` (front-end). Il nucleo non dipende dal pacchetto: i percorsi hanno tabelle proprie (migrazione V4), le rotte del pacchetto sono in un file a parte e gli endpoint pubblici del pacchetto si registrano tramite l'interfaccia `PublicEndpoints`.
+Codice nel package `exploration` (back-end) e in `features/exploration` (front-end). Il nucleo non dipende dal pacchetto: i percorsi hanno tabelle proprie (`paths`, `path_steps`, nello schema iniziale), le rotte del pacchetto sono in un file a parte e gli endpoint pubblici del pacchetto si registrano tramite l'interfaccia `PublicEndpoints`.
 
 | # | Decisione | Motivazione |
 |---|-----------|-------------|
