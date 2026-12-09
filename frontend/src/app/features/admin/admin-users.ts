@@ -73,7 +73,7 @@ export class AdminUsers implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionService);
 
-  protected readonly roles: Role[] = ['USER', 'MODERATOR', 'ADMIN'];
+  protected readonly roles: Role[] = ['USER', 'ADMIN'];
   protected readonly roleLabels = ROLE_LABELS;
   protected query = '';
   protected readonly page = signal<PageResponse<AdminUser> | null>(null);

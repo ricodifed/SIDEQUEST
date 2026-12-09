@@ -40,7 +40,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                     "Fotografa per passione, cammino per i vicoli di Napoli.", Role.USER),
             new DemoAccount("marco.russo@sidequest.test", "marco.russo", "Marco", "Russo",
                     "Appassionato di storia e di enigmi.", Role.USER),
-            new DemoAccount("anna.romano@sidequest.test", "anna.romano", "Anna", "Romano", null, Role.MODERATOR),
+            new DemoAccount("anna.romano@sidequest.test", "anna.romano", "Anna", "Romano", null, Role.USER),
             new DemoAccount("luca.ferrari@sidequest.test", "luca.ferrari", "Luca", "Ferrari", null, Role.ADMIN));
 
     private final UserRepository users;

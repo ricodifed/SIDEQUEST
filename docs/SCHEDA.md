@@ -21,7 +21,7 @@
 | Infrastruttura | Docker Compose (postgres, backend, frontend; profili `e2e` e `quality`) | Avvio riproducibile in un comando |
 | Qualità e test | JUnit 5, Testcontainers, JaCoCo, Vitest, Playwright, SonarQube | 250 test back-end, 18 front-end, 18 end-to-end; report SonarQube |
 
-**Sicurezza**: sessione JWT in cookie `HttpOnly`, `SameSite=Strict`, con scadenza; password BCrypt; ruoli USER / MODERATOR / ADMIN controllati nella configurazione di sicurezza e di nuovo nei service; CSP e intestazioni di sicurezza da nginx; nessun segreto nel repository (`.env.example`).
+**Sicurezza**: sessione JWT in cookie `HttpOnly`, `SameSite=Strict`, con scadenza; password BCrypt; ruoli USER / ADMIN controllati nella configurazione di sicurezza e di nuovo nei service; CSP e intestazioni di sicurezza da nginx; nessun segreto nel repository (`.env.example`).
 
 ## API principali
 

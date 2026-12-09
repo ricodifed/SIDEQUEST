@@ -1,8 +1,7 @@
-export type Role = 'USER' | 'MODERATOR' | 'ADMIN';
+export type Role = 'USER' | 'ADMIN';
 
 export const ROLE_LABELS: Record<Role, string> = {
   USER: 'Utente',
-  MODERATOR: 'Moderatore',
   ADMIN: 'Amministratore',
 };
 

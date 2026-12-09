@@ -6,7 +6,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 
 | # | Decisione | Motivazione |
 |---|-----------|-------------|
-| D1 | "Autore" non e' un ruolo ma la relazione utente -> missione creata. Ruoli: USER, MODERATOR, ADMIN. | Chiunque puo' creare missioni; i ruoli servono solo per i permessi di gestione. |
+| D1 | "Autore" non e' un ruolo ma la relazione utente -> missione creata. Ruoli: USER e ADMIN. | Chiunque puo' creare missioni; i ruoli servono solo per i permessi di gestione. La traccia chiede funzioni di "amministrazione o moderazione" (A.1) e funzioni amministrative (R01), che ha ADMIN; la moderazione dei contenuti e' il pacchetto C, non assegnato. Il ruolo MODERATOR, che non aveva permessi propri, e' stato tolto (migrazione V5). |
 | D2 | Un autore non puo' accettare la propria missione. | Evita punteggi ottenuti senza sfida. |
 | D3 | Un utente non puo' avere due partecipazioni attive alla stessa missione. | Rende univoco il timer e lo stato dei progressi. |
 | D4 | Obiettivi con verifica `AUTO` (risposta testuale confrontata dal server) o `REVIEW` (l'autore approva o rifiuta la prova). | Copre sia enigmi con risposta certa sia prove creative non verificabili automaticamente. |
