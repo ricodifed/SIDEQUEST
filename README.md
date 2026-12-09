@@ -68,12 +68,12 @@ Senza un file `.env` Compose usa valori di default adatti solo al locale. Per ca
 
 Li crea il seeder del profilo `demo`, attivo per default in Compose.
 
-| Email | Ruolo | Password |
-|---|---|---|
-| user@sidequest.test | USER | `SideQuest!2026` |
-| user2@sidequest.test | USER | `SideQuest!2026` |
-| moderator@sidequest.test | MODERATOR | `SideQuest!2026` |
-| admin@sidequest.test | ADMIN | `SideQuest!2026` |
+| Email | Nome | Nickname | Ruolo | Password |
+|---|---|---|---|---|
+| user@sidequest.test | Giulia Esposito | giulia.esposito | USER | `SideQuest!2026` |
+| user2@sidequest.test | Marco Russo | marco.russo | USER | `SideQuest!2026` |
+| moderator@sidequest.test | Anna Romano | anna.romano | MODERATOR | `SideQuest!2026` |
+| admin@sidequest.test | Luca Ferrari | luca.ferrari | ADMIN | `SideQuest!2026` |
 
 ### Missioni demo
 
@@ -81,14 +81,13 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 | Missione | Autore | Modalità | Risposte automatiche |
 |---|---|---|---|
-| I murales dei Quartieri Spagnoli | esploratore | Ordinaria | `azzurro` |
-| L'enigma di Castel dell'Ovo | viandante | Ordinaria | `virgilio`, `marinari` |
-| Tramonto segreto sul lungomare | esploratore | Segreta, 20 min | `comunale` |
-| Tre tappe nel centro storico | viandante | Segreta, 45 min | `chiara`, `immacolata` |
-| Sfida creativa: un haiku sulla città | viandante | Ordinaria | – (solo approvazione) |
-| Bozza: caccia al tesoro al Vomero | esploratore | Ordinaria, in bozza | – |
+| I murales dei Quartieri Spagnoli | giulia.esposito | Ordinaria | `azzurro` |
+| L'enigma di Castel dell'Ovo | marco.russo | Ordinaria | `virgilio`, `marinari` |
+| Tramonto segreto sul lungomare | giulia.esposito | Segreta, 20 min | `comunale` |
+| Tre tappe nel centro storico | marco.russo | Segreta, 45 min | `chiara`, `immacolata` |
+| Sfida creativa: un haiku sulla città | marco.russo | Ordinaria | – (solo approvazione) |
+| Bozza: caccia al tesoro al Vomero | giulia.esposito | Ordinaria, in bozza | – |
 
-`esploratore` è `user@sidequest.test`, `viandante` è `user2@sidequest.test`.
 
 ## Test
 
@@ -126,13 +125,17 @@ npx ng test --watch=false
 
 ### End-to-end (Playwright)
 
-Con lo stack avviato (`docker compose up -d`), un container con Playwright e Chromium esegue i test contro il frontend:
+I test girano su uno **stack separato** (progetto Compose `sidequest-e2e`, porta 8082) con un database nuovo, cancellato alla fine: il database della demo non viene toccato. Un container con Playwright e Chromium esegue i test contro il frontend.
 
-```bash
-docker compose --profile e2e run --rm e2e
+```powershell
+powershell -ExecutionPolicy Bypass -File e2e\run-isolated.ps1     # Windows
 ```
 
-Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti e le proprie missioni tramite l'API, quindi i test sono indipendenti tra loro e dai dati demo.
+```bash
+sh e2e/run-isolated.sh                                            # Linux / macOS
+```
+
+Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti (con nomi e cognomi italiani realistici) e le proprie missioni tramite l'API, quindi i test sono indipendenti tra loro.
 
 | # | Scenario | Requisito | Tipo |
 |---|---|---|---|

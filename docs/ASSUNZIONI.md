@@ -86,6 +86,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | U1 | Layout responsive con breakpoint a 640 px (menu a tendina) e 860 px (Esplora: elenco e mappa alternati); controlli toccabili di almeno 44 px. | Tutti i flussi usabili su mobile (requisito TECWEB 1). |
 | U2 | Banner quando il browser e' offline (`navigator.onLine` ed eventi `online`/`offline`); gli errori di rete delle richieste mostrano "Impossibile contattare il server". | Gestione degli errori di rete visibile all'utente. |
 | U3 | Errori JavaScript imprevisti: messaggio generico all'utente e dettaglio in console. Se dopo un aggiornamento la scheda chiede file non piu' esistenti, la pagina si ricarica da sola (al massimo una volta al minuto). | Nessuna interfaccia bloccata senza spiegazioni. |
+| U5 | Identita' visiva: blu notte e terracotta, motivo a linee topografiche, missioni segrete su superficie scura, cronometro come elemento distintivo; tipografia sans-serif (Manrope) e JetBrains Mono per le cifre, font self-hosted per rispettare la CSP; badge a pillola e pulsanti piatti. | Riconoscibile ma moderna; nessuna risorsa esterna. |
 | U4 | Indirizzi inesistenti mostrano una pagina "non trovata" invece di reindirizzare in silenzio. | L'utente capisce che il link e' sbagliato. |
 
 ## Dati demo
@@ -93,4 +94,5 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | # | Decisione | Motivazione |
 |---|-----------|-------------|
 | X1 | Gli account demo li crea un seeder Java attivo solo con il profilo Spring `demo`, con password BCrypt. Nessuna migrazione Flyway con dati demo. | Le migrazioni restano solo schema; in produzione basta non attivare `demo`. Il seeder e' idempotente. |
+| X3 | Gli account demo hanno nomi e cognomi realistici (Giulia Esposito, Marco Russo, Anna Romano, Luca Ferrari) e nickname `nome.cognome`. I test E2E generano anch'essi persone e titoli realistici e girano su uno stack Docker separato con un database usa e getta. | La demo all'esame mostra dati credibili e non viene mai sporcata dai dati dei test. |
 | X2 | La password degli account demo e' una credenziale di test pubblica, documentata nel README. | Serve ai valutatori per la demo; non protegge dati reali. |
