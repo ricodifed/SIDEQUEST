@@ -70,7 +70,7 @@ public abstract class ApiTestSupport {
     }
 
     protected Cookie demoAdmin() throws Exception {
-        return login("admin@sidequest.test", DemoDataSeederAccess.demoPassword());
+        return login("luca.ferrari@sidequest.test", DemoDataSeederAccess.demoPassword());
     }
 
     protected static long idOf(MvcResult result) throws Exception {

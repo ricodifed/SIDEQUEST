@@ -87,11 +87,6 @@ public class User {
         this.updatedAt = now;
     }
 
-    public void changePasswordHash(String newHash, Instant now) {
-        this.passwordHash = requireText(newHash, "passwordHash");
-        this.updatedAt = now;
-    }
-
     public void changeRole(Role newRole, Instant now) {
         this.role = Objects.requireNonNull(newRole, "role");
         this.updatedAt = now;

@@ -2,28 +2,29 @@ package it.unina.sidequest.user.service;
 
 import it.unina.sidequest.auth.security.SessionUser;
 import it.unina.sidequest.common.api.ApiException;
-import it.unina.sidequest.user.api.UserDtos.ChangePasswordRequest;
+import it.unina.sidequest.user.api.UserDtos;
+import it.unina.sidequest.user.api.UserDtos.NicknameAvailability;
 import it.unina.sidequest.user.api.UserDtos.UpdateProfileRequest;
 import it.unina.sidequest.user.domain.User;
 import it.unina.sidequest.user.repository.UserRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.regex.Pattern;
 
-/** Profilo personale: ogni operazione agisce solo sull'utente della sessione. */
+/** Profilo personale: ogni modifica agisce solo sull'utente della sessione. */
 @Service
 public class UserService {
 
+    private static final Pattern NICKNAME_FORMAT = Pattern.compile(UserDtos.NICKNAME_PATTERN);
+
     private final UserRepository users;
-    private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder, Clock clock) {
+    public UserService(UserRepository users, Clock clock) {
         this.users = users;
-        this.passwordEncoder = passwordEncoder;
         this.clock = clock;
     }
 
@@ -40,16 +41,28 @@ public class UserService {
             throw ApiException.conflict("NICKNAME_TAKEN", "Questo nickname e' gia' in uso");
         }
         user.updateProfile(nickname, request.firstName(), request.lastName(), request.bio(), clock.instant());
+        try {
+            users.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            // Due richieste simultanee con lo stesso nickname: decide l'indice unico del database.
+            throw ApiException.conflict("NICKNAME_TAKEN", "Questo nickname e' gia' in uso");
+        }
         return user;
     }
 
-    @Transactional
-    public void changePassword(SessionUser current, ChangePasswordRequest request) {
-        User user = load(current.id());
-        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "WRONG_PASSWORD", "La password attuale non e' corretta");
+    /**
+     * Il nickname e' libero? Per chi ha gia' una sessione, il proprio nickname attuale e' libero
+     * (anche con maiuscole diverse). La stessa regola e' ricontrollata al salvataggio.
+     */
+    @Transactional(readOnly = true)
+    public NicknameAvailability nicknameAvailability(SessionUser current, String nickname) {
+        String candidate = nickname == null ? "" : nickname.trim();
+        boolean valid = NICKNAME_FORMAT.matcher(candidate).matches();
+        if (!valid) {
+            return new NicknameAvailability(candidate, false, false);
         }
-        user.changePasswordHash(passwordEncoder.encode(request.newPassword()), clock.instant());
+        boolean own = current != null && candidate.equalsIgnoreCase(current.nickname());
+        return new NicknameAvailability(candidate, true, own || !users.existsByNicknameIgnoreCase(candidate));
     }
 
     private User load(Long id) {

@@ -126,7 +126,7 @@ class AuthAndAccountIntegrationTest extends ApiTestSupport {
     // ---- profilo ---------------------------------------------------------------------------
 
     @Test
-    void profileUpdateAndPasswordChange() throws Exception {
+    void profileUpdateKeepsTheNicknameUnique() throws Exception {
         Account account = register();
         Account other = register();
 
@@ -136,19 +136,36 @@ class AuthAndAccountIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.code").value("NICKNAME_TAKEN"));
 
         mvc.perform(put("/api/users/me").cookie(account.session()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nickname\":\"%s\",\"bio\":\"Amo le passeggiate\"}".formatted(account.nickname())))
+                        .content("""
+                                {"nickname":"%s","firstName":"Giulia","lastName":"Esposito","bio":"Amo le passeggiate"}"""
+                                .formatted(account.nickname())))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Giulia"))
                 .andExpect(jsonPath("$.bio").value("Amo le passeggiate"));
+    }
 
-        mvc.perform(put("/api/users/me/password").cookie(account.session()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"currentPassword\":\"Wrong1234\",\"newPassword\":\"NewPassword9\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
-        mvc.perform(put("/api/users/me/password").cookie(account.session()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"currentPassword\":\"Password123\",\"newPassword\":\"NewPassword9\"}"))
-                .andExpect(status().isNoContent());
+    @Test
+    void nicknameAvailabilityIsCheckedBeforeSaving() throws Exception {
+        Account account = register();
+        Account other = register();
 
-        assertThat(login(account.email(), "NewPassword9")).isNotNull();
+        // Anonimo (registrazione): un nickname gia' usato non e' disponibile, anche con maiuscole diverse.
+        mvc.perform(get("/api/auth/nickname-availability").param("nickname", other.nickname().toUpperCase()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valid").value(true))
+                .andExpect(jsonPath("$.available").value(false));
+        mvc.perform(get("/api/auth/nickname-availability").param("nickname", "nickname.libero.xyz"))
+                .andExpect(jsonPath("$.available").value(true));
+        mvc.perform(get("/api/auth/nickname-availability").param("nickname", "a b"))
+                .andExpect(jsonPath("$.valid").value(false))
+                .andExpect(jsonPath("$.available").value(false));
+        // Con la sessione (profilo): il proprio nickname attuale e' disponibile, quello di un altro no.
+        mvc.perform(get("/api/auth/nickname-availability").cookie(account.session())
+                        .param("nickname", account.nickname()))
+                .andExpect(jsonPath("$.available").value(true));
+        mvc.perform(get("/api/auth/nickname-availability").cookie(account.session())
+                        .param("nickname", other.nickname()))
+                .andExpect(jsonPath("$.available").value(false));
     }
 
     // ---- autorizzazione e amministrazione ---------------------------------------------------

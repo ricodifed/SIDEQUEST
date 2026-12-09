@@ -5,6 +5,7 @@ import it.unina.sidequest.user.api.UserDtos.RegisterRequest;
 import it.unina.sidequest.user.domain.Role;
 import it.unina.sidequest.user.domain.User;
 import it.unina.sidequest.user.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,12 @@ public class AuthService {
         Instant now = clock.instant();
         User user = new User(email, request.nickname(), passwordEncoder.encode(request.password()), Role.USER, now);
         user.updateProfile(request.nickname(), request.firstName(), request.lastName(), null, now);
-        return users.save(user);
+        try {
+            return users.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            // Registrazioni simultanee con gli stessi dati: decidono gli indici unici del database.
+            throw ApiException.conflict("NICKNAME_TAKEN", "Email o nickname gia' in uso");
+        }
     }
 
     @Transactional(readOnly = true)

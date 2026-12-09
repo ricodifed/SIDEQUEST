@@ -34,12 +34,12 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     static final List<DemoAccount> ACCOUNTS = List.of(
-            new DemoAccount("user@sidequest.test", "giulia.esposito", "Giulia", "Esposito",
+            new DemoAccount("giulia.esposito@sidequest.test", "giulia.esposito", "Giulia", "Esposito",
                     "Fotografa per passione, cammino per i vicoli di Napoli.", Role.USER),
-            new DemoAccount("user2@sidequest.test", "marco.russo", "Marco", "Russo",
+            new DemoAccount("marco.russo@sidequest.test", "marco.russo", "Marco", "Russo",
                     "Appassionato di storia e di enigmi.", Role.USER),
-            new DemoAccount("moderator@sidequest.test", "anna.romano", "Anna", "Romano", null, Role.MODERATOR),
-            new DemoAccount("admin@sidequest.test", "luca.ferrari", "Luca", "Ferrari", null, Role.ADMIN));
+            new DemoAccount("anna.romano@sidequest.test", "anna.romano", "Anna", "Romano", null, Role.MODERATOR),
+            new DemoAccount("luca.ferrari@sidequest.test", "luca.ferrari", "Luca", "Ferrari", null, Role.ADMIN));
 
     private final UserRepository users;
     private final MissionRepository missions;
@@ -74,8 +74,8 @@ public class DemoDataSeeder implements ApplicationRunner {
         log.info("Demo seed: {} account creati, {} gia' presenti", created, ACCOUNTS.size() - created);
 
         if (missions.count() == 0) {
-            User explorer = users.findByEmail("user@sidequest.test").orElseThrow();
-            User wanderer = users.findByEmail("user2@sidequest.test").orElseThrow();
+            User explorer = users.findByEmail("giulia.esposito@sidequest.test").orElseThrow();
+            User wanderer = users.findByEmail("marco.russo@sidequest.test").orElseThrow();
             missions.saveAll(DemoMissions.build(explorer, wanderer, now));
             log.info("Demo seed: missioni dimostrative create");
         }

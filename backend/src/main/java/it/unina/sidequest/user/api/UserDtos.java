@@ -45,9 +45,13 @@ public final class UserDtos {
             @Size(max = 500) String bio) {
     }
 
-    public record ChangePasswordRequest(
-            @NotBlank String currentPassword,
-            @NotBlank @Pattern(regexp = PASSWORD_PATTERN, message = PASSWORD_MESSAGE) String newPassword) {
+    /**
+     * Esito della verifica di un nickname.
+     *
+     * @param valid     rispetta il formato
+     * @param available nessun altro account lo usa (senza distinzione maiuscole/minuscole)
+     */
+    public record NicknameAvailability(String nickname, boolean valid, boolean available) {
     }
 
     /** Profilo completo: solo per il proprietario. */

@@ -40,13 +40,13 @@ class ApplicationIntegrationTest {
 
     @Test
     void demoSeedCreatesDocumentedAccountsWithBcryptHashes() {
-        User admin = users.findByEmail("admin@sidequest.test").orElseThrow();
+        User admin = users.findByEmail("luca.ferrari@sidequest.test").orElseThrow();
 
         assertThat(admin.getRole()).isEqualTo(Role.ADMIN);
         assertThat(admin.getPasswordHash()).startsWith("$2");
         assertThat(passwordEncoder.matches(DemoDataSeederAccess.demoPassword(), admin.getPasswordHash())).isTrue();
-        assertThat(users.findAll()).extracting(User::getEmail).contains("user@sidequest.test",
-                "user2@sidequest.test", "moderator@sidequest.test", "admin@sidequest.test");
+        assertThat(users.findAll()).extracting(User::getEmail).contains("giulia.esposito@sidequest.test",
+                "marco.russo@sidequest.test", "anna.romano@sidequest.test", "luca.ferrari@sidequest.test");
     }
 
     @Test

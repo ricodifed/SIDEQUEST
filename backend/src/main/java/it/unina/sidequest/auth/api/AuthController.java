@@ -5,11 +5,13 @@ import it.unina.sidequest.auth.security.SessionCookies;
 import it.unina.sidequest.auth.security.SessionUser;
 import it.unina.sidequest.auth.service.AuthService;
 import it.unina.sidequest.user.api.UserDtos.LoginRequest;
+import it.unina.sidequest.user.api.UserDtos.NicknameAvailability;
 import it.unina.sidequest.user.api.UserDtos.ProfileResponse;
 import it.unina.sidequest.user.api.UserDtos.RegisterRequest;
 import it.unina.sidequest.user.api.UserDtos.SessionResponse;
 import it.unina.sidequest.user.domain.User;
 import it.unina.sidequest.user.repository.UserRepository;
+import it.unina.sidequest.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -32,8 +35,11 @@ public class AuthController {
     private final JwtService jwtService;
     private final SessionCookies cookies;
     private final UserRepository users;
+    private final UserService userService;
 
-    public AuthController(AuthService authService, JwtService jwtService, SessionCookies cookies, UserRepository users) {
+    public AuthController(AuthService authService, JwtService jwtService, SessionCookies cookies, UserRepository users,
+                          UserService userService) {
+        this.userService = userService;
         this.authService = authService;
         this.jwtService = jwtService;
         this.cookies = cookies;
@@ -60,6 +66,13 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookies.clear().toString())
                 .build();
+    }
+
+    @GetMapping("/nickname-availability")
+    @Operation(summary = "Verifica se un nickname e' valido e libero (usato mentre si compila il modulo)")
+    public NicknameAvailability nicknameAvailability(@AuthenticationPrincipal SessionUser current,
+                                                     @RequestParam String nickname) {
+        return userService.nicknameAvailability(current, nickname);
     }
 
     @GetMapping("/session")

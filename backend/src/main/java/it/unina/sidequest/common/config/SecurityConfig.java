@@ -63,7 +63,7 @@ public class SecurityConfig {
                         // Sessione
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/auth/logout").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/session", "/api/auth/nickname-availability").permitAll()
                         // Esplorazione pubblica (R03)
                         .requestMatchers(HttpMethod.GET, "/api/missions", "/api/missions/map",
                                 "/api/missions/{id:\\d+}").permitAll()
