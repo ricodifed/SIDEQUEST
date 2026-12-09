@@ -13,6 +13,8 @@
 
   <nav id="main-nav" class="nav" [class.open]="menuOpen()" aria-label="Navigazione principale">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Missioni</a>
+    <a routerLink="/nearby" routerLinkActive="active" data-testid="nav-nearby">Vicino a me</a>
+    <a routerLink="/paths" routerLinkActive="active" data-testid="nav-paths">Percorsi</a>
 
     @if (session.user(); as user) {
       <a routerLink="/me" routerLinkActive="active" data-testid="nav-me">Area personale</a>

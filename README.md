@@ -35,6 +35,13 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
   - Area personale con punti totali, missioni in corso e concluse, missioni create e ultime notifiche.
   - Notifiche per accettazione, prove da revisionare, esito della revisione, completamento, scadenza, abbandono e archiviazione. Arrivano in tempo reale (Server-Sent Events: campanella con contatore e avviso a comparsa) senza ricaricare la pagina, e restano consultabili nella pagina "Notifiche".
 
+- **Pacchetto E – R19 Percorsi di missioni**
+  - Un utente compone un percorso con 2–10 missioni pubblicate, nell'ordine voluto, e lo pubblica.
+  - Il dettaglio mostra l'ordine, il progresso complessivo (barra e "N di M tappe completate") e lo stato di ogni tappa: sbloccata, bloccata, in corso, completata, ritirata. Una tappa si sblocca completando la precedente.
+  - Due percorsi dimostrativi sono creati dal seeder.
+- **Pacchetto E – R20 Missioni vicine**
+  - Pagina "Vicino a me": su richiesta usa la posizione del dispositivo (Geolocation API); se il permesso è negato o non disponibile si sceglie il punto con un clic sulla mappa.
+  - Il server ordina e filtra per distanza (Haversine) entro un raggio scelto (default 5 km); la mappa mostra il punto, il cerchio del raggio e le missioni.
 - **Trasversali**
   - Interfaccia responsive (menu a tendina su mobile, elenco e mappa alternati su schermi stretti).
   - Errori delle API sempre in formato Problem Details con codice stabile; messaggi comprensibili nell'interfaccia, banner quando si è offline, pagina 404.
@@ -93,10 +100,10 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
-| Unità | JUnit 5 (test parametrizzati) | 148 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 52 | API REST, sicurezza, persistenza, notifiche e stream SSE |
-| Frontend | Vitest | 14 | Gestione errori, validazioni lato client, utilità |
-| End-to-end | Playwright (Chromium) | 15 | Flussi completi nel browser contro lo stack Docker |
+| Unità | JUnit 5 (test parametrizzati) | 188 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 58 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 18 | Gestione errori, validazioni lato client, geolocalizzazione, utilità |
+| End-to-end | Playwright (Chromium) | 18 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend
 
@@ -154,6 +161,9 @@ Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti
 | 13 | Un utente non vede la partecipazione di un altro e non accetta la propria missione | R04 | **autorizzativo** |
 | 14 | Un account disabilitato dall'admin perde subito la sessione | R01 | **autorizzativo** |
 | 15 | Su schermo da 375 px menu, elenco e mappa funzionano senza scorrimento orizzontale | TECWEB 1 | positivo |
+| 16 | Un utente compone e pubblica un percorso dall'editor; chi lo segue sblocca la seconda tappa completando la prima; senza login non si compone | R19 | positivo + **autorizzativo** |
+| 17 | Con la geolocalizzazione concessa le missioni vicine sono ordinate per distanza e filtrate per raggio | R20 | positivo |
+| 18 | Con il permesso di geolocalizzazione negato si sceglie il punto con un clic sulla mappa | R20 | **negativo** |
 
 ## Sviluppo locale
 

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard } from './core/guards';
+import { EXPLORATION_ROUTES } from './features/exploration/exploration.routes';
 
 export const routes: Routes = [
   { path: '', title: 'Esplora - SideQuest', loadComponent: () => import('./features/explore/explore').then((m) => m.Explore) },
@@ -80,5 +81,6 @@ export const routes: Routes = [
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers),
   },
+  ...EXPLORATION_ROUTES,
   { path: '**', title: 'Pagina non trovata - SideQuest', loadComponent: () => import('./features/not-found').then((m) => m.NotFound) },
 ];
