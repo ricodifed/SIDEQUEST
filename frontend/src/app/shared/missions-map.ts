@@ -6,17 +6,21 @@ import {
   effect,
   inject,
   input,
+  output,
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { MapPoint } from '../core/explore-models';
-import { CATEGORY_LABELS, MODE_LABELS } from '../core/mission-models';
+import { CATEGORY_LABELS, GeoLocation, MODE_LABELS } from '../core/mission-models';
 import { DEFAULT_CENTER, osmTileLayer } from './osm';
 
 /**
  * Mappa interattiva delle missioni georeferenziate (R03). I popup si costruiscono con
  * nodi DOM e textContent, mai con HTML concatenato: i titoli sono scritti dagli utenti.
+ *
+ * Opzionalmente (R20) mostra un punto di riferimento con il cerchio del raggio di ricerca e,
+ * con {@code pickable}, emette il punto cliccato (alternativa manuale alla geolocalizzazione).
  */
 @Component({
   selector: 'app-missions-map',
@@ -29,6 +33,10 @@ import { DEFAULT_CENTER, osmTileLayer } from './osm';
 })
 export class MissionsMap implements OnDestroy {
   readonly points = input<MapPoint[]>([]);
+  readonly center = input<GeoLocation | null>(null);
+  readonly radiusKm = input<number | null>(null);
+  readonly pickable = input(false);
+  readonly picked = output<GeoLocation>();
 
   private readonly router = inject(Router);
   private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('map');
@@ -40,16 +48,33 @@ export class MissionsMap implements OnDestroy {
       this.map = L.map(this.mapElement().nativeElement).setView(DEFAULT_CENTER, 12);
       osmTileLayer().addTo(this.map);
       this.layer.addTo(this.map);
+      this.map.on('click', (e: L.LeafletMouseEvent) => {
+        if (this.pickable()) {
+          this.picked.emit({ latitude: Number(e.latlng.lat.toFixed(6)), longitude: Number(e.latlng.lng.toFixed(6)) });
+        }
+      });
       this.render(this.points());
     });
-    effect(() => this.render(this.points()));
+    effect(() => this.render(this.points(), this.center(), this.radiusKm()));
   }
 
-  private render(points: MapPoint[]): void {
+  private render(points: MapPoint[], center: GeoLocation | null = this.center(),
+                 radiusKm: number | null = this.radiusKm()): void {
     if (!this.map) {
       return;
     }
     this.layer.clearLayers();
+    let area: L.Circle | null = null;
+    if (center) {
+      if (radiusKm) {
+        area = L.circle([center.latitude, center.longitude], {
+          radius: radiusKm * 1000, color: '#c4421b', weight: 1.5, fillOpacity: 0.06, interactive: false,
+        }).addTo(this.layer);
+      }
+      L.circleMarker([center.latitude, center.longitude], {
+        radius: 7, color: '#fff', weight: 3, fillColor: '#c4421b', fillOpacity: 1, interactive: false,
+      }).addTo(this.layer);
+    }
     for (const p of points) {
       L.circleMarker([p.latitude, p.longitude], {
         radius: p.mode === 'TIMED_SECRET' ? 11 : 10,
@@ -62,7 +87,9 @@ export class MissionsMap implements OnDestroy {
         .bindPopup(() => this.popup(p))
         .addTo(this.layer);
     }
-    if (points.length > 0) {
+    if (area) {
+      this.map.fitBounds(area.getBounds(), { padding: [20, 20] });
+    } else if (points.length > 0 || center) {
       this.map.fitBounds(this.layer.getBounds(), { padding: [30, 30], maxZoom: 15 });
     }
   }

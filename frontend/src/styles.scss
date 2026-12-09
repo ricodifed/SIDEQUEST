@@ -552,6 +552,25 @@ textarea.ng-invalid.ng-touched {
     --stamp: var(--sq-danger);
   }
 
+  &[data-step='COMPLETED'] {
+    --stamp: var(--sq-sea);
+  }
+
+  &[data-step='IN_PROGRESS'],
+  &[data-step='AVAILABLE'] {
+    --stamp: var(--sq-amber);
+  }
+
+  &[data-step='FAILED'] {
+    --stamp: var(--sq-danger);
+  }
+
+  &[data-step='LOCKED'],
+  &[data-step='WITHDRAWN'],
+  &[data-step='OWN'] {
+    --stamp: var(--sq-muted);
+  }
+
   &[data-status='ARCHIVED'] {
     --stamp: var(--sq-muted);
     border-style: dashed;
