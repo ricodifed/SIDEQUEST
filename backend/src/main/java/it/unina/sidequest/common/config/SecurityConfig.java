@@ -20,6 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 
+import java.util.List;
+
 /**
  * Sicurezza stateless: nessuna sessione HTTP, l'identita' arriva dal JWT nel cookie
  * {@code SQ_SESSION} letto da {@link JwtCookieAuthenticationFilter}.
@@ -40,7 +42,8 @@ public class SecurityConfig {
     // decisione e rischio residuo documentati in docs/ASSUNZIONI.md (S1-S4).
     @SuppressWarnings("java:S4502")
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, UserRepository users,
-                                                   SessionCookies cookies, ProblemJsonWriter problems) throws Exception {
+                                                   SessionCookies cookies, ProblemJsonWriter problems,
+                                                   List<PublicEndpoints> extensions) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
@@ -67,10 +70,18 @@ public class SecurityConfig {
                         // Esplorazione pubblica (R03)
                         .requestMatchers(HttpMethod.GET, "/api/missions", "/api/missions/map",
                                 "/api/missions/{id:\\d+}").permitAll()
+                        // Endpoint pubblici dichiarati dai moduli opzionali (vedi PublicEndpoints)
+                        .requestMatchers(HttpMethod.GET, extraPublicGets(extensions)).permitAll()
                         // Amministrazione
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated());
         return http.build();
+    }
+
+    private static String[] extraPublicGets(List<PublicEndpoints> extensions) {
+        String[] patterns = extensions.stream().flatMap(e -> e.publicGetPatterns().stream()).toArray(String[]::new);
+        // requestMatchers non accetta un elenco vuoto: senza moduli opzionali resta una regola innocua.
+        return patterns.length > 0 ? patterns : new String[]{"/api/v3/api-docs"};
     }
 
     @Bean

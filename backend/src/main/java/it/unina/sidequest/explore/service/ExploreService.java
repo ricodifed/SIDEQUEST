@@ -80,6 +80,16 @@ public class ExploreService {
         return MissionDetail.of(mission, viewerStates(viewer, List.of(mission)).get(mission.getId()));
     }
 
+    /**
+     * Card del catalogo per un elenco di missioni gia' caricate, con la situazione di chi guarda.
+     * Usato anche da moduli che selezionano le missioni con criteri propri (per esempio la distanza).
+     */
+    @Transactional(readOnly = true)
+    public Map<Long, MissionCard> cards(SessionUser viewer, List<Mission> list) {
+        Map<Long, ViewerState> states = viewerStates(viewer, list);
+        return list.stream().collect(Collectors.toMap(Mission::getId, m -> MissionCard.of(m, states.get(m.getId()))));
+    }
+
     private static Specification<Mission> specification(SessionUser viewer, Filters filters) {
         Specification<Mission> spec = Specification.where(MissionSpecifications.published())
                 .and(MissionSpecifications.matches(filters.text()))
