@@ -50,8 +50,11 @@ services:
     image: mcr.microsoft.com/playwright:v1.65.2-noble
     profiles: ["e2e"]
     working_dir: /e2e
+    # Condivide la rete del frontend: i test aprono l'app su http://localhost, un "contesto sicuro"
+    # come per un utente reale (la Geolocation API di R20 non funziona su origini http non locali).
+    network_mode: "service:frontend"
     environment:
-      E2E_BASE_URL: http://frontend
+      E2E_BASE_URL: http://localhost
       CI: "true"
     ipc: host
     volumes:
