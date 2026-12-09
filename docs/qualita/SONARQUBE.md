@@ -3,8 +3,8 @@
 Analisi del solo back-end (`backend/`), come richiesto per Ingegneria del Software (C.6, punto 3.g).
 
 - **Strumento**: SonarQube Community Build 26.12 (container `sonarqube:community`, profilo Compose `quality`), profilo di regole predefinito "Sonar way" per Java.
-- **Data**: 9 dicembre 2026.
-- **Copertura**: report JaCoCo generato da `./mvnw verify` (200 test: unità + integrazione con PostgreSQL reale).
+- **Data**: 9 dicembre 2026, dopo il pacchetto E (R19, R20). La prima analisi, precedente al pacchetto E, è descritta più sotto.
+- **Copertura**: report JaCoCo generato da `./mvnw verify` (246 test: unità + integrazione con PostgreSQL reale).
 
 ## Come riprodurla
 
@@ -19,23 +19,23 @@ cd backend
 
 | Metrica | Valore |
 |---|---|
-| Quality Gate | **Superato** |
+| Quality Gate | **Superato** (anche sul codice nuovo rispetto all'analisi precedente: copertura 89,3 %, duplicazioni 1,8 %, 0 nuovi problemi) |
 | Bug | 0 (rating A) |
 | Vulnerabilità | 0 (rating A) |
-| Security hotspot | 0 |
+| Security hotspot | 0 (rating A) |
 | Code smell | 0 (manutenibilità A) |
-| Duplicazioni | 0,0 % |
-| Copertura complessiva | 91,2 % |
+| Duplicazioni | 1,0 % (60 righe in 4 blocchi, 2 file) |
+| Copertura complessiva | 91,6 % |
 | Copertura delle righe | 94,7 % |
-| Copertura dei rami | 80,7 % |
-| Righe di codice | 3.871 |
-| Classi / metodi | 115 / 408 |
-| Complessità cognitiva totale | 219 |
-| Test | 200 |
+| Copertura dei rami | 83,2 % |
+| Righe di codice | 4.649 |
+| Classi / metodi | 140 / 471 |
+| Complessità cognitiva totale | 286 |
+| Test | 246 |
 
 ## Criticità rilevate dalla prima analisi e come sono state trattate
 
-La prima analisi ha segnalato 7 problemi (2 blocker, 1 critical, 4 major). Il quality gate era già superato, ma i rating di sicurezza (E) e affidabilità (C) erano bassi.
+La prima analisi (nucleo R01–R06, 200 test) ha segnalato 7 problemi (2 blocker, 1 critical, 4 major). Il quality gate era già superato, ma i rating di sicurezza (E) e affidabilità (C) erano bassi.
 
 | # | Regola | Dove | Valutazione | Azione |
 |---|---|---|---|---|
@@ -45,10 +45,10 @@ La prima analisi ha segnalato 7 problemi (2 blocker, 1 critical, 4 major). Il qu
 | 4 | S4502 – protezione CSRF disattivata (critical) | `SecurityConfig` | **Scelta progettuale documentata** (ASSUNZIONI S1–S4): sessione in cookie HttpOnly `SameSite=Strict` e front-end e API sulla stessa origine, quindi il cookie non viene inviato da richieste partite da altri siti. Rischio residuo: browser molto vecchi che ignorano `SameSite`. | `@SuppressWarnings("java:S4502")` con il rimando alla decisione. Un token CSRF dedicato resta una possibile evoluzione. |
 | 5 | S6218 – record con un array (major, bug) | `ProofService.StoredImage(byte[] bytes, ...)` | Problema reale: `equals`/`hashCode` di un record confrontano il riferimento all'array, non il contenuto. | Ridefiniti `equals`, `hashCode` e `toString` sul contenuto dell'array. |
 
-Dopo le correzioni l'analisi riporta 0 problemi aperti.
+Dopo le correzioni l'analisi riporta 0 problemi aperti. L'analisi successiva al pacchetto E non ha segnalato nuovi problemi.
 
 ## Osservazioni
 
-- **Copertura dei rami (80,7 %)**: i rami non coperti sono soprattutto casi difensivi (argomenti nulli, errori di I/O sul disco delle immagini) e alcuni rami dei messaggi di notifica.
+- **Copertura dei rami (83,2 %)**: i rami non coperti sono soprattutto casi difensivi (argomenti nulli, errori di I/O sul disco delle immagini) e alcuni rami dei messaggi di notifica.
 - **Complessità**: nessun metodo supera la soglia della regola sulla complessità cognitiva. Le regole di dominio più articolate (`Participation.applyDeadline`, `AcceptancePolicy.check`) sono suddivise in metodi brevi e coperte da test parametrizzati.
-- **Duplicazioni assenti**: i controlli di permesso sono in `ParticipationAccess` e le regole di contenuto in `MissionContent`, ciascuno in un solo punto.
+- **Duplicazioni (1,0 %)**: riguardano `Mission` e `Path` (pacchetto E), che hanno lo stesso ciclo di vita DRAFT → PUBLISHED → ARCHIVED con metodi `publish`, `archive` e `transitionTo` quasi uguali e campi di audit simili. È una scelta: estrarre una classe base comune avrebbe richiesto di cambiare `Mission`, classe del nucleo già stabile e coperta da test, per un’esigenza del solo pacchetto E. Nel resto del codice non ci sono duplicazioni: i controlli di permesso sono in `ParticipationAccess` e le regole di contenuto in `MissionContent`, ciascuno in un solo punto.
