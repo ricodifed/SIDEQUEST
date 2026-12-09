@@ -102,10 +102,6 @@ public class User {
         this.updatedAt = now;
     }
 
-    public boolean hasRole(Role required) {
-        return role == required;
-    }
-
     private static String requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " must not be blank");

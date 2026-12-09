@@ -114,7 +114,7 @@ class DomainPersistenceIntegrationTest {
                 .extracting("status").isEqualTo(ProgressStatus.VERIFIED);
         assertThat(participations.findStatusesByMissionAndParticipant(mission.getId(), player.getId()))
                 .containsExactly(ParticipationStatus.IN_PROGRESS);
-        assertThat(participations.existsByMissionId(mission.getId())).isTrue();
+        assertThat(participations.countByMissionId(mission.getId())).isEqualTo(1);
     }
 
     @Test

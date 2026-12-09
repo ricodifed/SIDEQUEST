@@ -16,8 +16,6 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     List<ParticipationStatus> findStatusesByMissionAndParticipant(@Param("missionId") Long missionId,
                                                                   @Param("userId") Long userId);
 
-    boolean existsByMissionId(Long missionId);
-
     long countByMissionId(Long missionId);
 
     List<Participation> findByMissionIdAndStatusIn(Long missionId, Collection<ParticipationStatus> statuses);
@@ -25,8 +23,6 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     List<Participation> findByParticipantIdAndMissionIdIn(Long participantId, Collection<Long> missionIds);
 
     List<Participation> findByParticipantIdOrderByAcceptedAtDesc(Long participantId);
-
-    List<Participation> findByMissionIdOrderByAcceptedAtDesc(Long missionId);
 
     /** Partecipazioni ancora aperte la cui scadenza e' gia' passata: le chiude il job schedulato. */
     @Query("select p from Participation p where p.deadline is not null and p.deadline <= :now and p.status in :statuses")

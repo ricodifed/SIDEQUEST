@@ -54,10 +54,6 @@ public class SseHub {
         emitters.forEach((userId, set) -> set.forEach(e -> send(userId, e, SseEmitter.event().comment("ping"))));
     }
 
-    int connections(Long userId) {
-        return emitters.getOrDefault(userId, Set.of()).size();
-    }
-
     private void send(Long userId, SseEmitter emitter, SseEmitter.SseEventBuilder event) {
         try {
             emitter.send(event);

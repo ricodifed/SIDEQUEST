@@ -39,8 +39,10 @@ class ErrorHandlingIntegrationTest extends ApiTestSupport {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/api/does-not-exist").cookie(session))
                 .andExpect(status().isNotFound())
-                .andExpect(header().string("Content-Type", containsString("application/problem+json")));
+                .andExpect(header().string("Content-Type", containsString("application/problem+json")))
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
         mvc.perform(delete("/api/missions/1").cookie(session))
-                .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
     }
 }

@@ -16,8 +16,4 @@ public record SessionUser(Long id, String email, String nickname, Role role) {
     public boolean isAdmin() {
         return role == Role.ADMIN;
     }
-
-    public boolean isModeratorOrAdmin() {
-        return role == Role.MODERATOR || role == Role.ADMIN;
-    }
 }

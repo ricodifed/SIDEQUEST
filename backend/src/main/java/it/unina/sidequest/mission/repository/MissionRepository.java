@@ -1,7 +1,6 @@
 package it.unina.sidequest.mission.repository;
 
 import it.unina.sidequest.mission.domain.Mission;
-import it.unina.sidequest.mission.domain.MissionStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -14,8 +13,6 @@ import java.util.List;
 public interface MissionRepository extends JpaRepository<Mission, Long>, JpaSpecificationExecutor<Mission> {
 
     List<Mission> findByAuthorIdOrderByCreatedAtDesc(Long authorId);
-
-    List<Mission> findByStatus(MissionStatus status);
 
     /** Catalogo: l'autore si carica nella stessa query, per evitare una query per riga (N+1). */
     @Override

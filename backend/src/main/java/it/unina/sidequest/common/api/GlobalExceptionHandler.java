@@ -12,13 +12,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.ErrorResponse;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -99,16 +97,6 @@ public class GlobalExceptionHandler {
         return Problems.of(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "Il file supera la dimensione massima");
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)
-    ProblemDetail handleNoResource(NoResourceFoundException e) {
-        return Problems.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "Risorsa non trovata");
-    }
-
-    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    ProblemDetail handleMethod(HttpRequestMethodNotSupportedException e) {
-        return Problems.of(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Metodo non supportato");
-    }
-
     /**
      * Ultima rete: le eccezioni standard di Spring MVC (Content-Type non supportato, parametro
      * o parte multipart mancante, validazione dei parametri...) portano gia' il proprio stato
@@ -126,6 +114,8 @@ public class GlobalExceptionHandler {
 
     private static String codeFor(HttpStatus status) {
         return switch (status) {
+            case NOT_FOUND -> "NOT_FOUND";
+            case METHOD_NOT_ALLOWED -> "METHOD_NOT_ALLOWED";
             case UNSUPPORTED_MEDIA_TYPE -> "UNSUPPORTED_MEDIA_TYPE";
             case NOT_ACCEPTABLE -> "NOT_ACCEPTABLE";
             case BAD_REQUEST -> "MALFORMED_REQUEST";
@@ -135,6 +125,8 @@ public class GlobalExceptionHandler {
 
     private static String messageFor(HttpStatus status) {
         return switch (status) {
+            case NOT_FOUND -> "Risorsa non trovata";
+            case METHOD_NOT_ALLOWED -> "Metodo non supportato";
             case UNSUPPORTED_MEDIA_TYPE -> "Formato della richiesta non supportato";
             case NOT_ACCEPTABLE -> "Formato della risposta non disponibile";
             case BAD_REQUEST -> "Richiesta non valida o incompleta";
