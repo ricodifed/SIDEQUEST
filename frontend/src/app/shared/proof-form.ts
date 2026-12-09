@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, output, signal, ElementRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../core/api-error';
@@ -32,7 +32,7 @@ export function validateImage(file: File | null): string | null {
       @if (objective().verificationType === 'REVIEW') {
         <label class="field">
           <span>Foto <em>(PNG, JPEG o WebP, max 5 MB)</em></span>
-          <input type="file" accept="image/png,image/jpeg,image/webp" (change)="pick($event)"
+          <input #fileInput type="file" accept="image/png,image/jpeg,image/webp" (change)="pick($event)"
                  [attr.data-testid]="'proof-image-' + objective().position" />
         </label>
         @if (preview()) {
@@ -62,6 +62,8 @@ export class ProofForm {
   readonly participationId = input.required<number>();
   readonly objective = input.required<ParticipantObjective>();
   readonly submitted = output<ParticipationView>();
+
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   protected text = '';
   private file: File | null = null;
@@ -105,6 +107,8 @@ export class ProofForm {
       this.text = '';
       this.file = null;
       this.revokePreview();
+      const input = this.fileInput();
+      if (input) input.nativeElement.value = '';
       this.submitted.emit(view);
     } catch (e) {
       this.error.set(toApiError(e).message);

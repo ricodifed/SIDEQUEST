@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { proofImageUrl } from '../../core/participation-models';
 import { ReviewActions } from '../../shared/review-actions';
 
 interface PendingReview {
@@ -41,7 +42,7 @@ interface PendingReview {
             <h2>{{ r.objectiveTitle }} <span class="muted small">({{ r.points }} punti{{ r.mandatory ? ', obbligatorio' : '' }})</span></h2>
             @if (r.proofText) { <p class="proof-text">{{ r.proofText }}</p> }
             @if (r.hasImage) {
-              <img class="proof-image" [src]="'/api/participations/' + r.participationId + '/objectives/' + r.objectiveId + '/image?v=' + r.attempts"
+              <img class="proof-image" [src]="imageUrl(r.participationId, r.objectiveId, r.attempts)"
                    [alt]="'Prova di ' + r.participantNickname" loading="lazy" />
             }
             <app-review-actions [participationId]="r.participationId" [objectiveId]="r.objectiveId" (decided)="load()" />
@@ -67,6 +68,7 @@ interface PendingReview {
 })
 export class Reviews implements OnInit {
   private readonly http = inject(HttpClient);
+  protected readonly imageUrl = proofImageUrl;
   protected readonly items = signal<PendingReview[] | null>(null);
   protected readonly error = signal<string | null>(null);
 

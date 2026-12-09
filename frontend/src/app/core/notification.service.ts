@@ -96,10 +96,14 @@ export class NotificationService {
     });
     source.onerror = () => {
       this.connected.set(false);
-      // CLOSED = il browser ha rinunciato (per esempio risposta 401): si riprova piu' tardi se si e' ancora loggati.
+      // CLOSED = il browser ha rinunciato (per esempio risposta 401 a sessione scaduta). Si chiede al
+      // server se la sessione e' ancora valida: se no l'utente torna anonimo e lo stream resta chiuso,
+      // altrimenti (errore temporaneo) si riprova tra poco.
       if (source.readyState === EventSource.CLOSED) {
         this.source = null;
-        this.scheduleReconnect();
+        void this.session.load().then(() => {
+          if (this.session.user()) this.scheduleReconnect();
+        });
       }
     };
   }

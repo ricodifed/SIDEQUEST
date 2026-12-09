@@ -75,3 +75,8 @@ export interface ParticipationSummary {
   remainingSeconds: number | null;
   score: number;
 }
+
+/** URL dell'immagine di una prova; "v" cambia a ogni invio, cosi' il browser non mostra la foto precedente. */
+export function proofImageUrl(participationId: number, objectiveId: number, attempts: number): string {
+  return `/api/participations/${participationId}/objectives/${objectiveId}/image?v=${attempts}`;
+}

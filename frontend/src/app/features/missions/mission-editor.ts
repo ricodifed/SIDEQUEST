@@ -67,7 +67,10 @@ export class MissionEditor implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly loading = signal(false);
 
-  protected readonly isNew = computed(() => !this.id());
+  /** Id della missione appena creata: se la pubblicazione fallisce, il salvataggio successivo la aggiorna. */
+  private readonly createdId = signal<number | null>(null);
+
+  protected readonly isNew = computed(() => !this.id() && this.createdId() === null);
   protected readonly readOnly = computed(() => this.mission() !== null && !this.mission()!.editable);
 
   protected readonly form = this.fb.group({
@@ -171,9 +174,11 @@ export class MissionEditor implements OnInit {
     this.error.set(null);
     try {
       const body = this.toInput();
-      const saved = this.isNew()
+      const existingId = this.id() ?? this.createdId();
+      const saved = existingId === null
         ? await firstValueFrom(this.http.post<AuthorMission>('/api/missions', body))
-        : await firstValueFrom(this.http.put<AuthorMission>(`/api/missions/${this.id()}`, body));
+        : await firstValueFrom(this.http.put<AuthorMission>(`/api/missions/${existingId}`, body));
+      this.createdId.set(saved.id);
       if (publish && saved.status === 'DRAFT') {
         await firstValueFrom(this.http.post<AuthorMission>(`/api/missions/${saved.id}/publish`, {}));
       }

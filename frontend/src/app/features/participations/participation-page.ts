@@ -10,6 +10,7 @@ import {
   PROGRESS_LABELS,
   ParticipantObjective,
   ParticipationView,
+  proofImageUrl,
 } from '../../core/participation-models';
 import { NotificationService } from '../../core/notification.service';
 import { SessionService } from '../../core/session.service';
@@ -79,10 +80,7 @@ export class ParticipationPage {
     return !!v && this.isParticipant() && v.acceptsProofs && (!o.progress || o.progress.status === 'REJECTED');
   }
 
-  protected imageUrl(participationId: number, objectiveId: number, attempts: number): string {
-    // "v" cambia a ogni nuovo invio, cosi' il browser non mostra la foto precedente dalla cache.
-    return `/api/participations/${participationId}/objectives/${objectiveId}/image?v=${attempts}`;
-  }
+  protected readonly imageUrl = proofImageUrl;
 
   protected async complete(): Promise<void> {
     this.busy.set(true);
