@@ -7,7 +7,7 @@ import { ParticipantObjective, ParticipationView } from '../core/participation-m
 
 /** Stessi limiti del backend (ImageStorage / ImageType). */
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /** Controllo lato client del file scelto; il server lo ricontrolla leggendone il contenuto. */
 export function validateImage(file: File | null): string | null {

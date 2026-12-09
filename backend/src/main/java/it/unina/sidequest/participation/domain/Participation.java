@@ -113,10 +113,6 @@ public class Participation extends AbstractAggregateRoot<Participation> {
 
     // ---- Timer ----------------------------------------------------------------------------
 
-    public boolean hasDeadline() {
-        return deadline != null;
-    }
-
     /** Tempo residuo calcolato sull'istante del server; vuoto per le missioni senza timer. */
     public Optional<Duration> remaining(Instant now) {
         if (deadline == null) {

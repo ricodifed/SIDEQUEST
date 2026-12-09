@@ -4,7 +4,7 @@ import { MissionCategory, MissionMode } from './mission-models';
 // ---- R19 percorsi ----------------------------------------------------------------------------
 
 export type PathStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-export type StepState = 'COMPLETED' | 'IN_PROGRESS' | 'AVAILABLE' | 'LOCKED' | 'FAILED' | 'WITHDRAWN' | 'OWN';
+type StepState = 'COMPLETED' | 'IN_PROGRESS' | 'AVAILABLE' | 'LOCKED' | 'FAILED' | 'WITHDRAWN' | 'OWN';
 
 export const PATH_STATUS_LABELS: Record<PathStatus, string> = {
   DRAFT: 'Bozza',
