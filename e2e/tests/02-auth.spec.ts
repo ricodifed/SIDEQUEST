@@ -2,10 +2,16 @@ import { expect, test } from '@playwright/test';
 import { PASSWORD, loginThroughUi, registerUser, nextPerson } from '../support/api';
 
 test.describe('R01 - account e accesso', () => {
-  test('la registrazione segnala i campi non validi e poi apre la sessione', async ({ page }) => {
+  test("la registrazione segnala i campi non validi e il nickname gia' usato, poi apre la sessione", async ({ page }) => {
+    const existing = await registerUser();
     const person = nextPerson();
     const nickname = person.nickname;
     await page.goto('/register');
+
+    // Il nickname e' unico: l'avviso compare mentre si scrive, prima di inviare il modulo.
+    await page.getByTestId('register-nickname').fill(existing.nickname.toUpperCase());
+    await page.getByTestId('register-nickname').blur();
+    await expect(page.getByText("Questo nickname e' gia' in uso")).toBeVisible();
 
     await page.getByTestId('register-email').fill('non-una-email');
     await page.getByTestId('register-nickname').fill('a b');

@@ -50,7 +50,7 @@ export async function loginUser(email: string, password: string): Promise<TestUs
 }
 
 export function demoAdmin(): Promise<TestUser> {
-  return loginUser('admin@sidequest.test', DEMO_PASSWORD);
+  return loginUser('luca.ferrari@sidequest.test', DEMO_PASSWORD);
 }
 
 export interface ObjectiveInput {

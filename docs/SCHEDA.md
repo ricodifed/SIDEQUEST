@@ -28,8 +28,8 @@ Documentazione completa: Swagger UI su `/api/swagger-ui.html`, specifica in `doc
 
 | Area | Endpoint | Accesso |
 |---|---|---|
-| Sessione | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` | pubblico |
-| Profilo | `GET/PUT /api/users/me`, `PUT /api/users/me/password` | autenticato |
+| Sessione | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session`, `GET /api/auth/nickname-availability` | pubblico |
+| Profilo | `GET/PUT /api/users/me` | autenticato |
 | Amministrazione | `GET /api/admin/users`, `PATCH /api/admin/users/{id}/role`, `PATCH /api/admin/users/{id}/enabled` | ADMIN |
 | Catalogo (R03) | `GET /api/missions`, `GET /api/missions/map`, `GET /api/missions/{id}` | pubblico (gli obiettivi delle missioni segrete non sono mai inclusi) |
 | Autore (R02) | `POST /api/missions`, `PUT /api/missions/{id}`, `POST /api/missions/{id}/publish`, `POST /api/missions/{id}/archive`, `GET /api/missions/{id}/manage`, `GET /api/me/missions` | autore (archiviazione anche ADMIN) |

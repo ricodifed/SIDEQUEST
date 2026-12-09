@@ -9,7 +9,7 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
 
 - **R01 – Account, accesso, profilo**
   - Registrazione, login e logout. La sessione è un JWT in un cookie `HttpOnly`, `SameSite=Strict`: il token non è leggibile da JavaScript.
-  - Profilo personale: nickname, nome, cognome, presentazione, cambio password.
+  - Profilo personale: nickname, nome, cognome e presentazione modificabili. Il nickname è unico (senza distinzione tra maiuscole e minuscole): la disponibilità si verifica mentre si scrive, in registrazione e nel profilo, e il server la ricontrolla al salvataggio.
   - Area amministrativa (solo ADMIN): ricerca utenti, cambio ruolo (USER, MODERATOR, ADMIN), disabilitazione degli account. Ruolo e abilitazione valgono subito, anche per le sessioni già aperte.
   - Errori delle API in formato Problem Details (RFC 7807), con un codice stabile e gli errori per campo.
 - **R02 – Creazione e pubblicazione missioni**
@@ -70,10 +70,10 @@ Li crea il seeder del profilo `demo`, attivo per default in Compose.
 
 | Email | Nome | Nickname | Ruolo | Password |
 |---|---|---|---|---|
-| user@sidequest.test | Giulia Esposito | giulia.esposito | USER | `SideQuest!2026` |
-| user2@sidequest.test | Marco Russo | marco.russo | USER | `SideQuest!2026` |
-| moderator@sidequest.test | Anna Romano | anna.romano | MODERATOR | `SideQuest!2026` |
-| admin@sidequest.test | Luca Ferrari | luca.ferrari | ADMIN | `SideQuest!2026` |
+| giulia.esposito@sidequest.test | Giulia Esposito | giulia.esposito | USER | `SideQuest!2026` |
+| marco.russo@sidequest.test | Marco Russo | marco.russo | USER | `SideQuest!2026` |
+| anna.romano@sidequest.test | Anna Romano | anna.romano | MODERATOR | `SideQuest!2026` |
+| luca.ferrari@sidequest.test | Luca Ferrari | luca.ferrari | ADMIN | `SideQuest!2026` |
 
 ### Missioni demo
 
