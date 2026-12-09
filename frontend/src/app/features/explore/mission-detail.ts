@@ -35,7 +35,7 @@ import { MissionsMap } from '../../shared/missions-map';
       border: 1.5px dashed rgba(243, 234, 216, 0.55); outline: 1px solid var(--sq-ink); padding-right: 5.5rem; }
     .secret-box h2 { color: var(--sq-paper); }
     .seal { position: absolute; top: 1rem; right: 1rem; width: 3.4rem; height: 3.4rem; display: grid; place-items: center;
-      border-radius: 50%; color: #fbe3d6; font: italic 700 1.6rem var(--sq-font-display); transform: rotate(-12deg);
+      border-radius: 50%; color: #fbe3d6; font: 800 1.4rem var(--sq-font-display);
       background: radial-gradient(circle at 35% 30%, #d0603a, var(--sq-terra-dark) 70%);
       box-shadow: 0 0 0 4px rgba(177, 63, 26, 0.35), 0 4px 10px rgba(0, 0, 0, 0.4); }
     .where { height: 300px; }

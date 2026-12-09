@@ -31,7 +31,6 @@
             ],
             "styles": [
               "node_modules/leaflet/dist/leaflet.css",
-              "node_modules/@fontsource-variable/fraunces/wght.css",
               "node_modules/@fontsource-variable/manrope/wght.css",
               "node_modules/@fontsource-variable/jetbrains-mono/wght.css",
               "src/styles.scss"

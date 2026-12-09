@@ -29,7 +29,7 @@ import { NotificationService } from '../core/notification.service';
       min-width: 44px; min-height: 44px; border-radius: 6px; }
     .toast button:hover { background: rgba(243, 234, 216, 0.12); }
     .toast :focus-visible { outline-color: var(--sq-peach); }
-    @keyframes in { from { opacity: 0; transform: translateY(12px) rotate(-1deg); } }
+    @keyframes in { from { opacity: 0; transform: translateY(12px); } }
   `,
 })
 export class Toasts {

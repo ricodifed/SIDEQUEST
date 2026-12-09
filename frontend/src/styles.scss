@@ -1,25 +1,25 @@
-// SideQuest - "taccuino da esploratore".
+// SideQuest - identita' "esploratore": blu notte, terracotta, linee topografiche, in chiave moderna.
 // Token di design in custom properties: colori, tipografia, spazi, raggi, ombre.
 // I font sono self-hosted (pacchetti @fontsource-variable, vedi angular.json): la CSP ammette solo font-src 'self'.
 
 :root {
-  // Carta e inchiostro
-  --sq-paper: #f3ead8;
-  --sq-paper-deep: #e8dcc3;
-  --sq-surface: #fbf7ee;
-  --sq-surface-sunk: #f1e8d6;
+  // Superfici e inchiostro
+  --sq-paper: #f5f5f2;
+  --sq-paper-deep: #ebeae5;
+  --sq-surface: #ffffff;
+  --sq-surface-sunk: #f2f1ed;
   --sq-ink: #1b2a41;
   --sq-ink-2: #2c3e5a;
   --sq-text: #1b2a41;
-  --sq-muted: #4f5a6b;
-  --sq-line: #d6c8ab;
-  --sq-line-strong: #b9a780;
+  --sq-muted: #555f6d;
+  --sq-line: #e3e1da;
+  --sq-line-strong: #c9c6bb;
 
   // Accenti
-  --sq-terra: #b13f1a;
-  --sq-terra-dark: #8a2f11;
-  --sq-terra-soft: #f6dccd;
-  --sq-peach: #f3b590;
+  --sq-terra: #c4421b;
+  --sq-terra-dark: #9e3313;
+  --sq-terra-soft: #fbe3d8;
+  --sq-peach: #f6b896;
   --sq-sea: #2a6a5d;
   --sq-sea-soft: #dce9df;
   --sq-amber: #7f5300;
@@ -35,7 +35,7 @@
   --sq-success: var(--sq-sea);
 
   // Tipografia
-  --sq-font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --sq-font-display: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
   --sq-font-ui: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
   --sq-font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
 
@@ -46,14 +46,13 @@
   --sq-space-4: 1rem;
   --sq-space-5: 1.5rem;
   --sq-space-6: 2.25rem;
-  --sq-radius: 10px;
-  --sq-radius-sm: 6px;
-  --sq-shadow: 0 1px 0 rgba(27, 42, 65, 0.05), 0 10px 22px -16px rgba(27, 42, 65, 0.45);
-  --sq-shadow-lift: 0 1px 0 rgba(27, 42, 65, 0.06), 0 16px 30px -18px rgba(27, 42, 65, 0.55);
+  --sq-radius: 14px;
+  --sq-radius-sm: 8px;
+  --sq-shadow: 0 1px 2px rgba(27, 42, 65, 0.05), 0 8px 24px -12px rgba(27, 42, 65, 0.18);
+  --sq-shadow-lift: 0 2px 4px rgba(27, 42, 65, 0.06), 0 16px 36px -14px rgba(27, 42, 65, 0.28);
   --sq-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   // Texture
-  --sq-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --sq-topo: url('/topo.svg');
   --sq-topo-light: url('/topo-light.svg');
 }
@@ -79,19 +78,15 @@ body {
 }
 
 body {
-  background-image:
-    var(--sq-grain),
-    radial-gradient(120% 80% at 50% 0%, transparent 55%, rgba(120, 92, 48, 0.1) 100%);
-  background-attachment: scroll, fixed;
   min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2 {
   font-family: var(--sq-font-display);
-  font-optical-sizing: auto;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--sq-ink);
   text-wrap: balance;
@@ -117,9 +112,9 @@ h3 {
 
 a {
   color: var(--sq-ink);
-  text-decoration-color: var(--sq-terra);
+  text-decoration-color: color-mix(in srgb, var(--sq-terra) 55%, transparent);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
   transition: color 0.15s;
 
   &:hover {
@@ -437,34 +432,33 @@ textarea.ng-invalid.ng-touched {
   justify-content: center;
   gap: 0.4rem;
   font: inherit;
-  font-weight: 750;
-  letter-spacing: 0.01em;
+  font-weight: 700;
   text-decoration: none;
   padding: 0.6rem 1.15rem;
   min-height: 44px;
-  border-radius: 8px;
-  border: 1.5px solid var(--sq-ink);
+  border-radius: 10px;
+  border: 1px solid var(--sq-line-strong);
   background: var(--sq-surface);
   color: var(--sq-ink);
-  box-shadow: 0 2px 0 var(--sq-ink);
+  box-shadow: 0 1px 2px rgba(27, 42, 65, 0.06);
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
 
   &:hover:not(:disabled) {
-    background: var(--sq-paper-deep);
+    background: var(--sq-surface-sunk);
+    border-color: var(--sq-ink);
     color: var(--sq-ink);
   }
 
   &:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 var(--sq-ink);
+    transform: scale(0.98);
   }
 
   &.primary {
     background: var(--sq-terra);
-    border-color: var(--sq-terra-dark);
+    border-color: var(--sq-terra);
     color: #fff;
-    box-shadow: 0 2px 0 var(--sq-terra-dark);
+    box-shadow: 0 6px 16px -8px rgba(196, 66, 27, 0.7);
 
     &:hover:not(:disabled) {
       background: var(--sq-terra-dark);
@@ -473,9 +467,8 @@ textarea.ng-invalid.ng-touched {
   }
 
   &.danger {
-    border-color: var(--sq-danger);
+    border-color: color-mix(in srgb, var(--sq-danger) 45%, var(--sq-line));
     color: var(--sq-danger);
-    box-shadow: 0 2px 0 var(--sq-danger);
 
     &:hover:not(:disabled) {
       background: var(--sq-danger-soft);
@@ -506,7 +499,7 @@ textarea.ng-invalid.ng-touched {
   }
 }
 
-// ---- Badge di stato: timbri da passaporto --------------------------------------------------
+// ---- Badge di stato a pillola --------------------------------------------------
 
 .badges {
   display: flex;
@@ -520,32 +513,21 @@ textarea.ng-invalid.ng-touched {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   white-space: nowrap;
-  padding: 0.38rem 0.55rem 0.34rem;
-  border: 1.5px solid var(--stamp);
-  border-radius: 4px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--stamp) 30%, transparent);
+  border-radius: 999px;
   color: var(--stamp);
-  background: color-mix(in srgb, var(--stamp) 8%, var(--sq-surface));
-  box-shadow: inset 0 0 0 2px var(--sq-surface), inset 0 0 0 3px color-mix(in srgb, var(--stamp) 45%, transparent);
-  transform: rotate(-1.5deg);
-
-  .badges > &:nth-child(even) {
-    transform: rotate(1.2deg);
-  }
+  background: color-mix(in srgb, var(--stamp) 10%, var(--sq-surface));
 
   // Etichetta (categoria, modalita'): cartellino, non timbro
   &.neutral {
     --stamp: var(--sq-muted);
-    letter-spacing: 0.06em;
     background: var(--sq-surface-sunk);
     border-color: var(--sq-line);
-    box-shadow: none;
-    transform: none;
   }
 
   &[data-status='PUBLISHED'],
@@ -580,7 +562,7 @@ textarea.ng-invalid.ng-touched {
     --stamp: var(--sq-ink);
     color: var(--sq-paper);
     background: var(--sq-ink);
-    box-shadow: inset 0 0 0 2px var(--sq-ink), inset 0 0 0 3px rgba(243, 234, 216, 0.55);
+    border-color: var(--sq-ink);
 
     &::before {
       content: '';
@@ -641,7 +623,7 @@ textarea.ng-invalid.ng-touched {
 }
 
 .leaflet-tile-pane {
-  filter: sepia(0.28) saturate(0.85) contrast(0.97);
+  filter: saturate(0.9);
 }
 
 .leaflet-bar {

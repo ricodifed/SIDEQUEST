@@ -53,7 +53,7 @@ export function validateImage(file: File | null): string | null {
       background: var(--sq-surface-sunk); }
     .proof .field { margin-bottom: 0.75rem; }
     .preview { max-width: 100%; max-height: 220px; display: block; margin-bottom: 0.75rem; padding: 5px 5px 14px;
-      background: #fff; box-shadow: var(--sq-shadow); transform: rotate(1deg); }
+      background: #fff; box-shadow: var(--sq-shadow); border-radius: 10px; }
   `,
 })
 export class ProofForm {
