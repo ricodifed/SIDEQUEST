@@ -2,11 +2,12 @@
 
 | | |
 |---|---|
-| **Identificativo del gruppo** | 2627_XXX *(da completare)* |
-| **Componenti** | *(da completare: nome, cognome, matricola, email istituzionale)* |
-| **Tipologia** | Progetto integrato (Tecnologie Web + Ingegneria del Software) |
-| **Requisiti realizzati** | Nucleo comune R01–R06 |
-| **Pacchetti assegnati** | *(da completare in base all'identificativo; non ancora realizzati)* |
+| **Identificativo del gruppo** | 2627_024 |
+| **Componenti** | 1 – lavoro individuale *(nome, cognome, matricola ed email istituzionale da completare)* |
+| **Tipologia** | Progetto integrato (Tecnologie Web + Ingegneria del Software), consegna ordinaria |
+| **Requisiti** | Nucleo comune R01–R06 + pacchetto E limitato ai primi due requisiti: R19 (percorsi di missioni) e R20 (missioni vicine). R21 non previsto. |
+| **Pacchetti assegnati** | E (ultima cifra dell'ID 4 → 4 mod 5 = 4 → E); per un gruppo individuale con consegna ordinaria si richiedono solo i primi due requisiti del pacchetto |
+| **File di consegna** | `TW_2627_024.zip` (Tecnologie Web), `SWE_2627_024.pdf` e `SWE_2627_024.zip` (Ingegneria del Software) |
 | **Repository** | Monorepo: `backend/`, `frontend/`, `e2e/`, `docs/` |
 | **Avvio** | `docker compose up --build` → <http://localhost:8081> (account demo nel README) |
 

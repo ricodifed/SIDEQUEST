@@ -1,7 +1,7 @@
 # SideQuest
 
 Applicazione web per creare, scoprire e completare piccole missioni sul territorio.
-Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27.
+Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di Napoli Federico II, a.a. 2026/27 – gruppo **2627_024** (individuale, consegna ordinaria): nucleo R01–R06 e pacchetto E con R19 e R20.
 
 > Nucleo comune **R01–R06** completo, con i requisiti trasversali di Tecnologie Web e Ingegneria del Software. I pacchetti opzionali non sono ancora realizzati.
 
