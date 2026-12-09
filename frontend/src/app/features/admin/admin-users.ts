@@ -3,14 +3,13 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
-import { AdminUser, PageResponse, Role } from '../../core/models';
+import { AdminUser, PageResponse, ROLE_LABELS, Role } from '../../core/models';
 import { SessionService } from '../../core/session.service';
 
 @Component({
   selector: 'app-admin-users',
   imports: [FormsModule],
   template: `
-    <span class="eyebrow">Registro</span>
     <h1>Gestione utenti</h1>
 
     <form class="toolbar" (ngSubmit)="search(0)" role="search">
@@ -35,7 +34,7 @@ import { SessionService } from '../../core/session.service';
               <span class="sr-only">Ruolo di {{ u.nickname }}</span>
               <select [ngModel]="u.role" (ngModelChange)="changeRole(u, $event)" [name]="'role-' + u.id"
                       [disabled]="isSelf(u) || busyId() === u.id">
-                @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+                @for (r of roles; track r) { <option [value]="r">{{ roleLabels[r] }}</option> }
               </select>
             </label>
             <button type="button" class="btn small" [class.danger]="u.enabled" (click)="toggle(u)"
@@ -75,6 +74,7 @@ export class AdminUsers implements OnInit {
   private readonly session = inject(SessionService);
 
   protected readonly roles: Role[] = ['USER', 'MODERATOR', 'ADMIN'];
+  protected readonly roleLabels = ROLE_LABELS;
   protected query = '';
   protected readonly page = signal<PageResponse<AdminUser> | null>(null);
   protected readonly error = signal<string | null>(null);

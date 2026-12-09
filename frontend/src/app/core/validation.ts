@@ -27,6 +27,7 @@ function describe(errors: ValidationErrors, patternHint?: string): string {
   if (errors['minlength']) return `Almeno ${errors['minlength'].requiredLength} caratteri`;
   if (errors['maxlength']) return `Al massimo ${errors['maxlength'].requiredLength} caratteri`;
   if (errors['pattern']) return patternHint ?? 'Formato non valido';
+  if (errors['taken']) return "Questo nickname e' gia' in uso";
   if (errors['server']) return errors['server'];
   return 'Valore non valido';
 }

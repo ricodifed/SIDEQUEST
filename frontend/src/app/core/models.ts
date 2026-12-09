@@ -1,5 +1,11 @@
 export type Role = 'USER' | 'MODERATOR' | 'ADMIN';
 
+export const ROLE_LABELS: Record<Role, string> = {
+  USER: 'Utente',
+  MODERATOR: 'Moderatore',
+  ADMIN: 'Amministratore',
+};
+
 export interface Profile {
   id: number;
   email: string;

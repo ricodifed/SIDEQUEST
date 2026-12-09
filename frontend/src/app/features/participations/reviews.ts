@@ -26,7 +26,6 @@ interface PendingReview {
   selector: 'app-reviews',
   imports: [RouterLink, DatePipe, ReviewActions],
   template: `
-    <span class="eyebrow">Sportello del timbro</span>
     <h1>Prove da revisionare</h1>
     <p class="muted">Le prove inviate per gli obiettivi "approvati dall'autore" delle tue missioni.</p>
     @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }

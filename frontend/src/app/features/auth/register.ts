@@ -1,8 +1,10 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api-error';
 import { applyServerErrors } from '../../core/forms';
+import { nicknameAvailableValidator } from '../../core/nickname-validator';
 import { SessionService } from '../../core/session.service';
 import { NICKNAME_HINT, NICKNAME_PATTERN, PASSWORD_HINT, PASSWORD_PATTERN, errorMessage } from '../../core/validation';
 
@@ -86,7 +88,10 @@ export class Register {
   protected readonly form = inject(FormBuilder).nonNullable.group(
     {
       email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-      nickname: ['', [Validators.required, Validators.pattern(NICKNAME_PATTERN)]],
+      nickname: ['', {
+        validators: [Validators.required, Validators.pattern(NICKNAME_PATTERN)],
+        asyncValidators: nicknameAvailableValidator(inject(HttpClient)),
+      }],
       firstName: ['', Validators.maxLength(60)],
       lastName: ['', Validators.maxLength(60)],
       password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],

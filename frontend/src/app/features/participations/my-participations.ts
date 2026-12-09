@@ -12,7 +12,6 @@ import { format } from '../../shared/countdown';
   selector: 'app-my-participations',
   imports: [RouterLink, DatePipe],
   template: `
-    <span class="eyebrow">Diario di viaggio</span>
     <h1>Le mie partecipazioni</h1>
     @if (error()) {
       <p class="alert error" role="alert">{{ error() }}</p>
