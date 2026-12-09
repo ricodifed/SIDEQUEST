@@ -198,5 +198,4 @@ public class Mission extends AbstractAggregateRoot<Mission> {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public Instant getPublishedAt() { return publishedAt; }
-    public Instant getArchivedAt() { return archivedAt; }
 }

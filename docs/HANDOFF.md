@@ -91,7 +91,7 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 | `luca.ferrari@sidequest.test` | ADMIN |
 
 **Ultimo risultato dei test (9 dicembre 2026):** tutti verdi.
-- Back-end: 246 (188 unità + 58 integrazione).
+- Back-end: 250 (191 unità + 59 integrazione).
 - Front-end: 18 Vitest.
 - E2E: 18 Playwright.
 
@@ -180,6 +180,8 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
   - uno stream SSE già aperto sopravvive alla disabilitazione fino a 30 minuti;
   - cookie non `Secure` in locale su HTTP.
 - **Sblocco delle tappe solo nell'interfaccia del percorso:** dal catalogo la missione resta accettabile, perché il nucleo non conosce i percorsi (ASSUNZIONI E4). È una scelta, ma va saputa motivare alla discussione.
+- **Ruolo MODERATOR senza permessi propri:** esiste (account demo Anna Romano) ma lato server ha gli stessi permessi di USER. Da decidere con l'utente se dargli funzioni di moderazione dei contenuti o documentarlo come ruolo riservato.
+- **Revisione generale del 9 dicembre 2026:** corretti due bug (prove di partecipazioni chiuse nella coda Revisioni; tappa saltata che sbloccava la successiva) e tolto il codice morto. Le rotte sono state visitate tutte (anonimo e tre ruoli, 1280 e 375 px) senza errori.
 - Nessun altro bug aperto noto. Il comportamento manuale su browser diversi da Chromium è **da verificare**.
 
 ## 7. Cosa resta da fare, in ordine
@@ -187,7 +189,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 > **I punti 3, 4 e 5 sono sospesi:** non vanno iniziati finché l'utente non dice esplicitamente di farlo. Qui sotto restano solo come contesto.
 
 1. **Scheda:** inserire in `docs/SCHEDA.md` nome, cognome, matricola ed email istituzionale (li fornisce l'utente).
-2. **Fatto:** report SonarQube rieseguito dopo il pacchetto E (quality gate superato, 0 problemi, copertura 91,6 %, duplicazioni 1,0 % tra `Mission` e `Path`) e frase A1 di ASSUNZIONI aggiornata. L'istanza locale di SonarQube ha l'utente `admin` con la password scelta dall'utente.
+2. **Fatto:** report SonarQube rieseguito dopo il pacchetto E (quality gate superato, 0 problemi, copertura 91,8 %, 250 test, duplicazioni 1,0 % tra `Mission` e `Path`) e frase A1 di ASSUNZIONI aggiornata. L'istanza locale di SonarQube ha l'utente `admin` con la password scelta dall'utente.
 3. **[Sospeso] Documentazione INGSW → `SWE_2627_024.pdf`** (Appendice C.6), con capitoli distinti:
    1. **Specifica dei requisiti:**
       - glossario;

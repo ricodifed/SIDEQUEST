@@ -1,7 +1,7 @@
 import { MissionMode, VerificationType } from './mission-models';
 
 export type ParticipationStatus = 'ACCEPTED' | 'IN_PROGRESS' | 'AWAITING_REVIEW' | 'COMPLETED' | 'ABANDONED' | 'EXPIRED';
-export type ProgressStatus = 'PENDING_REVIEW' | 'VERIFIED' | 'REJECTED';
+type ProgressStatus = 'PENDING_REVIEW' | 'VERIFIED' | 'REJECTED';
 
 export const PARTICIPATION_LABELS: Record<ParticipationStatus, string> = {
   ACCEPTED: 'Accettata',

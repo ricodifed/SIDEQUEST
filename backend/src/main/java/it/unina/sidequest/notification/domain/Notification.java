@@ -84,11 +84,9 @@ public class Notification {
     }
 
     public Long getId() { return id; }
-    public User getRecipient() { return recipient; }
     public NotificationType getType() { return type; }
     public String getMessage() { return message; }
     public Long getMissionId() { return missionId; }
     public Long getParticipationId() { return participationId; }
     public Instant getCreatedAt() { return createdAt; }
-    public Instant getReadAt() { return readAt; }
 }

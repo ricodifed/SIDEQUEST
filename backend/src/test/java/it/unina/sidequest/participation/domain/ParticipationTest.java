@@ -49,7 +49,7 @@ class ParticipationTest {
             Participation p = Participation.accept(mission, player, List.of(), T0);
 
             assertThat(p.getStatus()).isEqualTo(ParticipationStatus.ACCEPTED);
-            assertThat(p.hasDeadline()).isFalse();
+            assertThat(p.getDeadline()).isNull();
             assertThat(p.remaining(at(999_999))).isEmpty();
             assertThat(p.applyDeadline(at(999_999))).isFalse();
         }

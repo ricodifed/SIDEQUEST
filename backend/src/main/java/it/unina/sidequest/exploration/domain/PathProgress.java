@@ -58,9 +58,14 @@ public record PathProgress(List<StepState> states, int completed, int countable,
     public static PathProgress evaluate(List<StepInput> steps) {
         Objects.requireNonNull(steps, "steps");
         List<StepState> states = new ArrayList<>(steps.size());
-        for (int i = 0; i < steps.size(); i++) {
-            StepState previous = i == 0 ? null : states.get(i - 1);
-            states.add(stateOf(steps.get(i), previous));
+        // Le tappe saltate non contano per lo sblocco: decide l'ultima tappa svolgibile prima di questa.
+        StepState previous = null;
+        for (StepInput step : steps) {
+            StepState state = stateOf(step, previous);
+            states.add(state);
+            if (!isSkipped(state)) {
+                previous = state;
+            }
         }
         int completed = (int) states.stream().filter(s -> s == StepState.COMPLETED).count();
         int countable = (int) states.stream().filter(s -> !isSkipped(s)).count();
@@ -87,7 +92,7 @@ public record PathProgress(List<StepState> states, int completed, int countable,
         return switch (step.outcome()) {
             case IN_PROGRESS -> StepState.IN_PROGRESS;
             case FAILED -> StepState.FAILED;
-            default -> previous == null || previous == StepState.COMPLETED || isSkipped(previous)
+            default -> previous == null || previous == StepState.COMPLETED
                     ? StepState.AVAILABLE
                     : StepState.LOCKED;
         };

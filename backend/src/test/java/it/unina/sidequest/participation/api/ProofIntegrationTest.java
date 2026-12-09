@@ -122,6 +122,31 @@ class ProofIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void closedParticipationsLeaveTheReviewQueue() throws Exception {
+        // Completata con il bonus facoltativo ancora in revisione: il bonus non si puo' piu' revisionare.
+        Setup completed = setup("ORDINARY", null);
+        mvc.perform(proof(completed, completed.autoId(), completed.player().session()).param("text", "Vesuvio"));
+        mvc.perform(proof(completed, completed.photoId(), completed.player().session()).param("text", "Foto"));
+        mvc.perform(proof(completed, completed.bonusId(), completed.player().session()).param("text", "Bonus"));
+        mvc.perform(post("/api/participations/{id}/objectives/{o}/review", completed.participationId(), completed.photoId())
+                .cookie(completed.author().session()).contentType(MediaType.APPLICATION_JSON).content("{\"approved\":true}"));
+        mvc.perform(post("/api/participations/{id}/complete", completed.participationId())
+                        .cookie(completed.player().session()))
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
+        mvc.perform(get("/api/me/reviews").cookie(completed.author().session()))
+                .andExpect(jsonPath("$.length()").value(0));
+
+        // Abbandonata con una prova in revisione.
+        Setup abandoned = setup("ORDINARY", null);
+        mvc.perform(proof(abandoned, abandoned.photoId(), abandoned.player().session()).param("text", "Foto"));
+        mvc.perform(post("/api/participations/{id}/abandon", abandoned.participationId())
+                        .cookie(abandoned.player().session()))
+                .andExpect(jsonPath("$.status").value("ABANDONED"));
+        mvc.perform(get("/api/me/reviews").cookie(abandoned.author().session()))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void rejectedProofCanBeResubmittedAndCompletionNeedsMandatoryObjectives() throws Exception {
         Setup s = setup("ORDINARY", null);
         mvc.perform(proof(s, s.photoId(), s.player().session()).param("text", "Una foto"))

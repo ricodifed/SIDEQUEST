@@ -3,7 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Profile, SessionResponse } from './models';
 
-export interface RegisterData {
+interface RegisterData {
   email: string;
   nickname: string;
   password: string;
