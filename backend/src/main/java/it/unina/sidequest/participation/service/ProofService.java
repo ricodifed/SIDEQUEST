@@ -9,6 +9,7 @@ import it.unina.sidequest.participation.api.ParticipationDtos.ParticipationView;
 import it.unina.sidequest.participation.api.ProofDtos.PendingReview;
 import it.unina.sidequest.participation.domain.ObjectiveProgress;
 import it.unina.sidequest.participation.domain.Participation;
+import it.unina.sidequest.participation.domain.ParticipationStatus;
 import it.unina.sidequest.participation.domain.Proof;
 import it.unina.sidequest.participation.domain.ProgressStatus;
 import it.unina.sidequest.participation.domain.verification.ProofVerifiers;
@@ -108,7 +109,8 @@ public class ProofService {
     /** Prove in attesa di revisione sulle missioni create dall'utente. */
     @Transactional(readOnly = true)
     public List<PendingReview> pendingReviews(SessionUser actor) {
-        return progress.findPendingForAuthor(actor.id(), ProgressStatus.PENDING_REVIEW).stream()
+        return progress.findPendingForAuthor(actor.id(), ProgressStatus.PENDING_REVIEW,
+                        List.of(ParticipationStatus.IN_PROGRESS, ParticipationStatus.AWAITING_REVIEW)).stream()
                 .map(PendingReview::of)
                 .toList();
     }
