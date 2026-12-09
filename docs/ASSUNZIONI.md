@@ -76,7 +76,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 
 | # | Decisione | Motivazione |
 |---|-----------|-------------|
-| A1 | Package per funzionalita' (`auth`, `user`, `mission`, `participation`, `notification`, `common`), ognuno con `api`, `domain`, `service`, `repository`. | Ogni requisito ha un posto preciso; i pacchetti opzionali si aggiungeranno come nuovi package. |
+| A1 | Package per funzionalita' (`auth`, `user`, `mission`, `participation`, `notification`, `explore`, `common`, piu' `demo` per il seeder), divisi al loro interno in `api`, `domain`, `service`, `repository` secondo necessita'. Il pacchetto E sta in un package a parte, `exploration`. | Ogni requisito ha un posto preciso; il pacchetto opzionale si aggiunge come nuovo package senza modificare il nucleo. |
 | A2 | Le dipendenze tra package vanno in un solo verso: `participation` dipende da `mission`, non il contrario. Quando `mission` deve sapere se ci sono partecipanti usa l'interfaccia `MissionUsage`, implementata in `participation`. | Inversione delle dipendenze: niente cicli tra package, moduli sostituibili e testabili. |
 
 ## Interfaccia
