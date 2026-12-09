@@ -173,7 +173,6 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 ## 6. Problemi noti e debiti tecnici
 
 - **Avvio a freddo:** misurato **4:47 (287 s)** con le immagini base già scaricate. Il limite è 5 minuti, previsto dalla traccia per la demo sul portatile del docente, quindi il margine è stretto. Su una macchina senza immagini in cache il download le allunga: **da verificare**.
-- **Report SonarQube non aggiornato:** si riferisce a una versione precedente al pacchetto E (riporta 200 test; ora sono 246). Va rieseguito e aggiornato in `docs/qualita/SONARQUBE.md`.
 - **Rischi residui di sicurezza accettati** (ASSUNZIONI, "Rischi residui"):
   - niente token CSRF dedicato;
   - JWT non revocabile prima della scadenza (120 minuti);
@@ -188,7 +187,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 > **I punti 3, 4 e 5 sono sospesi:** non vanno iniziati finché l'utente non dice esplicitamente di farlo. Qui sotto restano solo come contesto.
 
 1. **Scheda:** inserire in `docs/SCHEDA.md` nome, cognome, matricola ed email istituzionale (li fornisce l'utente).
-2. **Aggiornare il report SonarQube** (la frase A1 di ASSUNZIONI è già aggiornata).
+2. **Fatto:** report SonarQube rieseguito dopo il pacchetto E (quality gate superato, 0 problemi, copertura 91,6 %, duplicazioni 1,0 % tra `Mission` e `Path`) e frase A1 di ASSUNZIONI aggiornata. L'istanza locale di SonarQube ha l'utente `admin` con la password scelta dall'utente.
 3. **[Sospeso] Documentazione INGSW → `SWE_2627_024.pdf`** (Appendice C.6), con capitoli distinti:
    1. **Specifica dei requisiti:**
       - glossario;
