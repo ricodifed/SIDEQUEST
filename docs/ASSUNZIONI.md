@@ -89,6 +89,21 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | U5 | Identita' visiva: blu notte e terracotta, motivo a linee topografiche, missioni segrete su superficie scura, cronometro come elemento distintivo; tipografia sans-serif (Manrope) e JetBrains Mono per le cifre, font self-hosted per rispettare la CSP; badge a pillola e pulsanti piatti. | Riconoscibile ma moderna; nessuna risorsa esterna. |
 | U4 | Indirizzi inesistenti mostrano una pagina "non trovata" invece di reindirizzare in silenzio. | L'utente capisce che il link e' sbagliato. |
 
+## Pacchetto E – Esplorazione avanzata (R19, R20)
+
+Codice nel package `exploration` (back-end) e in `features/exploration` (front-end). Il nucleo non dipende dal pacchetto: i percorsi hanno tabelle proprie (migrazione V4), le rotte del pacchetto sono in un file a parte e gli endpoint pubblici del pacchetto si registrano tramite l'interfaccia `PublicEndpoints`.
+
+| # | Decisione | Motivazione |
+|---|-----------|-------------|
+| E1 | Un percorso ha da 2 a 10 missioni distinte, tutte pubblicate al momento della composizione e della pubblicazione. Chiunque abbia l'accesso puo' comporre un percorso anche con missioni create da altri. | "Sequenza di missioni pubblicate" (R19); i limiti evitano percorsi banali o infiniti. |
+| E2 | Ciclo di vita DRAFT -> PUBLISHED -> ARCHIVED. Si modifica solo in bozza: dopo la pubblicazione l'ordine delle tappe non cambia. L'autore archivia i propri percorsi, un admin qualsiasi. Le bozze sono visibili solo all'autore. | Chi sta seguendo un percorso non deve vedersi cambiare le tappe sotto i piedi. |
+| E3 | Il progresso non si salva: si calcola dalle partecipazioni dell'utente alle missioni delle tappe. Una tappa e' completata se l'utente ha completato quella missione, anche prima di aprire il percorso o al di fuori di esso. | Una sola fonte di verita' (gli esiti delle missioni); niente stato duplicato da tenere allineato. |
+| E4 | Condizione di sblocco (default della traccia): una tappa non iniziata e' disponibile se e' la prima o se la precedente e' completata con successo; altrimenti e' bloccata. Il blocco vale nell'interfaccia del percorso: la missione resta comunque accettabile dal catalogo, perche' il nucleo non conosce i percorsi. | Rispetta l'indipendenza del nucleo dai pacchetti; un percorso e' una guida, non un vincolo sulle missioni. |
+| E5 | Missione ritirata (archiviata): se l'utente l'aveva gia' completata la tappa resta completata; altrimenti diventa "ritirata", viene saltata (non blocca la tappa successiva) e non entra nel conteggio. Lo stesso vale per una tappa con una missione creata dall'utente stesso, che non puo' accettarla. | Un percorso non deve restare bloccato per sempre per cause che l'utente non controlla. |
+| E6 | Missione scaduta o abbandonata: per le missioni ordinarie si puo' riprovare, quindi la tappa torna "non iniziata". Per una segreta gia' tentata senza successo (non si riprova, D9) la tappa diventa "non completabile" e il percorso risulta bloccato. | Coerente con le regole di accettazione del nucleo. |
+| E7 | Missioni vicine: `GET /api/missions/nearby?lat&lng&radiusKm`, raggio di default 5 km (da 0,1 a 50), al massimo 50 risultati. Il database prefiltra con un rettangolo di lat/lng; distanza esatta (Haversine, raggio terrestre 6371,0088 km) e ordinamento li calcola il server. Le segrete compaiono con la sola presentazione. | Ordinamento affidabile e indipendente dal client; il prefiltro evita di calcolare la distanza di tutte le missioni. |
+| E8 | La posizione del dispositivo si chiede solo quando l'utente preme "Usa la mia posizione". Se il permesso e' negato, la posizione non arriva in tempo o la API non esiste, un messaggio lo spiega e il punto si sceglie con un clic sulla mappa (sempre disponibile). La Geolocation API richiede un contesto sicuro: HTTPS oppure `localhost`. | Consenso esplicito e alternativa manuale richiesti da R20. |
+
 ## Dati demo
 
 | # | Decisione | Motivazione |
