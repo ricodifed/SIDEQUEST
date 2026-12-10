@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Casi d'uso dell'autore (R02). Le regole sul contenuto e sugli stati sono nel dominio
@@ -37,14 +38,14 @@ public class MissionAuthoringService {
 
     @Transactional
     public AuthorMissionView create(SessionUser actor, MissionRequest request) {
-        User author = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente"));
+        User author = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente non trovato"));
         Mission mission = missions.save(Mission.draft(author, request.toContent(), clock.instant()));
         return AuthorMissionView.of(mission, 0);
     }
 
     @Transactional
     public AuthorMissionView update(SessionUser actor, Long missionId, MissionRequest request) {
-        Mission mission = loadOwned(actor, missionId);
+        Mission mission = requireOwned(actor, missions.findByIdForUpdate(missionId));
         boolean started = usage.hasParticipants(missionId);
         mission.update(request.toContent(), started, clock.instant());
         missions.flush();
@@ -86,12 +87,20 @@ public class MissionAuthoringService {
     }
 
     private Mission load(Long missionId) {
-        return missions.findById(missionId).orElseThrow(() -> ApiException.notFound("Missione"));
+        return require(missions.findById(missionId));
     }
 
     /** Controllo di ownership: solo l'autore gestisce il contenuto della missione. */
     private Mission loadOwned(SessionUser actor, Long missionId) {
-        Mission mission = load(missionId);
+        return requireOwned(actor, missions.findById(missionId));
+    }
+
+    private static Mission require(Optional<Mission> found) {
+        return found.orElseThrow(() -> ApiException.notFound("Missione non trovata"));
+    }
+
+    private static Mission requireOwned(SessionUser actor, Optional<Mission> found) {
+        Mission mission = require(found);
         if (!mission.isAuthoredBy(actor.id())) {
             throw ApiException.forbidden("Solo l'autore puo' gestire questa missione");
         }

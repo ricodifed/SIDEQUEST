@@ -1,5 +1,6 @@
 package it.unina.sidequest.mission.domain;
 
+import it.unina.sidequest.common.domain.Texts;
 import java.util.List;
 import java.util.Objects;
 

@@ -103,7 +103,6 @@ import { SessionService } from '../../core/session.service';
     .step[data-state='COMPLETED'] .num { background: var(--sq-sea); color: #fff; border-color: var(--sq-sea); }
     .info { display: flex; flex-direction: column; gap: 0.2rem; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
     .info .badge { align-self: flex-start; }
-    .small { font-size: 0.875rem; }
     .owner-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; margin-top: 1rem; }
   `,
 })

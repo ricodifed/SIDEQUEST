@@ -82,15 +82,8 @@ export class ParticipationPage {
 
   protected readonly imageUrl = proofImageUrl;
 
-  protected async complete(): Promise<void> {
-    this.busy.set(true);
-    try {
-      this.view.set(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/complete`, {})));
-    } catch (e) {
-      this.error.set(toApiError(e).message);
-    } finally {
-      this.busy.set(false);
-    }
+  protected complete(): Promise<void> {
+    return this.close('complete');
   }
 
   /** Il conto alla rovescia e' arrivato a zero: il server decide l'esito. */
@@ -99,10 +92,13 @@ export class ParticipationPage {
   }
 
   protected async abandon(): Promise<void> {
-    if (!confirm('Abbandonare la missione? Non riceverai punti.')) return;
+    if (confirm('Abbandonare la missione? Non riceverai punti.')) await this.close('abandon');
+  }
+
+  private async close(action: 'complete' | 'abandon'): Promise<void> {
     this.busy.set(true);
     try {
-      this.view.set(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/abandon`, {})));
+      this.view.set(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/${action}`, {})));
     } catch (e) {
       this.error.set(toApiError(e).message);
     } finally {

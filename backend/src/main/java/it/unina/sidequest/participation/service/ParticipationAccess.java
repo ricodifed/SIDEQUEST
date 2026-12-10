@@ -22,7 +22,7 @@ public class ParticipationAccess {
 
     public Participation load(Long participationId) {
         return participations.findById(participationId)
-                .orElseThrow(() -> ApiException.notFound("Partecipazione"));
+                .orElseThrow(() -> ApiException.notFound("Partecipazione non trovata"));
     }
 
     /** Partecipante o autore della missione. */
@@ -54,6 +54,6 @@ public class ParticipationAccess {
         return p.getMission().getObjectives().stream()
                 .filter(o -> o.getId().equals(objectiveId))
                 .findFirst()
-                .orElseThrow(() -> ApiException.notFound("Obiettivo"));
+                .orElseThrow(() -> ApiException.notFound("Obiettivo non trovato"));
     }
 }

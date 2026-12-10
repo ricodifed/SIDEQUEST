@@ -75,7 +75,6 @@ import {
     .title { overflow-wrap: anywhere; font: 650 1.2rem/1.25 var(--sq-font-display); margin-top: 0.3rem; }
     .mission-row.secret { border: 1.5px dashed var(--sq-ink); border-left: 5px solid var(--sq-ink); }
     .archived { background: var(--sq-surface-sunk); box-shadow: none; }
-    .small { font-size: 0.875rem; }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
   `,
 })

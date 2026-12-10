@@ -67,7 +67,7 @@ public class ImageStorage {
 
     public Path resolve(String storedName) {
         if (storedName == null || !STORED_NAME.matcher(storedName).matches()) {
-            throw ApiException.notFound("Immagine");
+            throw ApiException.notFound("Immagine non trovata");
         }
         return directory.resolve(storedName);
     }
@@ -76,7 +76,7 @@ public class ImageStorage {
         try {
             return Files.readAllBytes(resolve(storedName));
         } catch (IOException e) {
-            throw ApiException.notFound("Immagine");
+            throw ApiException.notFound("Immagine non trovata");
         }
     }
 

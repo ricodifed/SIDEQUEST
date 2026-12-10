@@ -1,12 +1,12 @@
-package it.unina.sidequest.mission.domain;
+package it.unina.sidequest.common.domain;
 
-/** Controlli sui testi condivisi dai value object del dominio missione. */
-final class Texts {
+/** Controlli sui testi condivisi dagli oggetti di dominio. */
+public final class Texts {
 
     private Texts() {
     }
 
-    static String require(String value, String field, int min, int max) {
+    public static String require(String value, String field, int min, int max) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " must not be blank");
         }
@@ -17,7 +17,7 @@ final class Texts {
         return trimmed;
     }
 
-    static String optional(String value, String field, int max) {
+    public static String optional(String value, String field, int max) {
         if (value == null || value.isBlank()) {
             return null;
         }

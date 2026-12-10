@@ -56,8 +56,7 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public PageResponse<NotificationView> list(SessionUser actor, Pageable pageable) {
         Page<Notification> page = notifications.findByRecipientIdOrderByCreatedAtDesc(actor.id(), pageable);
-        return new PageResponse<>(page.map(NotificationView::of).getContent(), page.getNumber(), page.getSize(),
-                page.getTotalElements(), page.getTotalPages());
+        return PageResponse.of(page.map(NotificationView::of));
     }
 
     @Transactional(readOnly = true)
@@ -70,7 +69,7 @@ public class NotificationService {
     public NotificationView markRead(SessionUser actor, Long notificationId) {
         Notification n = notifications.findById(notificationId)
                 .filter(x -> x.isAddressedTo(actor.id()))
-                .orElseThrow(() -> ApiException.notFound("Notifica"));
+                .orElseThrow(() -> ApiException.notFound("Notifica non trovata"));
         n.markRead(clock.instant());
         return NotificationView.of(n);
     }

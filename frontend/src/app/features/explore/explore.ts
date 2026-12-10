@@ -5,8 +5,8 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
 import { AVAILABILITY_LABELS, MapPoint, MissionCard } from '../../core/explore-models';
-import { CATEGORIES, CATEGORY_LABELS, MODE_LABELS, MissionCategory } from '../../core/mission-models';
-import { PageResponse } from '../../core/models';
+import { CATEGORIES, CATEGORY_LABELS, MODE_LABELS } from '../../core/mission-models';
+import { PageResponse, appendPage } from '../../core/models';
 import { SessionService } from '../../core/session.service';
 import { MissionsMap } from '../../shared/missions-map';
 
@@ -51,6 +51,8 @@ export class Explore {
   protected readonly error = signal<string | null>(null);
 
   private readonly mapComponent = viewChild(MissionsMap);
+  /** Se i filtri cambiano mentre una ricerca e' in corso, la risposta vecchia si scarta. */
+  private lastRequest = 0;
 
   constructor() {
     // Ogni cambio dei query param ricarica elenco e mappa.
@@ -91,6 +93,7 @@ export class Explore {
   }
 
   private async load(page: number, append: boolean): Promise<void> {
+    const request = ++this.lastRequest;
     this.loading.set(true);
     this.error.set(null);
     let params = new HttpParams();
@@ -106,19 +109,16 @@ export class Explore {
         ),
         append ? Promise.resolve(this.points()) : firstValueFrom(this.http.get<MapPoint[]>('/api/missions/map', { params })),
       ]);
-      this.cards.set(append ? [...this.cards(), ...list.items] : list.items);
+      if (request !== this.lastRequest) return;
+      this.cards.set(append ? appendPage(this.cards(), list.items) : list.items);
       this.points.set(map);
       this.total.set(list.totalItems);
       this.page.set(list.page);
       this.totalPages.set(list.totalPages);
     } catch (e) {
-      this.error.set(toApiError(e).message);
+      if (request === this.lastRequest) this.error.set(toApiError(e).message);
     } finally {
-      this.loading.set(false);
+      if (request === this.lastRequest) this.loading.set(false);
     }
-  }
-
-  protected categoryKey(value: string): MissionCategory {
-    return value as MissionCategory;
   }
 }

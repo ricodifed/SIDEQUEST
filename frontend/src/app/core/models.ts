@@ -38,6 +38,15 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
+/**
+ * Aggiunge una pagina a un elenco gia' caricato. Se nel frattempo sono arrivati elementi nuovi, gli ultimi
+ * della pagina precedente ricompaiono in questa: si tengono una volta sola.
+ */
+export function appendPage<T extends { id: number }>(list: T[], page: T[]): T[] {
+  const known = new Set(list.map((item) => item.id));
+  return [...list, ...page.filter((item) => !known.has(item.id))];
+}
+
 /** Corpo Problem Details (RFC 7807) restituito dal backend in caso di errore. */
 export interface Problem {
   status: number;

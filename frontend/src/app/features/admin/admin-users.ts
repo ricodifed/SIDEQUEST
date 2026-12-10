@@ -109,16 +109,20 @@ export class AdminUsers implements OnInit {
     return this.update(u, `/api/admin/users/${u.id}/enabled`, { enabled: !u.enabled });
   }
 
-  private async update(u: AdminUser, url: string, body: object): Promise<void> {
+  private show(user: AdminUser): void {
+    this.page.update((p) => p && { ...p, items: p.items.map((x) => (x.id === user.id ? user : x)) });
+  }
+
+  private async update(u: AdminUser, url: string, change: Partial<AdminUser>): Promise<void> {
     this.busyId.set(u.id);
+    this.show({ ...u, ...change });
     this.error.set(null);
     try {
-      const updated = await firstValueFrom(this.http.patch<AdminUser>(url, body));
-      this.page.update((p) => p && { ...p, items: p.items.map((x) => (x.id === updated.id ? updated : x)) });
+      this.show(await firstValueFrom(this.http.patch<AdminUser>(url, change)));
     } catch (e) {
       this.error.set(toApiError(e).message);
       // Ripristina il valore mostrato con quello reale del server.
-      this.page.update((p) => p && { ...p, items: [...p.items] });
+      this.show(u);
     } finally {
       this.busyId.set(null);
     }

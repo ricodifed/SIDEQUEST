@@ -96,7 +96,6 @@ export function geolocationErrorMessage(code: number | 'unsupported'): string {
     .result { display: flex; gap: 0.9rem; align-items: center; padding: 0.75rem 1rem; }
     .distance { font: 700 1rem var(--sq-font-mono); color: var(--sq-terra); min-width: 4.5rem; }
     .info { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-    .small { font-size: 0.875rem; }
     @media (max-width: 860px) {
       .layout { grid-template-columns: minmax(0, 1fr); }
       .nearby-map { height: 320px; position: static; order: -1; }
@@ -118,6 +117,9 @@ export class Nearby {
   protected readonly locating = signal(false);
   protected readonly geoError = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
+
+  /** Se punto o raggio cambiano mentre una ricerca e' in corso, la risposta vecchia si scarta. */
+  private lastRequest = 0;
 
   protected readonly status = computed(() => {
     if (this.geoError()) return this.geoError();
@@ -180,12 +182,14 @@ export class Nearby {
   private async search(): Promise<void> {
     const c = this.center();
     if (!c) return;
+    const request = ++this.lastRequest;
     this.error.set(null);
     const params = new HttpParams().set('lat', c.latitude).set('lng', c.longitude).set('radiusKm', this.radius());
     try {
-      this.result.set(await firstValueFrom(this.http.get<NearbyResult>('/api/missions/nearby', { params })));
+      const result = await firstValueFrom(this.http.get<NearbyResult>('/api/missions/nearby', { params }));
+      if (request === this.lastRequest) this.result.set(result);
     } catch (e) {
-      this.error.set(toApiError(e).message);
+      if (request === this.lastRequest) this.error.set(toApiError(e).message);
     }
   }
 }

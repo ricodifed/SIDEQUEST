@@ -70,6 +70,6 @@ public class AdminUserService {
     }
 
     private User load(Long id) {
-        return users.findById(id).orElseThrow(() -> ApiException.notFound("Utente"));
+        return users.findById(id).orElseThrow(() -> ApiException.notFound("Utente non trovato"));
     }
 }

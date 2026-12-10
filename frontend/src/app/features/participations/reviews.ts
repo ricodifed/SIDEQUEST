@@ -58,7 +58,6 @@ interface PendingReview {
   styles: `
     .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
     h2 { font-size: 1.25rem; margin: 0.4rem 0 0.6rem; }
-    .small { font-size: 0.875rem; }
     .proof-text { white-space: pre-wrap; background: var(--sq-surface-sunk); padding: 0.5rem 0.75rem; border-radius: 6px;
       border: 1px solid var(--sq-line); }
     .proof-image { max-width: 100%; max-height: 320px; display: block; padding: 6px 6px 18px; background: #fff;

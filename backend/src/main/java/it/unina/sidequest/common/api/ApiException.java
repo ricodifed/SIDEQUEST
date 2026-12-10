@@ -17,8 +17,8 @@ public class ApiException extends RuntimeException {
         this.code = code;
     }
 
-    public static ApiException notFound(String what) {
-        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", what + " non trovato");
+    public static ApiException notFound(String message) {
+        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", message);
     }
 
     public static ApiException forbidden(String message) {

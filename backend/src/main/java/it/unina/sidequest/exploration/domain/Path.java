@@ -2,6 +2,7 @@ package it.unina.sidequest.exploration.domain;
 
 import it.unina.sidequest.common.domain.DomainRuleException;
 import it.unina.sidequest.common.domain.InvalidTransitionException;
+import it.unina.sidequest.common.domain.Texts;
 import it.unina.sidequest.mission.domain.Mission;
 import it.unina.sidequest.mission.domain.MissionStatus;
 import it.unina.sidequest.user.domain.User;
@@ -120,8 +121,8 @@ public class Path {
     }
 
     private void apply(String title, String summary, List<Mission> missions) {
-        this.title = requireText(title, "title", 3, 100);
-        this.summary = requireText(summary, "summary", 10, 500);
+        this.title = Texts.require(title, "title", 3, 100);
+        this.summary = Texts.require(summary, "summary", 10, 500);
         Objects.requireNonNull(missions, "missions");
         if (missions.size() < MIN_STEPS || missions.size() > MAX_STEPS) {
             throw new IllegalArgumentException("a path needs between " + MIN_STEPS + " and " + MAX_STEPS + " missions");
@@ -148,17 +149,6 @@ public class Path {
         }
     }
 
-    private static String requireText(String value, String field, int min, int max) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(field + " must not be blank");
-        }
-        String trimmed = value.trim();
-        if (trimmed.length() < min || trimmed.length() > max) {
-            throw new IllegalArgumentException(field + " length must be between " + min + " and " + max);
-        }
-        return trimmed;
-    }
-
     public boolean isAuthoredBy(Long userId) {
         return userId != null && userId.equals(author.getId());
     }
@@ -169,6 +159,5 @@ public class Path {
     public String getSummary() { return summary; }
     public PathStatus getStatus() { return status; }
     public List<PathStep> getSteps() { return Collections.unmodifiableList(steps); }
-    public Instant getCreatedAt() { return createdAt; }
     public Instant getPublishedAt() { return publishedAt; }
 }

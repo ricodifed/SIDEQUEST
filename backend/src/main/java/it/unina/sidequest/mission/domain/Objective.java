@@ -65,7 +65,6 @@ public class Objective {
     }
 
     public Long getId() { return id; }
-    public Mission getMission() { return mission; }
     public int getPosition() { return position; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }

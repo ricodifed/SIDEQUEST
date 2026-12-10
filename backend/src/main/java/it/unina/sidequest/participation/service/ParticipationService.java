@@ -48,8 +48,8 @@ public class ParticipationService {
      */
     @Transactional
     public ParticipationView accept(SessionUser actor, Long missionId) {
-        Mission mission = missions.findById(missionId).orElseThrow(() -> ApiException.notFound("Missione"));
-        User participant = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente"));
+        Mission mission = missions.findByIdForUpdate(missionId).orElseThrow(() -> ApiException.notFound("Missione non trovata"));
+        User participant = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente non trovato"));
         List<ParticipationStatus> previous = participations.findStatusesByMissionAndParticipant(missionId, actor.id());
         Instant now = clock.instant();
         Participation participation = Participation.accept(mission, participant, previous, now);
