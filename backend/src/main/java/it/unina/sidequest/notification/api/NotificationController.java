@@ -49,7 +49,7 @@ public class NotificationController {
     @GetMapping
     @Operation(summary = "Le mie notifiche, dalla piu' recente")
     public PageResponse<NotificationView> list(@AuthenticationPrincipal SessionUser actor,
-                                               @RequestParam(defaultValue = "0") @Min(0) int page,
+                                               @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
                                                @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return service.list(actor, PageRequest.of(page, size));
     }

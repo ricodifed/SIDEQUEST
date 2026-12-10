@@ -15,6 +15,7 @@ import it.unina.sidequest.user.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -31,14 +32,19 @@ public class ParticipationService {
     private final MissionRepository missions;
     private final UserRepository users;
     private final ParticipationAccess access;
+    private final ParticipationDeadlines deadlines;
+    private final TransactionTemplate tx;
     private final Clock clock;
 
     public ParticipationService(ParticipationRepository participations, MissionRepository missions,
-                                UserRepository users, ParticipationAccess access, Clock clock) {
+                                UserRepository users, ParticipationAccess access,
+                                ParticipationDeadlines deadlines, TransactionTemplate tx, Clock clock) {
         this.participations = participations;
         this.access = access;
         this.missions = missions;
         this.users = users;
+        this.deadlines = deadlines;
+        this.tx = tx;
         this.clock = clock;
     }
 
@@ -63,37 +69,32 @@ public class ParticipationService {
         return ParticipationView.of(participation, now);
     }
 
-    /**
-     * Lettura con controllo della scadenza: se il tempo e' finito lo stato viene aggiornato
-     * e salvato prima di rispondere (per questo la transazione non e' di sola lettura).
-     */
-    @Transactional
+    /** Lettura con controllo della scadenza: se il tempo e' finito lo stato si aggiorna prima di rispondere. */
     public ParticipationView get(SessionUser actor, Long participationId) {
-        Participation participation = access.visibleTo(actor, participationId);
         Instant now = clock.instant();
-        if (participation.applyDeadline(now)) {
-            participations.save(participation);
-        }
-        return ParticipationView.of(participation, now);
+        deadlines.closeIfDue(participationId, now);
+        return tx.execute(s -> ParticipationView.of(access.visibleTo(actor, participationId), now));
     }
 
-    @Transactional
     public ParticipationView abandon(SessionUser actor, Long participationId) {
-        Participation participation = access.ownedBy(actor, participationId);
         Instant now = clock.instant();
-        // Se il tempo era gia' scaduto l'esito e' quello della scadenza, non l'abbandono.
-        if (!participation.applyDeadline(now)) {
-            participation.abandon(now);
-        }
-        participations.save(participation);
-        return ParticipationView.of(participation, now);
+        boolean expired = deadlines.closeIfDue(participationId, now);
+        return tx.execute(s -> {
+            Participation participation = access.ownedBy(actor, participationId);
+            // Se il tempo era gia' scaduto l'esito e' quello della scadenza, non l'abbandono.
+            if (!expired) {
+                participation.abandon(now);
+                participations.save(participation);
+            }
+            return ParticipationView.of(participation, now);
+        });
     }
 
-    @Transactional
     public List<ParticipationSummary> mine(SessionUser actor) {
         Instant now = clock.instant();
-        List<Participation> list = participations.findByParticipantIdOrderByAcceptedAtDesc(actor.id());
-        list.stream().filter(p -> p.applyDeadline(now)).forEach(participations::save);
-        return list.stream().map(p -> ParticipationSummary.of(p, now)).toList();
+        participations.findDueIdsOf(actor.id(), now, ParticipationDeadlines.RUNNING)
+                .forEach(id -> deadlines.closeIfDue(id, now));
+        return tx.execute(s -> participations.findByParticipantIdOrderByAcceptedAtDesc(actor.id()).stream()
+                .map(p -> ParticipationSummary.of(p, now)).toList());
     }
 }

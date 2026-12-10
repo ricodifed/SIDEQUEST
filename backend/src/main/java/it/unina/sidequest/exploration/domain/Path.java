@@ -121,11 +121,11 @@ public class Path {
     }
 
     private void apply(String title, String summary, List<Mission> missions) {
-        this.title = Texts.require(title, "title", 3, 100);
-        this.summary = Texts.require(summary, "summary", 10, 500);
+        this.title = Texts.require(title, "Titolo", 3, 100);
+        this.summary = Texts.require(summary, "Presentazione", 10, 500);
         Objects.requireNonNull(missions, "missions");
         if (missions.size() < MIN_STEPS || missions.size() > MAX_STEPS) {
-            throw new IllegalArgumentException("a path needs between " + MIN_STEPS + " and " + MAX_STEPS + " missions");
+            throw new IllegalArgumentException("Un percorso ha da " + MIN_STEPS + " a " + MAX_STEPS + " missioni");
         }
         Set<Object> seen = new HashSet<>();
         for (Mission mission : missions) {

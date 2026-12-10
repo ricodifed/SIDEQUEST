@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -38,6 +39,11 @@ public class AuthService {
     /** Ogni nuovo account ha ruolo USER: i ruoli superiori li assegna un admin. */
     @Transactional
     public User register(RegisterRequest request) {
+        // BCrypt conta i byte: una lettera accentata ne vale due, quindi 72 caratteri possono non bastare.
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "PASSWORD_TOO_LONG",
+                    "Password troppo lunga: accorciala o usa meno lettere accentate e simboli speciali");
+        }
         String email = User.normalizeEmail(request.email());
         if (users.existsByEmail(email)) {
             throw ApiException.conflict("EMAIL_TAKEN", "Esiste gia' un account con questa email");

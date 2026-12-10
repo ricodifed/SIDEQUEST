@@ -11,13 +11,14 @@ public record Proof(String text, String imageName) {
     public static final int MAX_TEXT = 1000;
 
     public Proof {
-        text = text == null || text.isBlank() ? null : text.trim();
+        // I moduli multipart inviano ogni a capo come CRLF: si riporta a un carattere, come lo conta chi scrive.
+        text = text == null || text.isBlank() ? null : text.replace("\r\n", "\n").trim();
         imageName = imageName == null || imageName.isBlank() ? null : imageName;
         if (text == null && imageName == null) {
-            throw new IllegalArgumentException("a proof needs a text or an image");
+            throw new IllegalArgumentException("La prova deve avere un testo o un'immagine");
         }
         if (text != null && text.length() > MAX_TEXT) {
-            throw new IllegalArgumentException("proof text must be at most " + MAX_TEXT + " characters");
+            throw new IllegalArgumentException("Il testo della prova puo' avere al massimo " + MAX_TEXT + " caratteri");
         }
     }
 

@@ -45,4 +45,33 @@ class ErrorHandlingIntegrationTest extends ApiTestSupport {
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
     }
+
+    @Test
+    void hugePageNumbersAreRefusedInsteadOfFailing() throws Exception {
+        for (String url : new String[]{"/api/missions", "/api/paths"}) {
+            mvc.perform(get(url).param("page", "2147483647").param("size", "50"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        }
+    }
+
+    @Test
+    void inputProblemsAreExplainedInItalian() throws Exception {
+        String mission = """
+                {"title":"%s","summary":"Presentazione della missione.","category":"PUZZLE","mode":"ORDINARY",
+                 "objectives":[{"title":"Foto","points":%s,"mandatory":true,"verificationType":"REVIEW"}]}""";
+        Cookie session = register().session();
+
+        mvc.perform(post("/api/missions").cookie(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(mission.formatted("a    ", "10")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Titolo: da 3 a 100 caratteri"));
+        mvc.perform(post("/api/missions").cookie(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(mission.formatted("Missione", "10.7")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"email":"accenti@test.it","nickname":"accenti","password":"%s1a"}""".formatted("\u00e8".repeat(40))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PASSWORD_TOO_LONG"));
+    }
 }

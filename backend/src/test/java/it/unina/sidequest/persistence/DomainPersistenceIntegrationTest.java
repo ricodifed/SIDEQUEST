@@ -134,9 +134,9 @@ class DomainPersistenceIntegrationTest {
         Mission mission = savedSecretMission();
         participations.saveAndFlush(Participation.accept(mission, player, List.of(), T0));
 
-        assertThat(participations.findOpenPastDeadline(T0.plusSeconds(1799),
+        assertThat(participations.findDueIds(T0.plusSeconds(1799),
                 List.of(ParticipationStatus.ACCEPTED, ParticipationStatus.IN_PROGRESS))).isEmpty();
-        assertThat(participations.findOpenPastDeadline(T0.plusSeconds(1800),
+        assertThat(participations.findDueIds(T0.plusSeconds(1800),
                 List.of(ParticipationStatus.ACCEPTED, ParticipationStatus.IN_PROGRESS))).hasSize(1);
     }
 

@@ -50,7 +50,7 @@ public class ExploreController {
             @RequestParam(required = false) MissionCategory category,
             @Parameter(description = "Solo le missioni che l'utente autenticato puo' accettare")
             @RequestParam(defaultValue = "false") boolean available,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
             @RequestParam(defaultValue = "12") @Min(1) @Max(50) int size) {
         return service.search(viewer, new Filters(q, category, available), PageRequest.of(page, size));
     }

@@ -41,7 +41,7 @@ public class AdminUserController {
     @Operation(summary = "Elenco account, con ricerca per email o nickname")
     public PageResponse<AdminUserResponse> list(@AuthenticationPrincipal SessionUser actor,
                                                 @RequestParam(required = false) String q,
-                                                @RequestParam(defaultValue = "0") @Min(0) int page,
+                                                @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
                                                 @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         Page<User> result = adminUserService.search(actor, q, PageRequest.of(page, size, Sort.by("id")));
         return PageResponse.of(result.map(AdminUserResponse::of));

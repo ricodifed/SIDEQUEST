@@ -41,24 +41,26 @@ public class ProofService {
     private final ObjectiveProgressRepository progress;
     private final ImageStorage images;
     private final ProofVerifiers verifiers;
+    private final ParticipationDeadlines deadlines;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public ProofService(ParticipationAccess access, ParticipationRepository participations,
                         ObjectiveProgressRepository progress, ImageStorage images, ProofVerifiers verifiers,
-                        TransactionTemplate tx, Clock clock) {
+                        ParticipationDeadlines deadlines, TransactionTemplate tx, Clock clock) {
         this.access = access;
         this.participations = participations;
         this.progress = progress;
         this.images = images;
         this.verifiers = verifiers;
+        this.deadlines = deadlines;
         this.tx = tx;
         this.clock = clock;
     }
 
     public ParticipationView submit(SessionUser actor, Long participationId, Long objectiveId,
                                     String text, MultipartFile image) {
-        applyDeadline(participationId);
+        deadlines.closeIfDue(participationId, clock.instant());
         String stored = image == null || image.isEmpty() ? null : images.store(image);
         String[] replaced = new String[1];
         try {
@@ -85,7 +87,7 @@ public class ProofService {
 
     public ParticipationView review(SessionUser actor, Long participationId, Long objectiveId,
                                     boolean approved, String note) {
-        applyDeadline(participationId);
+        deadlines.closeIfDue(participationId, clock.instant());
         return tx.execute(s -> {
             Participation p = access.reviewableBy(actor, participationId);
             Instant now = clock.instant();
@@ -96,7 +98,7 @@ public class ProofService {
     }
 
     public ParticipationView complete(SessionUser actor, Long participationId) {
-        applyDeadline(participationId);
+        deadlines.closeIfDue(participationId, clock.instant());
         return tx.execute(s -> {
             Participation p = access.ownedBy(actor, participationId);
             Instant now = clock.instant();
@@ -147,12 +149,5 @@ public class ProofService {
                 .orElseThrow(() -> ApiException.notFound("Immagine non trovata"));
         ImageType type = ImageType.fromStoredName(name).orElseThrow(() -> ApiException.notFound("Immagine non trovata"));
         return new StoredImage(images.read(name), type);
-    }
-
-    private void applyDeadline(Long participationId) {
-        Instant now = clock.instant();
-        tx.executeWithoutResult(s -> participations.findById(participationId)
-                .filter(p -> p.applyDeadline(now))
-                .ifPresent(participations::save));
     }
 }

@@ -18,16 +18,16 @@ public record ObjectiveSpec(
     public static final int MAX_POINTS = 1000;
 
     public ObjectiveSpec {
-        title = Texts.require(title, "title", 1, 100);
-        description = Texts.optional(description, "description", 1000);
+        title = Texts.require(title, "Titolo dell'obiettivo", 1, 100);
+        description = Texts.optional(description, "Descrizione dell'obiettivo", 1000);
         Objects.requireNonNull(verificationType, "verificationType");
         if (points < 0 || points > MAX_POINTS) {
-            throw new IllegalArgumentException("points must be between 0 and " + MAX_POINTS);
+            throw new IllegalArgumentException("Un obiettivo vale da 0 a " + MAX_POINTS + " punti");
         }
         if (verificationType == VerificationType.AUTO) {
-            expectedAnswer = Texts.require(expectedAnswer, "expectedAnswer", 1, 200);
+            expectedAnswer = Texts.require(expectedAnswer, "Risposta attesa", 1, 200);
         } else if (expectedAnswer != null && !expectedAnswer.isBlank()) {
-            throw new IllegalArgumentException("expectedAnswer is only allowed for AUTO objectives");
+            throw new IllegalArgumentException("La risposta attesa e' prevista solo per la verifica automatica");
         } else {
             expectedAnswer = null;
         }
