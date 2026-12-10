@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { count } from '../../core/count';
 import {
   AuthorMission,
   AuthorMissionSummary,
@@ -37,7 +38,7 @@ import {
               </div>
               <strong class="title">{{ m.title }}</strong>
               <span class="muted small">
-                {{ m.objectivesCount }} obiettivi &middot; {{ m.participantsCount }} partecipanti &middot;
+                {{ count(m.objectivesCount, 'obiettivo', 'obiettivi') }} &middot; {{ count(m.participantsCount, 'partecipante', 'partecipanti') }} &middot;
                 creata il {{ m.createdAt | date: 'dd/MM/yyyy' }}
               </span>
             </div>
@@ -81,6 +82,7 @@ import {
 export class MyMissions implements OnInit {
   private readonly http = inject(HttpClient);
 
+  protected readonly count = count;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly modeLabels = MODE_LABELS;
   protected readonly categoryLabels = CATEGORY_LABELS;
@@ -110,6 +112,8 @@ export class MyMissions implements OnInit {
       await firstValueFrom(this.http.post<AuthorMission>(`/api/missions/${m.id}/${action}`, {}));
       await this.load();
     } catch (e) {
+      // Forse e' gia' stata pubblicata o archiviata altrove: si mostra lo stato reale.
+      await this.load();
       this.error.set(toApiError(e).message);
     } finally {
       this.busyId.set(null);

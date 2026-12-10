@@ -47,6 +47,22 @@ class ErrorHandlingIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void unusableValuesAreInvalidInputNotConflicts() throws Exception {
+        Cookie session = register().session();
+        String mission = """
+                {"title":"%s","summary":"Presentazione della missione.","category":%s,"mode":"ORDINARY",
+                 "objectives":[{"title":"Foto","points":10,"mandatory":true,"verificationType":"REVIEW"}]}""";
+        mvc.perform(post("/api/missions").cookie(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(mission.formatted("Con \\u0000 nullo", "\"PUZZLE\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        mvc.perform(post("/api/missions").cookie(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(mission.formatted("Missione", "1")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
     void hugePageNumbersAreRefusedInsteadOfFailing() throws Exception {
         for (String url : new String[]{"/api/missions", "/api/paths"}) {
             mvc.perform(get(url).param("page", "2147483647").param("size", "50"))

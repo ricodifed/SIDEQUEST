@@ -40,7 +40,7 @@
 }
 
 <p class="muted result-count" [class.loading]="loading() && cards().length === 0" aria-live="polite">
-  @if (loading() && cards().length === 0) { Caricamento... } @else { {{ total() }} missioni trovate }
+  @if (loading() && cards().length === 0) { Caricamento... } @else { {{ count(total(), 'missione trovata', 'missioni trovate') }} }
 </p>
 
 <div class="layout" [class.map-mode]="showMap">
@@ -80,7 +80,7 @@
   <section class="map-pane" aria-label="Mappa">
     <app-missions-map [points]="points()" />
     <p class="muted small legend-line">
-      {{ points().length }} missioni con un luogo &middot;
+      {{ count(points().length, 'missione', 'missioni') }} con un luogo &middot;
       <span class="legend ordinary"></span> ordinaria <span class="legend secret"></span> segreta
     </p>
   </section>

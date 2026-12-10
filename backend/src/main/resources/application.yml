@@ -18,6 +18,8 @@ spring:
     deserialization:
       # 10.7 punti e' un errore (400), non 10.
       accept-float-as-int: false
+      # Categorie e modalita' si indicano per nome, non per posizione.
+      fail-on-numbers-for-enums: true
   web:
     # L'interfaccia e' in italiano: i messaggi di validazione non seguono la lingua del browser.
     locale: it

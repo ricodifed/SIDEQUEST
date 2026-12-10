@@ -19,7 +19,7 @@ import { SessionService } from '../../core/session.service';
       <header class="head">
         <span class="badge" [attr.data-status]="p.status">{{ statusLabels[p.status] }}</span>
         <h1>{{ p.title }}</h1>
-        <p>{{ p.summary }}</p>
+        <p class="multiline">{{ p.summary }}</p>
         <p class="muted small">di {{ p.authorNickname }} &middot; {{ p.steps.length }} tappe</p>
       </header>
 

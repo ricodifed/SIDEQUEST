@@ -13,6 +13,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { count } from '../../core/count';
 import { applyServerErrors } from '../../core/forms';
 import {
   AuthorMission,
@@ -56,6 +57,7 @@ export class MissionEditor implements OnInit {
   /** Parametro di rotta: assente in creazione. */
   readonly id = input<string>();
 
+  protected readonly count = count;
   protected readonly categories = CATEGORIES;
   protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly statusLabels = STATUS_LABELS;

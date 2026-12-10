@@ -4,6 +4,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { count } from '../../core/count';
 import { AVAILABILITY_LABELS, MapPoint, MissionDetail as Detail, toMapPoints } from '../../core/explore-models';
 import { CATEGORY_LABELS, MODE_LABELS } from '../../core/mission-models';
 import { SessionService } from '../../core/session.service';
@@ -52,6 +53,7 @@ export class MissionDetail {
   /** Parametro di rotta. */
   readonly id = input.required<string>();
 
+  protected readonly count = count;
   protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly modeLabels = MODE_LABELS;
   protected readonly availabilityLabels = AVAILABILITY_LABELS;
@@ -77,7 +79,7 @@ export class MissionDetail {
 
   protected async accept(m: Detail): Promise<void> {
     if (m.mode === 'TIMED_SECRET'
-        && !confirm(`Il conto alla rovescia di ${m.durationMinutes} minuti parte subito e non si puo' fermare. Accetti?`)) {
+        && !confirm(`Il conto alla rovescia di ${count(m.durationMinutes ?? 0, 'minuto', 'minuti')} parte subito e non si puo' fermare. Accetti?`)) {
       return;
     }
     this.accepting.set(true);

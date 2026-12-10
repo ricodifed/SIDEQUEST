@@ -19,12 +19,12 @@
     </header>
 
     <section class="card">
-      <p class="summary">{{ m.summary }}</p>
+      <p class="summary multiline">{{ m.summary }}</p>
       <dl class="facts">
         <div><dt>Obiettivi</dt><dd>{{ m.objectivesCount }}</dd></div>
         <div><dt>Punti massimi</dt><dd>{{ m.maxScore }}</dd></div>
         @if (m.durationMinutes) {
-          <div><dt>Tempo a disposizione</dt><dd>{{ m.durationMinutes }} minuti</dd></div>
+          <div><dt>Tempo a disposizione</dt><dd>{{ count(m.durationMinutes ?? 0, 'minuto', 'minuti') }}</dd></div>
         }
         @if (m.placeName) {
           <div><dt>Luogo</dt><dd>{{ m.placeName }}</dd></div>
@@ -32,7 +32,7 @@
       </dl>
       @if (m.conditions) {
         <h2 class="conditions">Condizioni di partecipazione</h2>
-        <p>{{ m.conditions }}</p>
+        <p class="multiline">{{ m.conditions }}</p>
       }
     </section>
 
@@ -45,7 +45,7 @@
               <strong>{{ o.title }}</strong>
               <span class="muted"> &middot; {{ o.points }} punti{{ o.mandatory ? ' · obbligatorio' : '' }}
                 · {{ o.verificationType === 'AUTO' ? 'risposta automatica' : "approvata dall'autore" }}</span>
-              @if (o.description) { <div>{{ o.description }}</div> }
+              @if (o.description) { <div class="multiline">{{ o.description }}</div> }
             </li>
           }
         </ol>
@@ -56,7 +56,7 @@
         <h2>Obiettivi segreti</h2>
         <p>
           Gli obiettivi di questa missione si svelano solo quando la accetti. Da quel momento hai
-          <strong>{{ m.durationMinutes }} minuti</strong> per completarli: il tempo lo misura il server,
+          <strong>{{ count(m.durationMinutes ?? 0, 'minuto', 'minuti') }}</strong> per completarli: il tempo lo misura il server,
           quindi ricaricare la pagina o cambiare dispositivo non lo ferma.
         </p>
       </section>
@@ -83,7 +83,7 @@
         }
         @case ('AVAILABLE') {
           @if (m.mode === 'TIMED_SECRET') {
-            <span class="muted">Accettando partono subito {{ m.durationMinutes }} minuti e vedrai gli obiettivi.</span>
+            <span class="muted">Accettando vedrai gli obiettivi e il tempo parte subito: {{ count(m.durationMinutes ?? 0, 'minuto', 'minuti') }}.</span>
           }
           <button type="button" class="btn primary" (click)="accept(m)" [disabled]="accepting()" data-testid="accept-mission">
             {{ m.mode === 'TIMED_SECRET' ? 'Accetta e avvia il timer' : 'Accetta la missione' }}

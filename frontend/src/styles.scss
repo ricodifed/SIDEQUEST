@@ -277,6 +277,20 @@ a {
   }
 }
 
+// Testi scritti dagli utenti: una parola lunghissima (per esempio un link) va a capo invece di uscire dallo schermo
+.content {
+  overflow-wrap: anywhere;
+
+  .btn,
+  .badge {
+    overflow-wrap: normal;
+  }
+}
+
+.multiline {
+  white-space: pre-line;
+}
+
 // Prova inviata: testo e foto (partecipazione e revisioni)
 .proof-text {
   white-space: pre-wrap;

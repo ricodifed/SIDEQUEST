@@ -2,6 +2,7 @@ package it.unina.sidequest.common.api;
 
 import it.unina.sidequest.common.domain.DomainRuleException;
 import jakarta.validation.ConstraintViolationException;
+import org.hibernate.exception.DataException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -89,6 +90,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleIntegrity(DataIntegrityViolationException e) {
+        // Valore che il database non sa rappresentare (per esempio il carattere nullo): input non valido, non un conflitto.
+        if (e.getCause() instanceof DataException) {
+            return Problems.of(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Il testo contiene caratteri non ammessi");
+        }
         log.warn("Data integrity violation: {}", e.getMostSpecificCause().getMessage());
         return Problems.of(HttpStatus.CONFLICT, "CONSTRAINT_VIOLATION",
                 "L'operazione e' in conflitto con dati gia' presenti");

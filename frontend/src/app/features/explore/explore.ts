@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { count } from '../../core/count';
 import { AVAILABILITY_LABELS, MapPoint, MissionCard } from '../../core/explore-models';
 import { CATEGORIES, CATEGORY_LABELS, MODE_LABELS } from '../../core/mission-models';
 import { PageResponse, appendPage } from '../../core/models';
@@ -33,6 +34,7 @@ export class Explore {
   readonly available = input<string>();
   readonly view = input<string>();
 
+  protected readonly count = count;
   protected readonly categories = CATEGORIES;
   protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly modeLabels = MODE_LABELS;

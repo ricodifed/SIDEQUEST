@@ -78,11 +78,11 @@ public class ParticipationService {
 
     public ParticipationView abandon(SessionUser actor, Long participationId) {
         Instant now = clock.instant();
-        boolean expired = deadlines.closeIfDue(participationId, now);
+        deadlines.closeIfDue(participationId, now);
         return tx.execute(s -> {
             Participation participation = access.ownedBy(actor, participationId);
-            // Se il tempo era gia' scaduto l'esito e' quello della scadenza, non l'abbandono.
-            if (!expired) {
+            // Se il tempo e' scaduto l'esito e' quello della scadenza, non l'abbandono (chiunque l'abbia chiusa).
+            if (!participation.isPastDeadline(now)) {
                 participation.abandon(now);
                 participations.save(participation);
             }

@@ -57,6 +57,9 @@ export class ParticipationPage {
     (this.view()?.objectives ?? []).filter((o) => o.progress?.status === 'VERIFIED').reduce((sum, o) => sum + o.points, 0),
   );
 
+  /** Una lettura partita prima di un'altra risposta puo' arrivare dopo: e' superata e si scarta. */
+  private lastRequest = 0;
+
   constructor() {
     effect(() => {
       const id = this.id();
@@ -99,20 +102,31 @@ export class ParticipationPage {
     this.busy.set(true);
     this.error.set(null);
     try {
-      this.view.set(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/${action}`, {})));
+      this.show(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/${action}`, {})));
     } catch (e) {
+      // Rifiutata: forse lo stato e' cambiato altrove. Si rilegge, poi si spiega l'errore.
+      await this.load(this.id());
       this.error.set(toApiError(e).message);
     } finally {
       this.busy.set(false);
     }
   }
 
+  /** Mostra lo stato restituito da un'azione e scarta le letture ancora in corso. */
+  protected show(view: ParticipationView): void {
+    this.lastRequest++;
+    this.view.set(view);
+  }
+
   private async load(id: string): Promise<void> {
+    const request = ++this.lastRequest;
     try {
-      this.view.set(await firstValueFrom(this.http.get<ParticipationView>(`/api/participations/${id}`)));
+      const view = await firstValueFrom(this.http.get<ParticipationView>(`/api/participations/${id}`));
+      if (request !== this.lastRequest) return;
+      this.view.set(view);
       this.error.set(null);
     } catch (e) {
-      this.error.set(toApiError(e).message);
+      if (request === this.lastRequest) this.error.set(toApiError(e).message);
     }
   }
 }

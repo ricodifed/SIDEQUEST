@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { count } from '../../core/count';
 import { AVAILABILITY_LABELS, MapPoint, toMapPoints } from '../../core/explore-models';
 import { DEFAULT_RADIUS_KM, NearbyResult, RADIUS_OPTIONS } from '../../core/exploration-models';
 import { CATEGORY_LABELS, GeoLocation } from '../../core/mission-models';
@@ -57,7 +58,7 @@ export function geolocationErrorMessage(code: number | 'unsupported'): string {
     <div class="layout">
       <section aria-label="Missioni trovate">
         @if (result(); as r) {
-          <p class="muted small">{{ r.items.length }} missioni entro {{ r.radiusKm }} km</p>
+          <p class="muted small">{{ count(r.items.length, 'missione', 'missioni') }} entro {{ r.radiusKm }} km</p>
           <ul class="results" data-testid="nearby-results">
             @for (item of r.items; track item.mission.id) {
               <li class="card result">
@@ -106,6 +107,7 @@ export class Nearby {
   private readonly http = inject(HttpClient);
   protected readonly session = inject(SessionService);
 
+  protected readonly count = count;
   protected readonly radiusOptions = RADIUS_OPTIONS;
   protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly availabilityLabels = AVAILABILITY_LABELS;
@@ -120,6 +122,8 @@ export class Nearby {
 
   /** Se punto o raggio cambiano mentre una ricerca e' in corso, la risposta vecchia si scarta. */
   private lastRequest = 0;
+  /** Se mentre si attende la posizione si sceglie un punto sulla mappa, vale il punto scelto. */
+  private lastLocate = 0;
 
   protected readonly status = computed(() => {
     if (this.geoError()) return this.geoError();
@@ -137,13 +141,16 @@ export class Nearby {
       this.geoError.set(geolocationErrorMessage('unsupported'));
       return;
     }
+    const attempt = ++this.lastLocate;
     this.locating.set(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (attempt !== this.lastLocate) return;
         this.locating.set(false);
         this.setCenter({ latitude: position.coords.latitude, longitude: position.coords.longitude }, 'device');
       },
       (err) => {
+        if (attempt !== this.lastLocate) return;
         this.locating.set(false);
         this.geoError.set(geolocationErrorMessage(err.code));
       },
@@ -152,6 +159,8 @@ export class Nearby {
   }
 
   protected pick(point: GeoLocation): void {
+    this.lastLocate++;
+    this.locating.set(false);
     this.geoError.set(null);
     this.setCenter(point, 'map');
   }

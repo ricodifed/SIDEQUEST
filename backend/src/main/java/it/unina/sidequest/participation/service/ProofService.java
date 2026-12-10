@@ -94,12 +94,15 @@ public class ProofService {
     }
 
     public ParticipationView complete(SessionUser actor, Long participationId) {
-        deadlines.closeIfDue(participationId, clock.instant());
+        Instant now = clock.instant();
+        deadlines.closeIfDue(participationId, now);
         return tx.execute(s -> {
             Participation p = access.ownedBy(actor, participationId);
-            Instant now = clock.instant();
-            p.complete(now);
-            participations.save(p);
+            // Oltre il tempo l'esito l'ha gia' deciso la scadenza (D15): si restituisce quello, non un errore.
+            if (!p.isPastDeadline(now)) {
+                p.complete(now);
+                participations.save(p);
+            }
             return ParticipationView.of(p, now);
         });
     }
