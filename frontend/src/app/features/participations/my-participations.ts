@@ -47,7 +47,6 @@ import { format } from '../../shared/countdown';
     .title:hover { text-decoration: underline; }
     .row { display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap; }
     .main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1 1 16rem; overflow-wrap: anywhere; }
-    .small { font-size: 0.875rem; }
   `,
 })
 export class MyParticipations implements OnInit {

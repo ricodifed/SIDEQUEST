@@ -31,7 +31,7 @@
       <p class="alert error" role="status">Il tempo e' scaduto prima di completare gli obiettivi obbligatori.</p>
     }
     @case ('ABANDONED') {
-      <p class="alert info" role="status">Hai abbandonato questa missione.</p>
+      <p class="alert info" role="status">{{ isParticipant() ? 'Hai' : v.participantNickname + ' ha' }} abbandonato questa missione.</p>
     }
     @case ('AWAITING_REVIEW') {
       <p class="alert info" role="status">Tempo scaduto: l'esito dipende dalla revisione delle prove inviate.</p>
@@ -64,7 +64,7 @@
           @if (canSubmit(o)) {
             <app-proof-form [participationId]="v.id" [objective]="o" (submitted)="view.set($event)" />
           }
-          @if (!isParticipant() && o.progress?.status === 'PENDING_REVIEW') {
+          @if (!isParticipant() && isActive() && o.progress?.status === 'PENDING_REVIEW') {
             <app-review-actions [participationId]="v.id" [objectiveId]="o.id" (decided)="view.set($event)" />
           }
         </li>

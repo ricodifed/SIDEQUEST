@@ -78,7 +78,6 @@ interface Step {
   `,
   styles: `
     .stack { display: grid; gap: 1rem; }
-    .small { font-size: 0.875rem; }
     .steps, .results { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.4rem; }
     .steps { counter-reset: step; }
     .steps li, .results li { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding: 0.45rem 0.6rem;

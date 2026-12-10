@@ -21,22 +21,21 @@ export class SessionService {
   private readonly http = inject(HttpClient);
 
   private readonly currentUser = signal<Profile | null>(null);
-  private readonly ready = signal(false);
 
   readonly user = this.currentUser.asReadonly();
-  readonly loaded = this.ready.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
-  /** Chiamato all'avvio: chiede al server chi e' l'utente del cookie, se c'e'. */
+  /**
+   * Chiede al server chi e' l'utente del cookie, se c'e' (all'avvio e quando cade lo stream delle
+   * notifiche). Se il server non risponde non si sa nulla di nuovo: l'utente resta quello di prima.
+   */
   async load(): Promise<void> {
     try {
       const session = await firstValueFrom(this.http.get<SessionResponse>('/api/auth/session'));
       this.currentUser.set(session.authenticated ? session.user : null);
     } catch {
-      this.currentUser.set(null);
-    } finally {
-      this.ready.set(true);
+      // Errore temporaneo: se la sessione e' davvero finita lo dira' la prossima risposta 401.
     }
   }
 
@@ -52,12 +51,10 @@ export class SessionService {
     return profile;
   }
 
+  /** Solo il server puo' cancellare il cookie HttpOnly: se la richiesta fallisce la sessione e' ancora aperta. */
   async logout(): Promise<void> {
-    try {
-      await firstValueFrom(this.http.post<void>('/api/auth/logout', {}));
-    } finally {
-      this.currentUser.set(null);
-    }
+    await firstValueFrom(this.http.post<void>('/api/auth/logout', {}));
+    this.currentUser.set(null);
   }
 
   /** Aggiorna il profilo locale dopo una modifica confermata dal server. */

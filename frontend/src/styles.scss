@@ -27,25 +27,12 @@
   --sq-danger: #a3241b;
   --sq-danger-soft: #f8dcd6;
 
-  // Alias storici usati dai componenti
-  --sq-primary: var(--sq-ink);
-  --sq-accent: var(--sq-terra);
-  --sq-background: var(--sq-surface-sunk);
-  --sq-border: var(--sq-line);
-  --sq-success: var(--sq-sea);
-
   // Tipografia
   --sq-font-display: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
   --sq-font-ui: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
   --sq-font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
 
-  // Spazi, raggi, ombre
-  --sq-space-1: 0.25rem;
-  --sq-space-2: 0.5rem;
-  --sq-space-3: 0.75rem;
-  --sq-space-4: 1rem;
-  --sq-space-5: 1.5rem;
-  --sq-space-6: 2.25rem;
+  // Raggi, ombre
   --sq-radius: 14px;
   --sq-radius-sm: 8px;
   --sq-shadow: 0 1px 2px rgba(27, 42, 65, 0.05), 0 8px 24px -12px rgba(27, 42, 65, 0.18);
@@ -166,25 +153,6 @@ a {
   font-size: 0.875rem;
 }
 
-// Occhiello in maiuscoletto sopra i titoli
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sq-terra-dark);
-
-  &::before {
-    content: '';
-    width: 1.5rem;
-    height: 1.5px;
-    background: currentColor;
-  }
-}
-
 // ---- Contenitori ---------------------------------------------------------------------------
 
 .card {
@@ -214,13 +182,6 @@ a {
   }
 }
 
-.grid-2 {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  align-items: start;
-}
-
 .row {
   display: grid;
   gap: 0 0.75rem;
@@ -238,15 +199,6 @@ a {
   h1 {
     margin-bottom: 0;
   }
-}
-
-// Elenchi di schede
-.stack-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem;
-  display: grid;
-  gap: 0.75rem;
 }
 
 // Stato vuoto: un ritaglio di mappa senza tracce

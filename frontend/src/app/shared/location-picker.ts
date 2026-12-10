@@ -14,7 +14,7 @@ import { DEFAULT_CENTER, osmTileLayer } from './osm';
 
 /**
  * Mappa per scegliere il luogo (opzionale) di una missione: un clic posiziona il punto.
- * Le coordinate si possono anche scrivere a mano nei campi del form, per chi non usa la mappa.
+ * Chi non usa la mappa puo' indicare il luogo a parole nel campo "Nome del luogo" del form.
  */
 @Component({
   selector: 'app-location-picker',

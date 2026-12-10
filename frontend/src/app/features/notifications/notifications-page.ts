@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api-error';
+import { appendPage } from '../../core/models';
 import { notificationLink } from '../../core/notification-links';
 import { AppNotification, NotificationService } from '../../core/notification.service';
 
@@ -44,7 +45,6 @@ import { AppNotification, NotificationService } from '../../core/notification.se
     .item:hover { border-color: var(--sq-line-strong); }
     .open { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; text-align: left; background: none; border: 0;
       font: inherit; color: inherit; cursor: pointer; padding: 0; min-height: 44px; }
-    .small { font-size: 0.85rem; }
     .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--sq-terra); flex: none;
       box-shadow: 0 0 0 3px var(--sq-terra-soft); }
   `,
@@ -77,8 +77,12 @@ export class NotificationsPage implements OnInit {
   }
 
   protected async markAll(): Promise<void> {
-    await this.notifications.markAllRead();
-    this.items.update((list) => list.map((n) => ({ ...n, read: true })));
+    try {
+      await this.notifications.markAllRead();
+      this.items.update((list) => list.map((n) => ({ ...n, read: true })));
+    } catch (e) {
+      this.error.set(toApiError(e).message);
+    }
   }
 
   protected async open(n: AppNotification): Promise<void> {
@@ -95,7 +99,7 @@ export class NotificationsPage implements OnInit {
   private async load(page: number): Promise<void> {
     try {
       const result = await this.notifications.list(page);
-      this.items.update((list) => (page === 0 ? result.items : [...list, ...result.items]));
+      this.items.update((list) => (page === 0 ? result.items : appendPage(list, result.items)));
       this.page.set(result.page);
       this.totalPages.set(result.totalPages);
     } catch (e) {

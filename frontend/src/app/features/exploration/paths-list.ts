@@ -52,7 +52,6 @@ import { SessionService } from '../../core/session.service';
     .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; margin: 0 0 1.5rem; }
     .row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
     .path p { margin: 0.35rem 0; }
-    .small { font-size: 0.875rem; }
   `,
 })
 export class PathsList implements OnInit {
