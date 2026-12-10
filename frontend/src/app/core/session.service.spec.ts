@@ -31,6 +31,17 @@ describe('SessionService', () => {
     expect(session.user()).toBeNull();
   });
 
+  it.each([
+    ['another user', { authenticated: true, user: { id: 2 } }, true],
+    ['the same user', { authenticated: true, user: { id: 1 } }, false],
+    ['nobody', { authenticated: false, user: null }, false],
+  ])('checks who is logged in from another tab: %s', async (_case, response, expected) => {
+    const checking = session.isSomeoneElse();
+    http.expectOne('/api/auth/session').flush(response);
+    expect(await checking).toBe(expected);
+    expect(session.user()).toEqual(GIULIA);
+  });
+
   it('does not pretend to be logged out if the logout request fails', async () => {
     const leaving = session.logout();
     http.expectOne('/api/auth/logout').error(new ProgressEvent('error'));
