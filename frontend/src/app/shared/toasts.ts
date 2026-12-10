@@ -11,7 +11,7 @@ import { NotificationService } from '../core/notification.service';
     <div class="toasts" aria-live="polite" aria-atomic="false">
       @for (t of notifications.toasts(); track t.id) {
         <div class="toast" role="status" data-testid="toast">
-          <a [routerLink]="link(t)" (click)="notifications.dismissToast(t.id)">{{ t.message }}</a>
+          <a [routerLink]="link(t)" (click)="notifications.opened(t)">{{ t.message }}</a>
           <button type="button" (click)="notifications.dismissToast(t.id)" aria-label="Chiudi notifica">&times;</button>
         </div>
       }

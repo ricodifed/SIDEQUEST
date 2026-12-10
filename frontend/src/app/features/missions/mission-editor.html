@@ -63,7 +63,7 @@
           <input type="number" formControlName="durationMinutes" min="1" [max]="limits.maxDurationMinutes"
                  inputmode="numeric" data-testid="mission-duration" />
           <small class="hint">Da 1 a {{ limits.maxDurationMinutes }}. Il conto alla rovescia parte quando un utente accetta.</small>
-          @if (msg(form.controls.durationMinutes); as m) { <small class="field-error">{{ m }}</small> }
+          @if (msg(form.controls.durationMinutes, integerHint); as m) { <small class="field-error">{{ m }}</small> }
         </label>
       }
 
@@ -120,7 +120,7 @@
               <label class="field">
                 <span>Punti</span>
                 <input type="number" formControlName="points" min="0" [max]="limits.maxPoints" inputmode="numeric" />
-                @if (msg(group.get('points')); as m) { <small class="field-error">{{ m }}</small> }
+                @if (msg(group.get('points'), integerHint); as m) { <small class="field-error">{{ m }}</small> }
               </label>
               <label class="field">
                 <span>Verifica</span>

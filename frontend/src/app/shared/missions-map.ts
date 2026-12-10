@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { MapPoint } from '../core/explore-models';
 import { CATEGORY_LABELS, GeoLocation, MODE_LABELS } from '../core/mission-models';
-import { DEFAULT_CENTER, osmTileLayer } from './osm';
+import { DEFAULT_CENTER, clickedPoint, osmTileLayer } from './osm';
 
 /**
  * Mappa interattiva delle missioni georeferenziate (R03). I popup si costruiscono con
@@ -50,7 +50,7 @@ export class MissionsMap implements OnDestroy {
       this.layer.addTo(this.map);
       this.map.on('click', (e: L.LeafletMouseEvent) => {
         if (this.pickable()) {
-          this.picked.emit({ latitude: Number(e.latlng.lat.toFixed(6)), longitude: Number(e.latlng.lng.toFixed(6)) });
+          this.picked.emit(clickedPoint(e.latlng));
         }
       });
       this.render(this.points());

@@ -86,13 +86,7 @@ export class NotificationsPage implements OnInit {
   }
 
   protected async open(n: AppNotification): Promise<void> {
-    if (!n.read) {
-      try {
-        await this.notifications.markRead(n.id);
-      } catch {
-        // Se fallisce, la notifica resta da leggere: non blocca la navigazione.
-      }
-    }
+    await this.notifications.opened(n);
     await this.router.navigate(notificationLink(n));
   }
 

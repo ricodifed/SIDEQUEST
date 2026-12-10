@@ -68,6 +68,17 @@ export class NotificationService {
     await this.refreshUnread();
   }
 
+  /** L'utente ha aperto la notifica: se segnarla come letta fallisce, resta da leggere senza bloccare la navigazione. */
+  async opened(n: AppNotification): Promise<void> {
+    this.dismissToast(n.id);
+    if (n.read) return;
+    try {
+      await this.markRead(n.id);
+    } catch {
+      // Si potra' segnare in seguito dalla pagina Notifiche.
+    }
+  }
+
   async markAllRead(): Promise<void> {
     await firstValueFrom(this.http.post('/api/notifications/read-all', {}));
     this.unread.set(0);

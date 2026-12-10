@@ -27,7 +27,7 @@ import {
   STATUS_LABELS,
   VerificationType,
 } from '../../core/mission-models';
-import { errorMessage } from '../../core/validation';
+import { INTEGER_HINT, INTEGER_PATTERN, errorMessage } from '../../core/validation';
 import { LocationPicker } from '../../shared/location-picker';
 
 /** Risposta attesa obbligatoria solo per gli obiettivi AUTO (stessa regola di ObjectiveSpec). */
@@ -60,6 +60,7 @@ export class MissionEditor implements OnInit {
   protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly limits = MISSION_LIMITS;
+  protected readonly integerHint = INTEGER_HINT;
 
   protected readonly mission = signal<AuthorMission | null>(null);
   protected readonly location = signal<GeoLocation | null>(null);
@@ -80,7 +81,7 @@ export class MissionEditor implements OnInit {
     mode: ['ORDINARY' as MissionMode, Validators.required],
     durationMinutes: this.fb.control<number | null>(
       { value: null, disabled: true },
-      [Validators.required, Validators.min(1), Validators.max(MISSION_LIMITS.maxDurationMinutes)],
+      [Validators.required, Validators.pattern(INTEGER_PATTERN), Validators.min(1), Validators.max(MISSION_LIMITS.maxDurationMinutes)],
     ),
     placeName: ['', Validators.maxLength(120)],
     conditions: ['', Validators.maxLength(1000)],
@@ -128,7 +129,8 @@ export class MissionEditor implements OnInit {
       {
         title: [value?.title ?? '', [Validators.required, Validators.maxLength(100)]],
         description: [value?.description ?? '', Validators.maxLength(1000)],
-        points: [value?.points ?? 10, [Validators.required, Validators.min(0), Validators.max(MISSION_LIMITS.maxPoints)]],
+        points: [value?.points ?? 10,
+          [Validators.required, Validators.pattern(INTEGER_PATTERN), Validators.min(0), Validators.max(MISSION_LIMITS.maxPoints)]],
         mandatory: [value?.mandatory ?? mandatory],
         verificationType: [(value?.verificationType ?? 'REVIEW') as VerificationType],
         expectedAnswer: [value?.expectedAnswer ?? '', Validators.maxLength(200)],
