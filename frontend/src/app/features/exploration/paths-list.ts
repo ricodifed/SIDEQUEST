@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
 import { PATH_STATUS_LABELS, PathSummary } from '../../core/exploration-models';
-import { PageResponse } from '../../core/models';
+import { PageResponse, appendPage } from '../../core/models';
 import { SessionService } from '../../core/session.service';
 
 /** Percorsi pubblicati (R19) e, per chi ha fatto l'accesso, quelli che ha creato. */
@@ -47,6 +47,9 @@ import { SessionService } from '../../core/session.service';
         <li class="card empty">Nessun percorso pubblicato.</li>
       }
     </ul>
+    @if (page() + 1 < totalPages()) {
+      <button type="button" class="btn block" (click)="more()">Carica altri percorsi</button>
+    }
   `,
   styles: `
     .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; margin: 0 0 1.5rem; }
@@ -61,18 +64,32 @@ export class PathsList implements OnInit {
   protected readonly statusLabels = PATH_STATUS_LABELS;
   protected readonly published = signal<PathSummary[]>([]);
   protected readonly mine = signal<PathSummary[]>([]);
+  protected readonly page = signal(0);
+  protected readonly totalPages = signal(0);
   protected readonly error = signal<string | null>(null);
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
+    void this.run(() => this.loadPage(0));
+    if (this.session.isAuthenticated()) {
+      void this.run(async () => this.mine.set(await firstValueFrom(this.http.get<PathSummary[]>('/api/me/paths'))));
+    }
+  }
+
+  protected more(): void {
+    this.error.set(null);
+    void this.run(() => this.loadPage(this.page() + 1));
+  }
+
+  private async loadPage(page: number): Promise<void> {
+    const result = await firstValueFrom(this.http.get<PageResponse<PathSummary>>('/api/paths', { params: { page } }));
+    this.published.update((list) => appendPage(list, result.items));
+    this.page.set(result.page);
+    this.totalPages.set(result.totalPages);
+  }
+
+  private async run(action: () => Promise<void>): Promise<void> {
     try {
-      const [published, mine] = await Promise.all([
-        firstValueFrom(this.http.get<PageResponse<PathSummary>>('/api/paths', { params: { size: 50 } })),
-        this.session.isAuthenticated()
-          ? firstValueFrom(this.http.get<PathSummary[]>('/api/me/paths'))
-          : Promise.resolve([] as PathSummary[]),
-      ]);
-      this.published.set(published.items);
-      this.mine.set(mine);
+      await action();
     } catch (e) {
       this.error.set(toApiError(e).message);
     }

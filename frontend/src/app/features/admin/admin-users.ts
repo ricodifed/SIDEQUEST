@@ -12,7 +12,7 @@ import { SessionService } from '../../core/session.service';
   template: `
     <h1>Gestione utenti</h1>
 
-    <form class="toolbar" (ngSubmit)="search(0)" role="search">
+    <form class="toolbar" (ngSubmit)="submitSearch()" role="search">
       <input type="search" name="q" [(ngModel)]="query" placeholder="Cerca per email o nickname"
              aria-label="Cerca utenti" data-testid="admin-search" />
       <button type="submit" class="btn">Cerca</button>
@@ -76,6 +76,8 @@ export class AdminUsers implements OnInit {
   protected readonly roles: Role[] = ['USER', 'ADMIN'];
   protected readonly roleLabels = ROLE_LABELS;
   protected query = '';
+  /** Testo dell'ultima ricerca: le pagine seguono questo, non cio' che si sta ancora scrivendo. */
+  private searched = '';
   protected readonly page = signal<PageResponse<AdminUser> | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly busyId = signal<number | null>(null);
@@ -88,11 +90,16 @@ export class AdminUsers implements OnInit {
     return u.id === this.session.user()?.id;
   }
 
+  protected submitSearch(): Promise<void> {
+    this.searched = this.query.trim();
+    return this.search(0);
+  }
+
   protected async search(pageIndex: number): Promise<void> {
     this.error.set(null);
     let params = new HttpParams().set('page', pageIndex).set('size', 20);
-    if (this.query.trim()) {
-      params = params.set('q', this.query.trim());
+    if (this.searched) {
+      params = params.set('q', this.searched);
     }
     try {
       this.page.set(await firstValueFrom(this.http.get<PageResponse<AdminUser>>('/api/admin/users', { params })));

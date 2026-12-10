@@ -73,5 +73,12 @@ class ErrorHandlingIntegrationTest extends ApiTestSupport {
                         {"email":"accenti@test.it","nickname":"accenti","password":"%s1a"}""".formatted("\u00e8".repeat(40))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("PASSWORD_TOO_LONG"));
+        // Anche con un browser in inglese.
+        mvc.perform(post("/api/missions").cookie(session).header("Accept-Language", "en-US")
+                        .contentType(MediaType.APPLICATION_JSON).content(mission.formatted("   ", "5000")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").value("Campo obbligatorio"))
+                .andExpect(jsonPath("$.errors['objectives[0].points']").value(containsString("1000")))
+                .andExpect(jsonPath("$.errors['objectives[0].points']").value(containsString("deve")));
     }
 }

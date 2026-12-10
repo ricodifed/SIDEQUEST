@@ -1,5 +1,6 @@
 package it.unina.sidequest.participation.repository;
 
+import it.unina.sidequest.mission.domain.Mission;
 import it.unina.sidequest.participation.domain.Participation;
 import it.unina.sidequest.participation.domain.ParticipationStatus;
 import jakarta.persistence.LockModeType;
@@ -11,7 +12,9 @@ import org.springframework.data.repository.query.Param;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public interface ParticipationRepository extends JpaRepository<Participation, Long> {
 
@@ -25,7 +28,13 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
 
     List<Participation> findByParticipantIdAndMissionIdIn(Long participantId, Collection<Long> missionIds);
 
-    List<Participation> findByParticipantIdOrderByAcceptedAtDesc(Long participantId);
+    /** Tentativi di un utente sulle missioni date, raggruppati per id della missione. */
+    default Map<Long, List<Participation>> attemptsByMission(Long participantId, Collection<Mission> missions) {
+        return findByParticipantIdAndMissionIdIn(participantId, missions.stream().map(Mission::getId).toList()).stream()
+                .collect(Collectors.groupingBy(p -> p.getMission().getId()));
+    }
+
+    List<Participation> findByParticipantIdOrderByAcceptedAtDescIdDesc(Long participantId);
 
     /** Partecipazioni ancora aperte la cui scadenza e' gia' passata: le chiude il job schedulato. */
     @Query("select p.id from Participation p where p.deadline <= :now and p.status in :statuses")
@@ -36,6 +45,15 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
             where p.participant.id = :userId and p.deadline <= :now and p.status in :statuses""")
     List<Long> findDueIdsOf(@Param("userId") Long userId, @Param("now") Instant now,
                             @Param("statuses") Collection<ParticipationStatus> statuses);
+
+    /**
+     * Blocca la riga fino alla fine della transazione, per chi sta per modificarla. Le prove stanno in un'altra
+     * tabella: senza blocco due revisioni simultanee non vedrebbero l'una l'esito dell'altra e nessuna delle due
+     * concluderebbe la partecipazione.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Participation p where p.id = :id")
+    Optional<Participation> findByIdForUpdate(@Param("id") Long id);
 
     /** Blocca la riga solo se la partecipazione e' scaduta e ancora aperta; altrimenti vuoto. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

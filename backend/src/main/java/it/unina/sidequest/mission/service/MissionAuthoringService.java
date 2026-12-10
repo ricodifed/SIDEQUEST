@@ -59,15 +59,18 @@ public class MissionAuthoringService {
         return view(missions.save(mission));
     }
 
-    /** L'autore archivia le proprie missioni; un admin puo' archiviare qualsiasi missione. */
+    /**
+     * L'autore archivia le proprie missioni; un admin puo' archiviare qualsiasi missione.
+     * Restituisce il riepilogo, senza obiettivi: le risposte attese le vede solo l'autore (D18).
+     */
     @Transactional
-    public AuthorMissionView archive(SessionUser actor, Long missionId) {
+    public AuthorMissionSummary archive(SessionUser actor, Long missionId) {
         Mission mission = load(missionId);
         if (!mission.isAuthoredBy(actor.id()) && !actor.isAdmin()) {
             throw ApiException.forbidden("Solo l'autore o un amministratore possono archiviare la missione");
         }
         mission.archive(clock.instant());
-        return view(missions.save(mission));
+        return summary(missions.save(mission));
     }
 
     @Transactional(readOnly = true)
@@ -77,13 +80,17 @@ public class MissionAuthoringService {
 
     @Transactional(readOnly = true)
     public List<AuthorMissionSummary> mine(SessionUser actor) {
-        return missions.findByAuthorIdOrderByCreatedAtDesc(actor.id()).stream()
-                .map(m -> AuthorMissionSummary.of(m, usage.participantsCount(m.getId())))
+        return missions.findByAuthorIdOrderByCreatedAtDescIdDesc(actor.id()).stream()
+                .map(this::summary)
                 .toList();
     }
 
     private AuthorMissionView view(Mission mission) {
         return AuthorMissionView.of(mission, usage.participantsCount(mission.getId()));
+    }
+
+    private AuthorMissionSummary summary(Mission mission) {
+        return AuthorMissionSummary.of(mission, usage.participantsCount(mission.getId()));
     }
 
     private Mission load(Long missionId) {

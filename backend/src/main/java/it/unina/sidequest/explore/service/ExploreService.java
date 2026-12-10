@@ -104,9 +104,7 @@ public class ExploreService {
             return Map.of();
         }
         Map<Long, List<Participation>> mine = viewer == null ? Map.of()
-                : participations.findByParticipantIdAndMissionIdIn(viewer.id(),
-                                list.stream().map(Mission::getId).toList()).stream()
-                        .collect(Collectors.groupingBy(p -> p.getMission().getId()));
+                : participations.attemptsByMission(viewer.id(), list);
         return list.stream().collect(Collectors.toMap(Mission::getId,
                 m -> stateOf(m, viewer, mine.getOrDefault(m.getId(), List.of()))));
     }

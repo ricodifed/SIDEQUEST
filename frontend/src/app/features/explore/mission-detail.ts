@@ -4,7 +4,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
-import { AVAILABILITY_LABELS, MapPoint, MissionDetail as Detail } from '../../core/explore-models';
+import { AVAILABILITY_LABELS, MapPoint, MissionDetail as Detail, toMapPoints } from '../../core/explore-models';
 import { CATEGORY_LABELS, MODE_LABELS } from '../../core/mission-models';
 import { SessionService } from '../../core/session.service';
 import { MissionsMap } from '../../shared/missions-map';
@@ -65,10 +65,7 @@ export class MissionDetail {
 
   protected readonly mapPoints = computed<MapPoint[]>(() => {
     const m = this.mission();
-    return m?.location
-      ? [{ id: m.id, title: m.title, category: m.category, mode: m.mode, latitude: m.location.latitude,
-           longitude: m.location.longitude, availability: m.availability }]
-      : [];
+    return m ? toMapPoints(m) : [];
   });
 
   constructor() {

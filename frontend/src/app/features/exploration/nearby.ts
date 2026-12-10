@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
-import { AVAILABILITY_LABELS, MapPoint } from '../../core/explore-models';
+import { AVAILABILITY_LABELS, MapPoint, toMapPoints } from '../../core/explore-models';
 import { DEFAULT_RADIUS_KM, NearbyResult, RADIUS_OPTIONS } from '../../core/exploration-models';
 import { CATEGORY_LABELS, GeoLocation } from '../../core/mission-models';
 import { SessionService } from '../../core/session.service';
@@ -128,15 +128,7 @@ export class Nearby {
     return 'Nessuna posizione scelta.';
   });
 
-  protected readonly points = computed<MapPoint[]>(() =>
-    (this.result()?.items ?? [])
-      .filter((i) => i.mission.location)
-      .map((i) => ({
-        id: i.mission.id, title: i.mission.title, category: i.mission.category, mode: i.mission.mode,
-        latitude: i.mission.location!.latitude, longitude: i.mission.location!.longitude,
-        availability: i.mission.availability,
-      })),
-  );
+  protected readonly points = computed<MapPoint[]>(() => (this.result()?.items ?? []).flatMap((i) => toMapPoints(i.mission)));
 
   /** Chiede la posizione al browser solo su azione esplicita dell'utente. */
   protected locate(): void {

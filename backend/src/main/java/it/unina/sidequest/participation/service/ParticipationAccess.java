@@ -7,9 +7,12 @@ import it.unina.sidequest.participation.domain.Participation;
 import it.unina.sidequest.participation.repository.ParticipationRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 /**
  * Controlli di ownership sulle partecipazioni, in un solo punto:
  * il partecipante agisce sulla propria, l'autore della missione revisiona, entrambi leggono.
+ * Chi carica per modificare ({@link #ownedBy}, {@link #reviewableBy}) blocca anche la riga.
  */
 @Component
 public class ParticipationAccess {
@@ -20,14 +23,13 @@ public class ParticipationAccess {
         this.participations = participations;
     }
 
-    public Participation load(Long participationId) {
-        return participations.findById(participationId)
-                .orElseThrow(() -> ApiException.notFound("Partecipazione non trovata"));
+    private static Participation require(Optional<Participation> found) {
+        return found.orElseThrow(() -> ApiException.notFound("Partecipazione non trovata"));
     }
 
     /** Partecipante o autore della missione. */
     public Participation visibleTo(SessionUser actor, Long participationId) {
-        Participation p = load(participationId);
+        Participation p = require(participations.findById(participationId));
         if (!p.isOwnedBy(actor.id()) && !p.getMission().isAuthoredBy(actor.id())) {
             throw ApiException.forbidden("Non puoi vedere questa partecipazione");
         }
@@ -35,7 +37,7 @@ public class ParticipationAccess {
     }
 
     public Participation ownedBy(SessionUser actor, Long participationId) {
-        Participation p = load(participationId);
+        Participation p = require(participations.findByIdForUpdate(participationId));
         if (!p.isOwnedBy(actor.id())) {
             throw ApiException.forbidden("Solo il partecipante puo' farlo");
         }
@@ -43,7 +45,7 @@ public class ParticipationAccess {
     }
 
     public Participation reviewableBy(SessionUser actor, Long participationId) {
-        Participation p = load(participationId);
+        Participation p = require(participations.findByIdForUpdate(participationId));
         if (!p.getMission().isAuthoredBy(actor.id())) {
             throw ApiException.forbidden("Solo l'autore della missione puo' revisionare le prove");
         }

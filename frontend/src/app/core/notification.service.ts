@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { PageResponse } from './models';
 import { SessionService } from './session.service';
@@ -46,15 +46,15 @@ export class NotificationService {
   /** Ultima notifica ricevuta dallo stream: le pagine aperte possono reagire (per esempio ricaricarsi). */
   readonly latest = signal<AppNotification | null>(null);
   readonly toasts = signal<AppNotification[]>([]);
-  readonly connected = signal(false);
 
   constructor() {
+    // Conta solo chi e' l'utente: rileggere la sessione dopo un errore crea un profilo nuovo ma identico, che
+    // non deve far ripartire subito lo stream (ci pensa scheduleReconnect dopo una pausa).
+    const userId = computed(() => this.session.user()?.id);
     effect(() => {
-      if (this.session.user()) {
-        this.connect();
-      } else {
-        this.disconnect();
-      }
+      const id = userId();
+      this.disconnect();
+      if (id !== undefined) this.connect();
     });
   }
 
@@ -96,7 +96,6 @@ export class NotificationService {
     this.source = source;
 
     source.addEventListener('ready', () => {
-      this.connected.set(true);
       void this.refreshUnread();
     });
     source.addEventListener('notification', (event) => {
@@ -106,7 +105,6 @@ export class NotificationService {
       this.showToast(notification);
     });
     source.onerror = () => {
-      this.connected.set(false);
       // CLOSED = il browser ha rinunciato (per esempio risposta 401 a sessione scaduta). Si chiede al
       // server se la sessione e' ancora valida: se no l'utente torna anonimo e lo stream resta chiuso,
       // altrimenti (errore temporaneo) si riprova tra poco.
@@ -126,7 +124,6 @@ export class NotificationService {
     }
     this.source?.close();
     this.source = null;
-    this.connected.set(false);
     this.unread.set(0);
     this.toasts.set([]);
     this.latest.set(null);

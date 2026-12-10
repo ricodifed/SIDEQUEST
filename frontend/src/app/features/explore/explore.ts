@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Component, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -50,7 +50,6 @@ export class Explore {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  private readonly mapComponent = viewChild(MissionsMap);
   /** Se i filtri cambiano mentre una ricerca e' in corso, la risposta vecchia si scarta. */
   private lastRequest = 0;
 
@@ -85,7 +84,6 @@ export class Explore {
 
   protected setView(view: 'list' | 'map'): void {
     void this.router.navigate([], { queryParams: { view: view === 'map' ? 'map' : null }, queryParamsHandling: 'merge' });
-    setTimeout(() => this.mapComponent()?.invalidateSize());
   }
 
   protected loadMore(): void {

@@ -97,6 +97,7 @@ export class ParticipationPage {
 
   private async close(action: 'complete' | 'abandon'): Promise<void> {
     this.busy.set(true);
+    this.error.set(null);
     try {
       this.view.set(await firstValueFrom(this.http.post<ParticipationView>(`/api/participations/${this.id()}/${action}`, {})));
     } catch (e) {

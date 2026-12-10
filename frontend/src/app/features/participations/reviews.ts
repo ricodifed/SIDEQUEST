@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { NotificationService } from '../../core/notification.service';
 import { proofImageUrl } from '../../core/participation-models';
 import { ReviewActions } from '../../shared/review-actions';
 
@@ -58,10 +59,6 @@ interface PendingReview {
   styles: `
     .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
     h2 { font-size: 1.25rem; margin: 0.4rem 0 0.6rem; }
-    .proof-text { white-space: pre-wrap; background: var(--sq-surface-sunk); padding: 0.5rem 0.75rem; border-radius: 6px;
-      border: 1px solid var(--sq-line); }
-    .proof-image { max-width: 100%; max-height: 320px; display: block; padding: 6px 6px 18px; background: #fff;
-      box-shadow: var(--sq-shadow); border-radius: 10px; }
   `,
 })
 export class Reviews implements OnInit {
@@ -70,6 +67,14 @@ export class Reviews implements OnInit {
   protected readonly items = signal<PendingReview[] | null>(null);
   protected readonly error = signal<string | null>(null);
 
+  constructor() {
+    // Una prova arrivata mentre la pagina e' aperta compare subito: il clic sulla notifica porta proprio qui.
+    const notifications = inject(NotificationService);
+    effect(() => {
+      if (notifications.latest()?.type === 'PROOF_SUBMITTED') void this.load();
+    });
+  }
+
   ngOnInit(): void {
     void this.load();
   }
@@ -77,6 +82,7 @@ export class Reviews implements OnInit {
   protected async load(): Promise<void> {
     try {
       this.items.set(await firstValueFrom(this.http.get<PendingReview[]>('/api/me/reviews')));
+      this.error.set(null);
     } catch (e) {
       this.error.set(toApiError(e).message);
     }

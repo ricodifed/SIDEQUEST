@@ -8,7 +8,8 @@ import { ApiError } from './api-error';
 export function applyServerErrors(form: FormGroup, error: ApiError): boolean {
   let applied = false;
   for (const [field, message] of Object.entries(error.fieldErrors)) {
-    const control = form.get(field);
+    // Il server scrive objectives[0].title, Angular objectives.0.title.
+    const control = form.get(field.replace(/\[(\d+)\]/g, '.$1'));
     if (control) {
       control.setErrors({ ...(control.errors ?? {}), server: message });
       control.markAsTouched();

@@ -56,8 +56,7 @@ public final class ParticipationDtos {
         public static ParticipationView of(Participation p, Instant now) {
             Mission m = p.getMission();
             List<ParticipantObjective> objectives = m.getObjectives().stream()
-                    .map(o -> ParticipantObjective.of(o, p.getProgress().stream()
-                            .filter(pr -> pr.getObjective().equals(o)).findFirst()))
+                    .map(o -> ParticipantObjective.of(o, p.progressFor(o)))
                     .toList();
             return new ParticipationView(p.getId(), p.getStatus(), m.getId(), m.getTitle(), m.getSummary(),
                     m.getMode(), m.getDurationMinutes(), p.getParticipant().getId(),

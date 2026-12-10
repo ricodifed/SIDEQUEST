@@ -96,6 +96,7 @@ export class NotificationsPage implements OnInit {
       this.items.update((list) => (page === 0 ? result.items : appendPage(list, result.items)));
       this.page.set(result.page);
       this.totalPages.set(result.totalPages);
+      this.error.set(null);
     } catch (e) {
       this.error.set(toApiError(e).message);
     }

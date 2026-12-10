@@ -256,7 +256,8 @@ public class Participation extends AbstractAggregateRoot<Participation> {
         }
     }
 
-    private Optional<ObjectiveProgress> progressFor(Objective objective) {
+    /** Progresso su un obiettivo, se e' gia' stata inviata una prova. */
+    public Optional<ObjectiveProgress> progressFor(Objective objective) {
         return progress.stream().filter(p -> p.getObjective().equals(objective)).findFirst();
     }
 

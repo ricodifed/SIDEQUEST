@@ -57,7 +57,7 @@ public class MissionAuthoringController {
 
     @PostMapping("/api/missions/{id}/archive")
     @Operation(summary = "Archivia una missione (autore o admin)")
-    public AuthorMissionView archive(@AuthenticationPrincipal SessionUser actor, @PathVariable Long id) {
+    public AuthorMissionSummary archive(@AuthenticationPrincipal SessionUser actor, @PathVariable Long id) {
         return service.archive(actor, id);
     }
 

@@ -149,7 +149,7 @@ class DomainPersistenceIntegrationTest {
         older.markRead(T0.plusSeconds(10));
         notifications.flush();
 
-        assertThat(notifications.findByRecipientIdOrderByCreatedAtDesc(author.getId(), PageRequest.of(0, 10)))
+        assertThat(notifications.findByRecipientIdOrderByCreatedAtDescIdDesc(author.getId(), PageRequest.of(0, 10)))
                 .extracting(Notification::getMessage).containsExactly("Secondo", "Primo");
         assertThat(notifications.countByRecipientIdAndReadAtIsNull(author.getId())).isEqualTo(1);
     }
