@@ -144,8 +144,8 @@ public class ProofService {
                 .map(ObjectiveProgress::getProofImage)
                 .filter(Objects::nonNull)
                 .findFirst()
-                .orElseThrow(() -> ApiException.notFound("Immagine"));
-        ImageType type = ImageType.fromStoredName(name).orElseThrow(() -> ApiException.notFound("Immagine"));
+                .orElseThrow(() -> ApiException.notFound("Immagine non trovata"));
+        ImageType type = ImageType.fromStoredName(name).orElseThrow(() -> ApiException.notFound("Immagine non trovata"));
         return new StoredImage(images.read(name), type);
     }
 

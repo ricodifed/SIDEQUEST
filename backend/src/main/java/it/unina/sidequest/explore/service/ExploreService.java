@@ -59,8 +59,7 @@ public class ExploreService {
         Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), NEWEST_FIRST);
         Page<Mission> page = missions.findAll(specification(viewer, filters), sorted);
         Map<Long, ViewerState> states = viewerStates(viewer, page.getContent());
-        return new PageResponse<>(page.getContent().stream().map(m -> MissionCard.of(m, states.get(m.getId()))).toList(),
-                page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
+        return PageResponse.of(page.map(m -> MissionCard.of(m, states.get(m.getId()))));
     }
 
     @Transactional(readOnly = true)
@@ -76,7 +75,7 @@ public class ExploreService {
     public MissionDetail detail(SessionUser viewer, Long missionId) {
         Mission mission = missions.findById(missionId)
                 .filter(m -> m.getStatus() == MissionStatus.PUBLISHED)
-                .orElseThrow(() -> ApiException.notFound("Missione"));
+                .orElseThrow(() -> ApiException.notFound("Missione non trovata"));
         return MissionDetail.of(mission, viewerStates(viewer, List.of(mission)).get(mission.getId()));
     }
 

@@ -44,8 +44,7 @@ public class AdminUserController {
                                                 @RequestParam(defaultValue = "0") @Min(0) int page,
                                                 @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         Page<User> result = adminUserService.search(actor, q, PageRequest.of(page, size, Sort.by("id")));
-        return new PageResponse<>(result.map(AdminUserResponse::of).getContent(),
-                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+        return PageResponse.of(result.map(AdminUserResponse::of));
     }
 
     @PatchMapping("/{id}/role")

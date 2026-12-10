@@ -9,7 +9,6 @@ import it.unina.sidequest.participation.domain.Participation;
 import it.unina.sidequest.participation.domain.ParticipationStatus;
 import it.unina.sidequest.participation.domain.ProgressStatus;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -78,7 +77,8 @@ public final class ParticipationDtos {
         }
     }
 
+    /** Per eccesso: il conto alla rovescia del client non deve arrivare a zero prima della scadenza. */
     private static Long secondsLeft(Participation p, Instant now) {
-        return p.remaining(now).map(Duration::toSeconds).orElse(null);
+        return p.remaining(now).map(left -> left.plusSeconds(1).minusNanos(1).toSeconds()).orElse(null);
     }
 }

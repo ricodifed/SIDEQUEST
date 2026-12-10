@@ -91,7 +91,6 @@ public class ObjectiveProgress {
         this.reviewedAt = now;
     }
 
-    public Long getId() { return id; }
     public Participation getParticipation() { return participation; }
     public Objective getObjective() { return objective; }
     public ProgressStatus getStatus() { return status; }

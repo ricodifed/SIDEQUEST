@@ -27,8 +27,6 @@ import java.util.Map;
 @Service
 public class NearbyService {
 
-    public static final double DEFAULT_RADIUS_KM = 5;
-    public static final double MAX_RADIUS_KM = 50;
     static final int MAX_RESULTS = 50;
     private static final int MAX_CANDIDATES = 1000;
 

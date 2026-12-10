@@ -60,7 +60,7 @@ public class PathService {
 
     @Transactional
     public PathDetail create(SessionUser actor, PathRequest request) {
-        User author = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente"));
+        User author = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("Utente non trovato"));
         Path path = paths.save(Path.draft(author, request.title(), request.summary(),
                 loadMissions(request.missionIds()), clock.instant()));
         return detail(path, actor);
@@ -95,8 +95,7 @@ public class PathService {
     @Transactional(readOnly = true)
     public PageResponse<PathSummary> published(Pageable pageable) {
         Page<Path> page = paths.findByStatusOrderByPublishedAtDesc(PathStatus.PUBLISHED, pageable);
-        return new PageResponse<>(page.map(PathService::summary).getContent(), page.getNumber(), page.getSize(),
-                page.getTotalElements(), page.getTotalPages());
+        return PageResponse.of(page.map(PathService::summary));
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +109,7 @@ public class PathService {
         Path path = load(pathId);
         boolean own = viewer != null && path.isAuthoredBy(viewer.id());
         if (path.getStatus() != PathStatus.PUBLISHED && !own) {
-            throw ApiException.notFound("Percorso");
+            throw ApiException.notFound("Percorso non trovato");
         }
         return detail(path, viewer);
     }
@@ -185,7 +184,7 @@ public class PathService {
     }
 
     private Path load(Long id) {
-        return paths.findById(id).orElseThrow(() -> ApiException.notFound("Percorso"));
+        return paths.findById(id).orElseThrow(() -> ApiException.notFound("Percorso non trovato"));
     }
 
     private Path loadOwned(SessionUser actor, Long id) {

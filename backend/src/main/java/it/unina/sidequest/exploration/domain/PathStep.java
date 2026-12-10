@@ -40,7 +40,6 @@ public class PathStep {
         this.mission = mission;
     }
 
-    public Long getId() { return id; }
     public int getPosition() { return position; }
     public Mission getMission() { return mission; }
 }
