@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AppStatus } from './core/app-status.service';
@@ -26,6 +26,17 @@ export class App {
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.menuOpen.set(false));
+
+    // Tornando su questa scheda o finestra: se nel frattempo e' entrato un altro utente si riparte da capo.
+    const check = async () => {
+      if (document.visibilityState === 'visible' && (await this.session.isSomeoneElse())) location.reload();
+    };
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    });
   }
 
   protected toggleMenu(): void {

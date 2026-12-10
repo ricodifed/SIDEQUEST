@@ -39,6 +39,22 @@ export class SessionService {
     }
   }
 
+  /**
+   * Le schede dello stesso browser condividono il cookie: se in un'altra e' entrata una persona diversa, questa
+   * mostrerebbe ancora la prima ma agirebbe a nome della seconda. Se la sessione e' solo finita non cambia
+   * nulla: lo gestisce la prossima risposta 401, senza far perdere cio' che si sta scrivendo.
+   */
+  async isSomeoneElse(): Promise<boolean> {
+    const before = this.currentUser()?.id;
+    if (before === undefined) return false;
+    try {
+      const { user } = await firstValueFrom(this.http.get<SessionResponse>('/api/auth/session'));
+      return user !== null && user.id !== before && this.currentUser()?.id === before;
+    } catch {
+      return false;
+    }
+  }
+
   async login(email: string, password: string): Promise<Profile> {
     const profile = await firstValueFrom(this.http.post<Profile>('/api/auth/login', { email, password }));
     this.currentUser.set(profile);
