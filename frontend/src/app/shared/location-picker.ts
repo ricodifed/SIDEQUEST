@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import * as L from 'leaflet';
 import { GeoLocation } from '../core/mission-models';
-import { DEFAULT_CENTER, osmTileLayer } from './osm';
+import { DEFAULT_CENTER, clickedPoint, osmTileLayer } from './osm';
 
 /**
  * Mappa per scegliere il luogo (opzionale) di una missione: un clic posiziona il punto.
@@ -61,10 +61,7 @@ export class LocationPicker implements OnDestroy {
     osmTileLayer().addTo(this.map);
     this.map.on('click', (e: L.LeafletMouseEvent) => {
       if (!this.disabled()) {
-        this.changed.emit({
-          latitude: Number(e.latlng.lat.toFixed(6)),
-          longitude: Number(e.latlng.lng.toFixed(6)),
-        });
+        this.changed.emit(clickedPoint(e.latlng));
       }
     });
     this.showMarker(start);

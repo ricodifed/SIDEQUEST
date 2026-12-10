@@ -40,7 +40,7 @@ public class PathController {
 
     @GetMapping("/api/paths")
     @Operation(summary = "Percorsi pubblicati")
-    public PageResponse<PathSummary> list(@RequestParam(defaultValue = "0") @Min(0) int page,
+    public PageResponse<PathSummary> list(@RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
                                           @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
         return service.published(PageRequest.of(page, size));
     }

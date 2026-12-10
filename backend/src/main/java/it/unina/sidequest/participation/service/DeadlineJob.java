@@ -1,19 +1,14 @@
 package it.unina.sidequest.participation.service;
 
-import it.unina.sidequest.participation.domain.Participation;
-import it.unina.sidequest.participation.domain.ParticipationStatus;
 import it.unina.sidequest.participation.repository.ParticipationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.EnumSet;
-import java.util.List;
 
 /**
  * Chiude periodicamente le partecipazioni scadute anche se nessuno le apre (R04).
@@ -25,16 +20,14 @@ import java.util.List;
 public class DeadlineJob {
 
     private static final Logger log = LoggerFactory.getLogger(DeadlineJob.class);
-    private static final EnumSet<ParticipationStatus> OPEN =
-            EnumSet.of(ParticipationStatus.ACCEPTED, ParticipationStatus.IN_PROGRESS);
 
     private final ParticipationRepository participations;
-    private final TransactionTemplate tx;
+    private final ParticipationDeadlines deadlines;
     private final Clock clock;
 
-    public DeadlineJob(ParticipationRepository participations, TransactionTemplate tx, Clock clock) {
+    public DeadlineJob(ParticipationRepository participations, ParticipationDeadlines deadlines, Clock clock) {
         this.participations = participations;
-        this.tx = tx;
+        this.deadlines = deadlines;
         this.clock = clock;
     }
 
@@ -47,16 +40,10 @@ public class DeadlineJob {
     /** @return quante partecipazioni sono state chiuse in questo giro */
     public int run() {
         Instant now = clock.instant();
-        List<Long> due = tx.execute(s -> participations.findOpenPastDeadline(now, OPEN).stream()
-                .map(Participation::getId).toList());
         int closed = 0;
-        for (Long id : due == null ? List.<Long>of() : due) {
+        for (Long id : participations.findDueIds(now, ParticipationDeadlines.RUNNING)) {
             try {
-                Boolean changed = tx.execute(s -> participations.findById(id)
-                        .filter(p -> p.applyDeadline(now))
-                        .map(p -> participations.save(p) != null)
-                        .orElse(false));
-                if (Boolean.TRUE.equals(changed)) {
+                if (deadlines.closeIfDue(id, now)) {
                     closed++;
                 }
             } catch (OptimisticLockingFailureException e) {

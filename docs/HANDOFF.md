@@ -27,7 +27,7 @@ backend/    Spring Boot: package per funzionalità (auth, user, mission, partici
             explore, common, demo) + exploration (pacchetto E); schema Flyway unico (`V1__create_schema.sql`)
 frontend/   Angular: core/ (servizi, modelli, guardie), features/<area>/, shared/ (mappa);
             nginx.conf, security-headers.conf (CSP), proxy.conf.json
-e2e/        Playwright: tests/01–09, support/, run-isolated.ps1 / .sh
+e2e/        Playwright: tests/01–10, support/, run-isolated.ps1 / .sh
 docs/       ASSUNZIONI.md, SCHEDA.md, api/openapi.json, qualita/SONARQUBE.md, traccia/, HANDOFF.md
 ```
 
@@ -91,9 +91,9 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 | `luca.ferrari@sidequest.test` | ADMIN |
 
 **Ultimo risultato dei test (10 dicembre 2026):** tutti verdi.
-- Back-end: 259 (199 unità + 60 integrazione).
-- Front-end: 26 Vitest.
-- E2E: 18 Playwright.
+- Back-end: 264 (201 unità + 63 integrazione).
+- Front-end: 29 Vitest.
+- E2E: 19 Playwright.
 
 ## 4. Stato dei requisiti
 
@@ -125,7 +125,7 @@ Tutti i requisiti sono **realizzati e coperti da test**. I numeri E2E corrispond
 | Niente CMS o BaaS | fatto | back-end Spring Boot proprio |
 | README (prerequisiti, avvio, dati demo, credenziali, funzionalità, tecnologie) | fatto | `README.md` |
 | Scheda sintetica | **incompleta** | `docs/SCHEDA.md`: mancano nome, cognome, matricola ed email istituzionale |
-| ≥10 E2E non duplicati con casi negativi o autorizzativi | fatto | 18 test; negativi 2, 5, 8, 18; autorizzativi 12, 13, 14, 16 |
+| ≥10 E2E non duplicati con casi negativi o autorizzativi | fatto | 19 test; negativi 2, 5, 8, 18; autorizzativi 12, 13, 14, 16 |
 | Dati demo e istruzioni per i test | fatto | seeder `@Profile("demo")`; sezione Test del README |
 
 ### Requisiti INGSW già coperti dal codice
@@ -181,6 +181,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
   - cookie non `Secure` in locale su HTTP.
 - **Sblocco delle tappe solo nell'interfaccia del percorso:** dal catalogo la missione resta accettabile, perché il nucleo non conosce i percorsi (ASSUNZIONI E4). È una scelta, ma va saputa motivare alla discussione.
 - **Revisione del 10 dicembre 2026:** corretti, con test di regressione, il conto alla rovescia che finiva fino a 1 s prima della scadenza, l'accettazione durante una modifica (D10), la falsa disconnessione con server irraggiungibile o logout fallito, i doppioni in "Carica altre", il menu dei ruoli dopo un errore e la pagina di partecipazione vista dall'autore. Tolti codice e CSS mai usati; `PageResponse.of` e `common/domain/Texts` sostituiscono codice ripetuto.
+- **Secondo controllo del 10 dicembre 2026:** corretti Swagger UI vuota dietro nginx (script e CSS in 404), errori 409 leggendo da più schede allo scadere del tempo (`ParticipationDeadlines`), prove con a capo rifiutate vicino ai 1000 caratteri, errore 500 con numeri di pagina enormi, punti decimali troncati, messaggi di errore in inglese, notifiche aperte che restavano da leggere, clic oltre il bordo della mappa, stream chiusi registrati come errori interni.
 - **Report SonarQube da rieseguire prima della consegna:** fotografa il codice del 9 dicembre (250 test), precedente a questa revisione.
 - **Revisione generale del 9 dicembre 2026:** corretti due bug (prove di partecipazioni chiuse nella coda Revisioni; tappa saltata che sbloccava la successiva), tolto il codice morto e, su decisione dell'utente, il ruolo MODERATOR (non richiesto dalla traccia e senza permessi propri). Ruoli: USER e ADMIN. Le rotte sono state visitate tutte (anonimo e tre ruoli, 1280 e 375 px) senza errori.
 - Nessun altro bug aperto noto. Il comportamento manuale su browser diversi da Chromium è **da verificare**.

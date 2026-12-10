@@ -72,7 +72,7 @@
     <ul class="rows" data-testid="dashboard-notifications">
       @for (n of recent(); track n.id) {
         <li [class.unread]="!n.read">
-          <a [routerLink]="link(n)">{{ n.message }}</a>
+          <a [routerLink]="link(n)" (click)="notifications.opened(n)">{{ n.message }}</a>
           <span class="muted small">{{ n.createdAt | date: 'dd/MM HH:mm' }}</span>
         </li>
       } @empty {

@@ -100,10 +100,10 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
-| Unità | JUnit 5 (test parametrizzati) | 199 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 60 | API REST, sicurezza, persistenza, notifiche e stream SSE |
-| Frontend | Vitest | 26 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
-| End-to-end | Playwright (Chromium) | 18 | Flussi completi nel browser contro lo stack Docker |
+| Unità | JUnit 5 (test parametrizzati) | 201 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 63 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 29 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
+| End-to-end | Playwright (Chromium) | 19 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend
 
@@ -164,6 +164,7 @@ Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti
 | 16 | Un utente compone e pubblica un percorso dall'editor; chi lo segue sblocca la seconda tappa completando la prima; senza login non si compone | R19 | positivo + **autorizzativo** |
 | 17 | Con la geolocalizzazione concessa le missioni vicine sono ordinate per distanza e filtrate per raggio | R20 | positivo |
 | 18 | Con il permesso di geolocalizzazione negato si sceglie il punto con un clic sulla mappa | R20 | **negativo** |
+| 19 | La documentazione delle API (Swagger UI) si apre nel browser con gli endpoint | TECWEB 2 | positivo |
 
 ## Sviluppo locale (alternativa a Docker)
 

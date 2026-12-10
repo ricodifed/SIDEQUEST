@@ -24,27 +24,27 @@ public record MissionContent(
     public static final int MAX_OBJECTIVES = 20;
 
     public MissionContent {
-        title = Texts.require(title, "title", 3, 100);
-        summary = Texts.require(summary, "summary", 10, 500);
+        title = Texts.require(title, "Titolo", 3, 100);
+        summary = Texts.require(summary, "Presentazione", 10, 500);
         Objects.requireNonNull(category, "category");
         Objects.requireNonNull(mode, "mode");
-        placeName = Texts.optional(placeName, "placeName", 120);
-        conditions = Texts.optional(conditions, "conditions", 1000);
+        placeName = Texts.optional(placeName, "Nome del luogo", 120);
+        conditions = Texts.optional(conditions, "Condizioni", 1000);
         objectives = List.copyOf(Objects.requireNonNull(objectives, "objectives"));
 
         if (mode == MissionMode.TIMED_SECRET) {
             if (durationMinutes == null || durationMinutes < 1 || durationMinutes > MAX_DURATION_MINUTES) {
                 throw new IllegalArgumentException(
-                        "durationMinutes must be between 1 and " + MAX_DURATION_MINUTES + " for secret missions");
+                        "Una missione segreta dura da 1 a " + MAX_DURATION_MINUTES + " minuti");
             }
         } else if (durationMinutes != null) {
-            throw new IllegalArgumentException("durationMinutes is only allowed for secret missions");
+            throw new IllegalArgumentException("La durata e' prevista solo per le missioni segrete");
         }
         if (objectives.isEmpty() || objectives.size() > MAX_OBJECTIVES) {
-            throw new IllegalArgumentException("a mission needs between 1 and " + MAX_OBJECTIVES + " objectives");
+            throw new IllegalArgumentException("Una missione ha da 1 a " + MAX_OBJECTIVES + " obiettivi");
         }
         if (objectives.stream().noneMatch(ObjectiveSpec::mandatory)) {
-            throw new IllegalArgumentException("a mission needs at least one mandatory objective");
+            throw new IllegalArgumentException("Serve almeno un obiettivo obbligatorio");
         }
     }
 }
