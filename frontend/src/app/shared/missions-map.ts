@@ -42,6 +42,9 @@ export class MissionsMap implements OnDestroy {
   private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('map');
   private map?: L.Map;
   private readonly layer = L.featureGroup();
+  private resize?: ResizeObserver;
+  /** Area da inquadrare appena la mappa diventa visibile: da nascosta misura 0 e lo zoom verrebbe sbagliato. */
+  private pendingFit: [L.LatLngBounds, L.FitBoundsOptions] | null = null;
 
   constructor() {
     afterNextRender(() => {
@@ -54,6 +57,12 @@ export class MissionsMap implements OnDestroy {
         }
       });
       this.render(this.points());
+      this.resize = new ResizeObserver(() => {
+        if (this.isHidden()) return;
+        this.map?.invalidateSize();
+        if (this.pendingFit) this.fit(...this.pendingFit);
+      });
+      this.resize.observe(this.mapElement().nativeElement);
     });
     effect(() => this.render(this.points(), this.center(), this.radiusKm()));
   }
@@ -88,10 +97,19 @@ export class MissionsMap implements OnDestroy {
         .addTo(this.layer);
     }
     if (area) {
-      this.map.fitBounds(area.getBounds(), { padding: [20, 20] });
+      this.fit(area.getBounds(), { padding: [20, 20] });
     } else if (points.length > 0 || center) {
-      this.map.fitBounds(this.layer.getBounds(), { padding: [30, 30], maxZoom: 15 });
+      this.fit(this.layer.getBounds(), { padding: [30, 30], maxZoom: 15 });
     }
+  }
+
+  private fit(bounds: L.LatLngBounds, options: L.FitBoundsOptions): void {
+    this.pendingFit = this.isHidden() ? [bounds, options] : null;
+    if (!this.pendingFit) this.map?.fitBounds(bounds, options);
+  }
+
+  private isHidden(): boolean {
+    return this.mapElement().nativeElement.offsetWidth === 0;
   }
 
   private popup(p: MapPoint): HTMLElement {
@@ -111,12 +129,8 @@ export class MissionsMap implements OnDestroy {
     return box;
   }
 
-  /** Va chiamato quando il contenitore cambia dimensione (per esempio cambio vista su mobile). */
-  invalidateSize(): void {
-    this.map?.invalidateSize();
-  }
-
   ngOnDestroy(): void {
+    this.resize?.disconnect();
     this.map?.remove();
   }
 }

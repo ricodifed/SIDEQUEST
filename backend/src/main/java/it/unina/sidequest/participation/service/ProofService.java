@@ -67,17 +67,13 @@ public class ProofService {
             ParticipationView view = tx.execute(s -> {
                 Participation p = access.ownedBy(actor, participationId);
                 Objective objective = ParticipationAccess.objectiveOf(p, objectiveId);
-                replaced[0] = p.getProgress().stream()
-                        .filter(pr -> pr.getObjective().equals(objective))
-                        .map(ObjectiveProgress::getProofImage).filter(Objects::nonNull).findFirst().orElse(null);
+                replaced[0] = p.progressFor(objective).map(ObjectiveProgress::getProofImage).orElse(null);
                 Instant now = clock.instant();
                 p.submitProof(objective, new Proof(text, stored), verifiers, now);
                 participations.saveAndFlush(p);
                 return ParticipationView.of(p, now);
             });
-            if (replaced[0] != null && !replaced[0].equals(stored)) {
-                images.deleteQuietly(replaced[0]);
-            }
+            images.deleteQuietly(replaced[0]);
             return view;
         } catch (RuntimeException e) {
             images.deleteQuietly(stored);
@@ -140,12 +136,8 @@ public class ProofService {
     @Transactional(readOnly = true)
     public StoredImage image(SessionUser actor, Long participationId, Long objectiveId) {
         Participation p = access.visibleTo(actor, participationId);
-        Objective objective = ParticipationAccess.objectiveOf(p, objectiveId);
-        String name = p.getProgress().stream()
-                .filter(pr -> pr.getObjective().equals(objective))
+        String name = p.progressFor(ParticipationAccess.objectiveOf(p, objectiveId))
                 .map(ObjectiveProgress::getProofImage)
-                .filter(Objects::nonNull)
-                .findFirst()
                 .orElseThrow(() -> ApiException.notFound("Immagine non trovata"));
         ImageType type = ImageType.fromStoredName(name).orElseThrow(() -> ApiException.notFound("Immagine non trovata"));
         return new StoredImage(images.read(name), type);

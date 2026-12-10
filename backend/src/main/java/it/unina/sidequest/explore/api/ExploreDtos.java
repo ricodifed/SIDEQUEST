@@ -43,7 +43,7 @@ public final class ExploreDtos {
                               String authorNickname, Instant publishedAt, Availability availability) {
         public static MissionCard of(Mission m, ViewerState viewer) {
             return new MissionCard(m.getId(), m.getTitle(), m.getSummary(), m.getCategory(), m.getMode(),
-                    m.getDurationMinutes(), locationOf(m), m.getPlaceName(), m.getAuthor().getNickname(),
+                    m.getDurationMinutes(), LocationDto.of(m), m.getPlaceName(), m.getAuthor().getNickname(),
                     m.getPublishedAt(), viewer.availability());
         }
     }
@@ -79,14 +79,9 @@ public final class ExploreDtos {
                     ? null
                     : m.getObjectives().stream().map(PublicObjective::of).toList();
             return new MissionDetail(m.getId(), m.getTitle(), m.getSummary(), m.getCategory(), m.getMode(),
-                    m.getDurationMinutes(), locationOf(m), m.getPlaceName(), m.getConditions(),
+                    m.getDurationMinutes(), LocationDto.of(m), m.getPlaceName(), m.getConditions(),
                     m.getAuthor().getNickname(), m.getPublishedAt(), m.getObjectives().size(), m.maxScore(),
                     visible, viewer.availability(), viewer.participationId());
         }
-    }
-
-    private static LocationDto locationOf(Mission m) {
-        return m.getLocation() == null ? null
-                : new LocationDto(m.getLocation().getLatitude(), m.getLocation().getLongitude());
     }
 }

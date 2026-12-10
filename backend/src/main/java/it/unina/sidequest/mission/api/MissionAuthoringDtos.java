@@ -33,6 +33,12 @@ public final class MissionAuthoringDtos {
     public record LocationDto(
             @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
             @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude) {
+
+        /** Luogo di una missione, null se non ce l'ha. */
+        public static LocationDto of(Mission m) {
+            GeoPoint point = m.getLocation();
+            return point == null ? null : new LocationDto(point.getLatitude(), point.getLongitude());
+        }
     }
 
     public record ObjectiveRequest(
@@ -91,11 +97,9 @@ public final class MissionAuthoringDtos {
                                     Instant publishedAt) {
 
         public static AuthorMissionView of(Mission m, long participantsCount) {
-            LocationDto location = m.getLocation() == null ? null
-                    : new LocationDto(m.getLocation().getLatitude(), m.getLocation().getLongitude());
             boolean editable = m.getStatus() != MissionStatus.ARCHIVED && participantsCount == 0;
             return new AuthorMissionView(m.getId(), m.getTitle(), m.getSummary(), m.getCategory(), m.getMode(),
-                    m.getDurationMinutes(), location, m.getPlaceName(), m.getConditions(), m.getStatus(),
+                    m.getDurationMinutes(), LocationDto.of(m), m.getPlaceName(), m.getConditions(), m.getStatus(),
                     m.getObjectives().stream().map(AuthorObjectiveView::of).toList(), editable,
                     participantsCount, m.getCreatedAt(), m.getUpdatedAt(), m.getPublishedAt());
         }

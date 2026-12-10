@@ -34,6 +34,12 @@ export interface MapPoint {
   availability: Availability;
 }
 
+/** Punto sulla mappa di una missione: elenco vuoto se non ha un luogo. */
+export function toMapPoints(m: Omit<MapPoint, 'latitude' | 'longitude'> & Pick<MissionCard, 'location'>): MapPoint[] {
+  const { id, title, category, mode, availability, location } = m;
+  return location ? [{ id, title, category, mode, availability, ...location }] : [];
+}
+
 export interface PublicObjective {
   position: number;
   title: string;

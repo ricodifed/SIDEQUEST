@@ -22,7 +22,7 @@
 
 @if (loading()) {
   <p class="muted loading">Caricamento...</p>
-} @else {
+} @else if (!id() || mission()) {
   <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
     <section class="card">
       <h2>Presentazione</h2>

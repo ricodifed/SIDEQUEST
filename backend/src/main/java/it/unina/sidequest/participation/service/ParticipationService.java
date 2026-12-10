@@ -91,10 +91,14 @@ public class ParticipationService {
     }
 
     public List<ParticipationSummary> mine(SessionUser actor) {
-        Instant now = clock.instant();
-        participations.findDueIdsOf(actor.id(), now, ParticipationDeadlines.RUNNING)
-                .forEach(id -> deadlines.closeIfDue(id, now));
-        return tx.execute(s -> participations.findByParticipantIdOrderByAcceptedAtDesc(actor.id()).stream()
-                .map(p -> ParticipationSummary.of(p, now)).toList());
+        Instant start = clock.instant();
+        participations.findDueIdsOf(actor.id(), start, ParticipationDeadlines.RUNNING)
+                .forEach(id -> deadlines.closeIfDue(id, start));
+        return tx.execute(s -> {
+            List<Participation> all = participations.findByParticipantIdOrderByAcceptedAtDescIdDesc(actor.id());
+            // Dopo la lettura: l'elenco puo' contenere una missione accettata mentre la richiesta era in corso.
+            Instant now = clock.instant();
+            return all.stream().map(p -> ParticipationSummary.of(p, now)).toList();
+        });
     }
 }

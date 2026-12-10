@@ -31,7 +31,13 @@ public class SseHub {
 
     public SseEmitter subscribe(Long userId) {
         SseEmitter emitter = new SseEmitter(timeoutMs);
-        emitters.computeIfAbsent(userId, id -> ConcurrentHashMap.newKeySet()).add(emitter);
+        // Tutto dentro compute: se intanto si chiude l'ultima connessione, remove() non puo' scartare
+        // l'insieme a cui si sta aggiungendo questa.
+        emitters.compute(userId, (id, open) -> {
+            Set<SseEmitter> set = open == null ? ConcurrentHashMap.newKeySet() : open;
+            set.add(emitter);
+            return set;
+        });
         Runnable remove = () -> remove(userId, emitter);
         emitter.onCompletion(remove);
         emitter.onTimeout(remove);

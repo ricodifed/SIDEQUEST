@@ -19,7 +19,7 @@
 | Back-end | Java 21, Spring Boot 3.5 (Web, Data JPA, Security, Validation), Flyway, springdoc-openapi | API REST, regole di dominio, timer autorevole, verifica delle prove, notifiche SSE |
 | Database | PostgreSQL 17 | Persistenza di account, missioni, partecipazioni, progressi, notifiche |
 | Infrastruttura | Docker Compose (postgres, backend, frontend; profili `e2e` e `quality`) | Avvio riproducibile in un comando |
-| Qualità e test | JUnit 5, Testcontainers, JaCoCo, Vitest, Playwright, SonarQube | 264 test back-end, 29 front-end, 19 end-to-end; report SonarQube |
+| Qualità e test | JUnit 5, Testcontainers, JaCoCo, Vitest, Playwright, SonarQube | 275 test back-end, 36 front-end, 19 end-to-end; report SonarQube |
 
 **Sicurezza**: sessione JWT in cookie `HttpOnly`, `SameSite=Strict`, con scadenza; password BCrypt; ruoli USER / ADMIN controllati nella configurazione di sicurezza e di nuovo nei service; CSP e intestazioni di sicurezza da nginx; nessun segreto nel repository (`.env.example`).
 

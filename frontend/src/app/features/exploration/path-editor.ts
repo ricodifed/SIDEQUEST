@@ -25,6 +25,7 @@ interface Step {
     <h1>{{ id() ? 'Modifica percorso' : 'Nuovo percorso' }}</h1>
     @if (error()) { <p class="alert error" role="alert" data-testid="path-error">{{ error() }}</p> }
 
+    @if (ready()) {
     <form [formGroup]="form" (ngSubmit)="save(false)" novalidate class="stack">
       <section class="card">
         <label class="field">
@@ -75,6 +76,7 @@ interface Step {
         <button type="button" class="btn primary" (click)="save(true)" [disabled]="busy()" data-testid="path-save-publish">Salva e pubblica</button>
       </div>
     </form>
+    }
   `,
   styles: `
     .stack { display: grid; gap: 1rem; }
@@ -99,6 +101,8 @@ export class PathEditor implements OnInit {
   protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly steps = signal<Step[]>([]);
   protected readonly results = signal<MissionCard[]>([]);
+  /** Il modulo si mostra solo se il percorso si puo' modificare: proprio e ancora in bozza. */
+  protected readonly ready = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   /** Id del percorso appena creato: se la pubblicazione fallisce, il salvataggio successivo lo aggiorna. */
@@ -112,13 +116,22 @@ export class PathEditor implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    await this.search();
     const id = this.id();
-    if (!id) return;
+    if (!id) {
+      this.ready.set(true);
+      await this.search();
+      return;
+    }
     try {
       const path = await firstValueFrom(this.http.get<PathDetail>(`/api/paths/${id}`));
+      if (!path.own || path.status !== 'DRAFT') {
+        this.error.set('Si possono modificare solo i propri percorsi in bozza.');
+        return;
+      }
       this.form.reset({ title: path.title, summary: path.summary });
       this.steps.set(path.steps.map((s) => ({ id: s.missionId, title: s.missionTitle })));
+      this.ready.set(true);
+      await this.search();
     } catch (e) {
       this.error.set(toApiError(e).message);
     }

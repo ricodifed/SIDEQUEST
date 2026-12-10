@@ -17,7 +17,7 @@ import java.util.Optional;
 
 public interface MissionRepository extends JpaRepository<Mission, Long>, JpaSpecificationExecutor<Mission> {
 
-    List<Mission> findByAuthorIdOrderByCreatedAtDesc(Long authorId);
+    List<Mission> findByAuthorIdOrderByCreatedAtDescIdDesc(Long authorId);
 
     /**
      * Blocca la riga fino alla fine della transazione. Lo usano la modifica e l'accettazione: senza,

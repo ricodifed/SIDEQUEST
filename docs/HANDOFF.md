@@ -91,8 +91,8 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 | `luca.ferrari@sidequest.test` | ADMIN |
 
 **Ultimo risultato dei test (10 dicembre 2026):** tutti verdi.
-- Back-end: 264 (201 unità + 63 integrazione).
-- Front-end: 29 Vitest.
+- Back-end: 275 (207 unità + 68 integrazione).
+- Front-end: 36 Vitest.
 - E2E: 19 Playwright.
 
 ## 4. Stato dei requisiti
@@ -182,6 +182,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 - **Sblocco delle tappe solo nell'interfaccia del percorso:** dal catalogo la missione resta accettabile, perché il nucleo non conosce i percorsi (ASSUNZIONI E4). È una scelta, ma va saputa motivare alla discussione.
 - **Revisione del 10 dicembre 2026:** corretti, con test di regressione, il conto alla rovescia che finiva fino a 1 s prima della scadenza, l'accettazione durante una modifica (D10), la falsa disconnessione con server irraggiungibile o logout fallito, i doppioni in "Carica altre", il menu dei ruoli dopo un errore e la pagina di partecipazione vista dall'autore. Tolti codice e CSS mai usati; `PageResponse.of` e `common/domain/Texts` sostituiscono codice ripetuto.
 - **Secondo controllo del 10 dicembre 2026:** corretti Swagger UI vuota dietro nginx (script e CSS in 404), errori 409 leggendo da più schede allo scadere del tempo (`ParticipationDeadlines`), prove con a capo rifiutate vicino ai 1000 caratteri, errore 500 con numeri di pagina enormi, punti decimali troncati, messaggi di errore in inglese, notifiche aperte che restavano da leggere, clic oltre il bordo della mappa, stream chiusi registrati come errori interni.
+- **Terzo controllo del 10 dicembre 2026:** corretti la missione che restava aperta approvando insieme le ultime due prove (ora le modifiche a una partecipazione bloccano la riga), le risposte attese restituite all'admin che archivia, la mappa su mobile senza missioni inquadrate, Revisioni che non si aggiornava all'arrivo di una prova, i messaggi di validazione in inglese e quelli sugli obiettivi non mostrati, i moduli di modifica aperti su missioni e percorsi altrui, i percorsi oltre il cinquantesimo, la riconnessione immediata dello stream, l'ordine instabile a parità di istante e il rettangolo di ricerca ad alte latitudini. Unite le parti ripetute (tentativi per missione, coordinate, luogo, prove, punti della mappa).
 - **Report SonarQube da rieseguire prima della consegna:** fotografa il codice del 9 dicembre (250 test), precedente a questa revisione.
 - **Revisione generale del 9 dicembre 2026:** corretti due bug (prove di partecipazioni chiuse nella coda Revisioni; tappa saltata che sbloccava la successiva), tolto il codice morto e, su decisione dell'utente, il ruolo MODERATOR (non richiesto dalla traccia e senza permessi propri). Ruoli: USER e ADMIN. Le rotte sono state visitate tutte (anonimo e tre ruoli, 1280 e 375 px) senza errori.
 - Nessun altro bug aperto noto. Il comportamento manuale su browser diversi da Chromium è **da verificare**.

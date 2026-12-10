@@ -12,7 +12,7 @@ import java.util.List;
 public interface PathRepository extends JpaRepository<Path, Long> {
 
     @EntityGraph(attributePaths = "author")
-    Page<Path> findByStatusOrderByPublishedAtDesc(PathStatus status, Pageable pageable);
+    Page<Path> findByStatusOrderByPublishedAtDescIdDesc(PathStatus status, Pageable pageable);
 
-    List<Path> findByAuthorIdOrderByCreatedAtDesc(Long authorId);
+    List<Path> findByAuthorIdOrderByCreatedAtDescIdDesc(Long authorId);
 }

@@ -153,13 +153,14 @@ class MissionAuthoringIntegrationTest extends ApiTestSupport {
     }
 
     @Test
-    void adminCanArchiveAnyMission() throws Exception {
+    void adminCanArchiveAnyMissionWithoutSeeingTheExpectedAnswers() throws Exception {
         Account author = register();
         long id = createMission(author.session());
 
         mvc.perform(post("/api/missions/{id}/archive", id).cookie(demoAdmin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ARCHIVED"));
+                .andExpect(jsonPath("$.status").value("ARCHIVED"))
+                .andExpect(jsonPath("$.objectives").doesNotExist());
         mvc.perform(put("/api/missions/{id}", id).cookie(author.session())
                         .contentType(MediaType.APPLICATION_JSON).content(ORDINARY_MISSION))
                 .andExpect(status().isConflict())

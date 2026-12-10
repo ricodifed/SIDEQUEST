@@ -50,6 +50,17 @@ class GeoDistanceTest {
         assertThat(GeoDistance.haversineKm(40.85, 14.27, 40.85, box.minLng())).isCloseTo(5, within(0.01));
     }
 
+    /** Ai lati del cerchio il punto piu' a est e' piu' vicino al polo del centro: il rettangolo deve contenerlo. */
+    @ParameterizedTest(name = "lat {0}, raggio {1} km")
+    @CsvSource({"0, 50", "40.85, 5", "-40.85, 50", "70, 50", "89, 50", "-89, 50"})
+    void boundingBoxContainsTheWholeCircleAtAnyLatitude(double lat, double radiusKm) {
+        BoundingBox box = GeoDistance.boundingBox(lat, 0, radiusKm);
+        for (double pointLat = box.minLat(); pointLat <= box.maxLat(); pointLat += (box.maxLat() - box.minLat()) / 200) {
+            // Appena fuori dal rettangolo, a ogni latitudine, si e' gia' oltre il raggio.
+            assertThat(GeoDistance.haversineKm(lat, 0, pointLat, box.maxLng() + 1e-6)).isGreaterThan(radiusKm);
+        }
+    }
+
     @Test
     void boundingBoxWidensLongitudeNearPolesAndAntimeridian() {
         assertThat(GeoDistance.boundingBox(89.99, 0, 10)).extracting(BoundingBox::minLng, BoundingBox::maxLng)

@@ -94,13 +94,13 @@ public class PathService {
 
     @Transactional(readOnly = true)
     public PageResponse<PathSummary> published(Pageable pageable) {
-        Page<Path> page = paths.findByStatusOrderByPublishedAtDesc(PathStatus.PUBLISHED, pageable);
+        Page<Path> page = paths.findByStatusOrderByPublishedAtDescIdDesc(PathStatus.PUBLISHED, pageable);
         return PageResponse.of(page.map(PathService::summary));
     }
 
     @Transactional(readOnly = true)
     public List<PathSummary> mine(SessionUser actor) {
-        return paths.findByAuthorIdOrderByCreatedAtDesc(actor.id()).stream().map(PathService::summary).toList();
+        return paths.findByAuthorIdOrderByCreatedAtDescIdDesc(actor.id()).stream().map(PathService::summary).toList();
     }
 
     /** Pubblicati per tutti; bozze e archiviati solo per l'autore (per gli altri non esistono). */
@@ -119,9 +119,7 @@ public class PathService {
     private PathDetail detail(Path path, SessionUser viewer) {
         List<Mission> stepMissions = path.getSteps().stream().map(PathStep::getMission).toList();
         Map<Long, List<Participation>> attempts = viewer == null ? Map.of()
-                : participations.findByParticipantIdAndMissionIdIn(viewer.id(),
-                                stepMissions.stream().map(Mission::getId).toList()).stream()
-                        .collect(Collectors.groupingBy(p -> p.getMission().getId()));
+                : participations.attemptsByMission(viewer.id(), stepMissions);
 
         List<StepInput> inputs = new ArrayList<>();
         for (Mission mission : stepMissions) {

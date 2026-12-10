@@ -55,7 +55,7 @@ public class NotificationService {
 
     @Transactional(readOnly = true)
     public PageResponse<NotificationView> list(SessionUser actor, Pageable pageable) {
-        Page<Notification> page = notifications.findByRecipientIdOrderByCreatedAtDesc(actor.id(), pageable);
+        Page<Notification> page = notifications.findByRecipientIdOrderByCreatedAtDescIdDesc(actor.id(), pageable);
         return PageResponse.of(page.map(NotificationView::of));
     }
 
