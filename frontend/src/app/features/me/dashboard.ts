@@ -4,6 +4,7 @@ import { Component, OnInit, computed, effect, inject, signal } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
+import { count } from '../../core/count';
 import { AuthorMissionSummary, STATUS_LABELS } from '../../core/mission-models';
 import { notificationLink } from '../../core/notification-links';
 import { AppNotification, NotificationService } from '../../core/notification.service';
@@ -26,6 +27,7 @@ export class Dashboard implements OnInit {
   protected readonly session = inject(SessionService);
   protected readonly notifications = inject(NotificationService);
 
+  protected readonly count = count;
   protected readonly participationLabels = PARTICIPATION_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly fmt = format;

@@ -3,7 +3,7 @@
 
 @if (mission(); as m) {
   <p class="status-line">
-    Stato: <strong>{{ statusLabels[m.status] }}</strong> &middot; {{ m.participantsCount }} partecipanti
+    Stato: <strong>{{ statusLabels[m.status] }}</strong> &middot; {{ count(m.participantsCount, 'partecipante', 'partecipanti') }}
   </p>
   @if (!m.editable) {
     <p class="alert info" role="status">

@@ -218,4 +218,24 @@ class ProofIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.score").value(30));
     }
+
+    /** "Concludi" o "Abbandona" premuti un attimo dopo la scadenza: si vede l'esito deciso dal server, non un errore. */
+    @Test
+    void closingAfterTheDeadlineReturnsTheOutcomeAlreadyDecided() throws Exception {
+        Setup s = setup("TIMED_SECRET", 10);
+        mvc.perform(proof(s, s.autoId(), s.player().session()).param("text", "Vesuvio")).andExpect(status().isOk());
+        mvc.perform(proof(s, s.photoId(), s.player().session()).file(png())).andExpect(status().isOk());
+        mvc.perform(post("/api/participations/{id}/objectives/{o}/review", s.participationId(), s.photoId())
+                .cookie(s.author().session()).contentType(MediaType.APPLICATION_JSON).content("{\"approved\":true}"))
+                .andExpect(status().isOk());
+        clock.advance(Duration.ofMinutes(11));
+
+        // La prima richiesta applica la scadenza, le altre la trovano gia' applicata.
+        for (String action : new String[]{"complete", "complete", "abandon"}) {
+            mvc.perform(post("/api/participations/{id}/" + action, s.participationId()).cookie(s.player().session()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("COMPLETED"))
+                    .andExpect(jsonPath("$.score").value(30));
+        }
+    }
 }

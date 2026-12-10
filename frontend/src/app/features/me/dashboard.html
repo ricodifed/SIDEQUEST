@@ -55,7 +55,7 @@
         <li>
           <a [routerLink]="['/missions', m.id, 'edit']">{{ m.title }}</a>
           <span class="badge" [attr.data-status]="m.status">{{ statusLabels[m.status] }}</span>
-          <span class="muted small">{{ m.participantsCount }} partecipanti</span>
+          <span class="muted small">{{ count(m.participantsCount, 'partecipante', 'partecipanti') }}</span>
         </li>
       } @empty {
         <li class="muted">Non hai ancora creato missioni. <a routerLink="/missions/new">Creane una</a>.</li>
