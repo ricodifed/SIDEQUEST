@@ -100,9 +100,9 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
-| Unità | JUnit 5 (test parametrizzati) | 191 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 59 | API REST, sicurezza, persistenza, notifiche e stream SSE |
-| Frontend | Vitest | 18 | Gestione errori, validazioni lato client, geolocalizzazione, utilità |
+| Unità | JUnit 5 (test parametrizzati) | 199 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 60 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 26 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
 | End-to-end | Playwright (Chromium) | 18 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend
