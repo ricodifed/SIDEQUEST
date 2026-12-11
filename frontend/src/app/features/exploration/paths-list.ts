@@ -24,7 +24,7 @@ import { SessionService } from '../../core/session.service';
 
     @if (mine().length) {
       <h2>I miei percorsi</h2>
-      <ul class="list" data-testid="my-paths">
+      <ul class="card-list" data-testid="my-paths">
         @for (p of mine(); track p.id) {
           <li class="card row">
             <span class="badge" [attr.data-status]="p.status">{{ statusLabels[p.status] }}</span>
@@ -36,7 +36,7 @@ import { SessionService } from '../../core/session.service';
       <h2>Tutti i percorsi</h2>
     }
 
-    <ul class="list" data-testid="paths-list">
+    <ul class="card-list" data-testid="paths-list">
       @for (p of published(); track p.id) {
         <li class="card path">
           <a [routerLink]="['/paths', p.id]"><strong>{{ p.title }}</strong></a>
@@ -52,7 +52,7 @@ import { SessionService } from '../../core/session.service';
     }
   `,
   styles: `
-    .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; margin: 0 0 1.5rem; }
+    .card-list { margin-bottom: 1.5rem; }
     .row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
     .path p { margin: 0.35rem 0; }
   `,

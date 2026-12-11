@@ -66,11 +66,8 @@ export class ParticipationPage {
       untracked(() => void this.load(id));
     });
     // Una notifica su questa partecipazione (prova revisionata, scadenza...) la ricarica subito.
-    effect(() => {
-      const latest = this.notifications.latest();
-      if (latest?.participationId !== null && String(latest?.participationId) === untracked(() => this.id())) {
-        untracked(() => void this.load(this.id()));
-      }
+    this.notifications.onNew((n) => {
+      if (n.participationId !== null && String(n.participationId) === this.id()) void this.load(this.id());
     });
     const timer = setInterval(() => {
       if (this.isActive()) void this.load(this.id());

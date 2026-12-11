@@ -27,7 +27,7 @@ import {
     }
 
     @if (missions(); as list) {
-      <ul class="mission-list" data-testid="my-missions">
+      <ul class="card-list" data-testid="my-missions">
         @for (m of list; track m.id) {
           <li class="card mission-row" [class.secret]="m.mode === 'TIMED_SECRET'" [class.archived]="m.status === 'ARCHIVED'">
             <div class="main">
@@ -70,7 +70,6 @@ import {
     }
   `,
   styles: `
-        .mission-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
     .mission-row { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; }
     .main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1 1 18rem; }
     .title { overflow-wrap: anywhere; font: 650 1.2rem/1.25 var(--sq-font-display); margin-top: 0.3rem; }

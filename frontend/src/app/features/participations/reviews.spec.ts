@@ -29,4 +29,17 @@ describe('Reviews', () => {
     await settle(fixture);
     expect(page.textContent).toContain('Foto del golfo');
   });
+
+  it('does not reload for a notification received before the page was opened', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(NotificationService).latest.set({
+      id: 1, type: 'PROOF_SUBMITTED', message: '', missionId: 1, participationId: 7, createdAt: '2026-12-10T10:00:00Z', read: false,
+    });
+    const fixture = TestBed.createComponent(Reviews);
+    fixture.detectChanges();
+    http.expectOne('/api/me/reviews').flush([]);
+    await settle(fixture);
+    http.verify();
+  });
 });

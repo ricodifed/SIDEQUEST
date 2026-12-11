@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api-error';
 import { appendPage } from '../../core/models';
@@ -17,7 +17,7 @@ import { AppNotification, NotificationService } from '../../core/notification.se
       }
     </div>
     @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
-    <ul class="list" data-testid="notification-list">
+    <ul class="card-list tight" data-testid="notification-list">
       @for (n of items(); track n.id) {
         <li class="card item" [class.unread]="!n.read">
           <button type="button" class="open" (click)="open(n)">
@@ -38,7 +38,6 @@ import { AppNotification, NotificationService } from '../../core/notification.se
     }
   `,
   styles: `
-        .list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
     .item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
     .item.unread { border-left: 4px solid var(--sq-terra); background: #fffaf1; }
     .item.unread .open > span:first-child { font-weight: 700; }
@@ -60,12 +59,8 @@ export class NotificationsPage implements OnInit {
 
   constructor() {
     // Una notifica arrivata mentre la pagina e' aperta compare subito in cima.
-    effect(() => {
-      const latest = this.notifications.latest();
-      if (latest) {
-        this.items.update((list) => (list.some((n) => n.id === latest.id) ? list : [latest, ...list]));
-      }
-    });
+    this.notifications.onNew((latest) =>
+      this.items.update((list) => (list.some((n) => n.id === latest.id) ? list : [latest, ...list])));
   }
 
   ngOnInit(): void {

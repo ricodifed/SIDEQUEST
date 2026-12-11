@@ -17,7 +17,7 @@ import { format } from '../../shared/countdown';
       <p class="alert error" role="alert">{{ error() }}</p>
     }
     @if (items(); as list) {
-      <ul class="list" data-testid="my-participations">
+      <ul class="card-list" data-testid="my-participations">
         @for (p of list; track p.id) {
           <li class="card row" [class.secret]="p.mode === 'TIMED_SECRET'">
             <div class="main">
@@ -41,7 +41,6 @@ import { format } from '../../shared/countdown';
     }
   `,
   styles: `
-    .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
     .row.secret { border-left: 4px dashed var(--sq-ink); }
     .title { font: 650 1.2rem/1.25 var(--sq-font-display); text-decoration: none; }
     .title:hover { text-decoration: underline; }

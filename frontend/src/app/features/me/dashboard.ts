@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
@@ -45,11 +45,7 @@ export class Dashboard implements OnInit {
 
   constructor() {
     // Una notifica nuova puo' cambiare lo stato di partecipazioni e missioni: si ricarica.
-    effect(() => {
-      if (this.notifications.latest()) {
-        void this.load();
-      }
-    });
+    this.notifications.onNew(() => void this.load());
   }
 
   ngOnInit(): void {

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/api-error';
@@ -31,7 +31,7 @@ interface PendingReview {
     <p class="muted">Le prove inviate per gli obiettivi "approvati dall'autore" delle tue missioni.</p>
     @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
     @if (items(); as list) {
-      <ul class="list" data-testid="review-list">
+      <ul class="card-list" data-testid="review-list">
         @for (r of list; track r.participationId + '-' + r.objectiveId) {
           <li class="card">
             <div class="muted small">
@@ -57,7 +57,6 @@ interface PendingReview {
     }
   `,
   styles: `
-    .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
     h2 { font-size: 1.25rem; margin: 0.4rem 0 0.6rem; }
   `,
 })
@@ -69,9 +68,8 @@ export class Reviews implements OnInit {
 
   constructor() {
     // Una prova arrivata mentre la pagina e' aperta compare subito: il clic sulla notifica porta proprio qui.
-    const notifications = inject(NotificationService);
-    effect(() => {
-      if (notifications.latest()?.type === 'PROOF_SUBMITTED') void this.load();
+    inject(NotificationService).onNew((n) => {
+      if (n.type === 'PROOF_SUBMITTED') void this.load();
     });
   }
 

@@ -23,7 +23,7 @@ import { SessionService } from '../../core/session.service';
     }
 
     @if (page(); as p) {
-      <ul class="user-list" data-testid="admin-user-list">
+      <ul class="card-list tight" data-testid="admin-user-list">
         @for (u of p.items; track u.id) {
           <li class="card user-row" [class.disabled]="!u.enabled">
             <div class="who">
@@ -59,7 +59,6 @@ import { SessionService } from '../../core/session.service';
   styles: `
     .toolbar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .toolbar input { flex: 1; }
-    .user-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
     .user-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
     .user-row.disabled { background: var(--sq-surface-sunk); box-shadow: none; border-style: dashed; }
     .user-row.disabled strong { text-decoration: line-through; text-decoration-color: var(--sq-danger); }
