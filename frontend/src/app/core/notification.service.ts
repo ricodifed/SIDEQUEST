@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { EffectRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { PageResponse } from './models';
 import { SessionService } from './session.service';
@@ -55,6 +55,19 @@ export class NotificationService {
       const id = userId();
       this.disconnect();
       if (id !== undefined) this.connect();
+    });
+  }
+
+  /**
+   * Esegue action a ogni notifica che arriva da ora in poi; quella gia' ricevuta prima di aprire la pagina non
+   * conta, altrimenti la pagina si ricaricherebbe due volte appena aperta. Va chiamato in un costruttore: l'effetto
+   * termina con il componente.
+   */
+  onNew(action: (notification: AppNotification) => void): EffectRef {
+    const before = untracked(this.latest);
+    return effect(() => {
+      const notification = this.latest();
+      if (notification && notification !== before) untracked(() => action(notification));
     });
   }
 

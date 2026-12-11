@@ -92,7 +92,7 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 
 **Ultimo risultato dei test (10 dicembre 2026):** tutti verdi.
 - Back-end: 277 (207 unità + 70 integrazione).
-- Front-end: 40 Vitest.
+- Front-end: 41 Vitest.
 - E2E: 19 Playwright.
 
 ## 4. Stato dei requisiti
