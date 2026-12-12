@@ -13,7 +13,7 @@ Progetto integrato di Tecnologie Web e Ingegneria del Software, Università di N
   - Area amministrativa (solo ADMIN): ricerca utenti, cambio ruolo (USER, ADMIN), disabilitazione degli account. Ruolo e abilitazione valgono subito, anche per le sessioni già aperte.
   - Errori delle API in formato Problem Details (RFC 7807), con un codice stabile e gli errori per campo.
 - **R02 – Creazione e pubblicazione missioni**
-  - Editor con titolo, presentazione, categoria, modalità ordinaria o segreta a tempo (durata 1–1440 minuti), condizioni, luogo facoltativo scelto su mappa Leaflet/OpenStreetMap e da 1 a 20 obiettivi.
+  - Editor con titolo, presentazione, categoria, modalità ordinaria o segreta a tempo (durata 1–1440 minuti), condizioni, luogo facoltativo scelto su mappa Leaflet/OpenStreetMap (con un clic o cercando l'indirizzo: Invio o "Cerca sulla mappa", ricerca Nominatim fatta dal server) e da 1 a 20 obiettivi.
   - Ogni obiettivo ha punti, obbligatorietà e tipo di verifica: risposta automatica (con risposta attesa, mai mostrata ai partecipanti) o approvazione dell'autore.
   - Ciclo di vita bozza → pubblicata → archiviata. La modifica è bloccata appena qualcuno accetta la missione.
   - Pagina "Le mie missioni" con stato, numero di partecipanti e azioni.
@@ -100,9 +100,9 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
-| Unità | JUnit 5 (test parametrizzati) | 207 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 70 | API REST, sicurezza, persistenza, notifiche e stream SSE |
-| Frontend | Vitest | 43 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
+| Unità | JUnit 5 (test parametrizzati) | 212 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 72 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 45 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
 | End-to-end | Playwright (Chromium) | 19 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend

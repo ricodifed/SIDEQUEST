@@ -67,6 +67,11 @@ export class LocationPicker implements OnDestroy {
     this.showMarker(start);
   }
 
+  /** Inquadra da vicino un luogo trovato per indirizzo. */
+  focus(value: GeoLocation): void {
+    this.map?.setView([value.latitude, value.longitude], 16);
+  }
+
   private showMarker(value: GeoLocation | null): void {
     if (!this.map) {
       return;
@@ -74,7 +79,10 @@ export class LocationPicker implements OnDestroy {
     this.marker?.remove();
     this.marker = undefined;
     if (value) {
-      this.marker = L.circleMarker([value.latitude, value.longitude], {
+      // Un luogo cercato per indirizzo puo' stare fuori dall'area visibile: la mappa ci si sposta.
+      const point = L.latLng(value.latitude, value.longitude);
+      if (!this.map.getBounds().contains(point)) this.map.setView(point, 16);
+      this.marker = L.circleMarker(point, {
         radius: 10,
         color: '#1b2a41',
         weight: 3,
