@@ -95,14 +95,28 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 | Sfida creativa: un haiku sulla città | marco.russo | Ordinaria | – (solo approvazione) |
 | Bozza: caccia al tesoro al Vomero | giulia.esposito | Ordinaria, in bozza | – |
 
+Le missioni risultano già svolte da altri utenti, con tutti gli esiti (create se il database non ha ancora partecipazioni, negli ultimi giorni):
+
+| Partecipante | Missione | Esito |
+|---|---|---|
+| anna.romano | L'enigma di Castel dell'Ovo | Completata, 40 punti |
+| marco.russo | I murales dei Quartieri Spagnoli | Completata, 50 punti (foto approvata da Giulia) |
+| giulia.esposito | Sfida creativa: un haiku sulla città | Completata, 25 punti (approvata da Marco) |
+| anna.romano | I murales dei Quartieri Spagnoli | Abbandonata dopo una risposta sbagliata |
+| anna.romano | Tramonto segreto sul lungomare | Scaduta: fatto solo l'obiettivo facoltativo |
+| giulia.esposito | Tre tappe nel centro storico | Scaduta: seconda tappa sbagliata |
+| anna.romano | Sfida creativa: un haiku sulla città | In corso: l'haiku aspetta la revisione di Marco ("Prove da revisionare") |
+
+Chi ha già partecipato non può modificare la missione: per provare la modifica c'è la bozza di Giulia.
+
 
 ## Test
 
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
 | Unità | JUnit 5 (test parametrizzati) | 212 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 72 | API REST, sicurezza, persistenza, notifiche e stream SSE |
-| Frontend | Vitest | 46 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 74 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 47 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
 | End-to-end | Playwright (Chromium) | 19 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend

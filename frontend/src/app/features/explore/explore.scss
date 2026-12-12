@@ -61,11 +61,11 @@
   font-weight: 600;
 }
 
+// Ha anche la classe link-reset, che la spinge a destra; "Azzera filtri" le sta accanto.
 .near-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  margin-left: auto;
+  gap: 6px;
 }
 
 .near-link + .link-reset {

@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { ConfirmDialog, ConfirmService } from './confirm-dialog';
 
 describe('ConfirmDialog', () => {
   function setup() {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'altra', children: [] }])] });
     const fixture = TestBed.createComponent(ConfirmDialog);
     fixture.detectChanges();
     return { fixture, confirm: TestBed.inject(ConfirmService), page: fixture.nativeElement as HTMLElement };
@@ -30,5 +32,13 @@ describe('ConfirmDialog', () => {
     const first = confirm.ask('Prima?', { confirmLabel: 'Si' });
     void confirm.ask('Seconda?', { confirmLabel: 'Si' });
     expect(await first).toBe(false);
+  });
+
+  it('answers no when the user leaves the page with the question still open', async () => {
+    const { confirm } = setup();
+    const pending = confirm.ask('Abbandonare la missione?', { confirmLabel: 'Abbandona', danger: true });
+    await TestBed.inject(Router).navigateByUrl('/altra');
+    expect(await pending).toBe(false);
+    expect(confirm.request()).toBeNull();
   });
 });

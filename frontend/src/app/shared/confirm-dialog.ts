@@ -1,4 +1,7 @@
 import { Component, ElementRef, Injectable, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
 interface ConfirmRequest {
   message: string;
@@ -58,6 +61,13 @@ export class ConfirmDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   constructor() {
+    // Cambiando pagina (per esempio con "indietro") la domanda perde senso: vale come "Annulla", altrimenti
+    // confermando dalla pagina nuova si eseguirebbe l'azione di quella precedente.
+    inject(Router).events
+      .pipe(filter((e) => e instanceof NavigationStart), takeUntilDestroyed())
+      .subscribe(() => {
+        if (this.confirm.request()) this.confirm.answer(false);
+      });
     effect(() => {
       const dialog = this.dialog().nativeElement;
       const open = this.confirm.request() !== null;
