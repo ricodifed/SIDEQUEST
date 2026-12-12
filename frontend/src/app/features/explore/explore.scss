@@ -61,6 +61,17 @@
   font-weight: 600;
 }
 
+.near-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.near-link + .link-reset {
+  margin-left: 0;
+}
+
 .link-reset {
   background: none;
   border: 0;
@@ -72,7 +83,6 @@
   font-weight: 700;
   cursor: pointer;
   min-height: 44px;
-  margin-left: auto;
 }
 
 .view-switch {
