@@ -5,11 +5,12 @@ import { AppStatus } from './core/app-status.service';
 import { NotificationService } from './core/notification.service';
 import { SessionService } from './core/session.service';
 import { ConfirmDialog } from './shared/confirm-dialog';
+import { AccountMenu } from './shared/account-menu';
 import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts, ConfirmDialog],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts, ConfirmDialog, AccountMenu],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -42,10 +43,5 @@ export class App {
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);
-  }
-
-  protected async logout(): Promise<void> {
-    await this.session.logout();
-    await this.router.navigateByUrl('/');
   }
 }

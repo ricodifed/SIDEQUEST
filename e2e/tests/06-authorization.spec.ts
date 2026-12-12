@@ -37,7 +37,7 @@ test.describe('Controlli autorizzativi (casi negativi)', () => {
     const user = await registerUser();
     const page = await pageAs(browser, user);
     await page.goto('/me');
-    await expect(page.getByTestId('nav-profile')).toHaveText(user.nickname);
+    await expect(page.getByTestId('nav-account')).toHaveText(user.nickname);
 
     const adminPage = await pageAs(browser, admin);
     await adminPage.goto('/admin/users');

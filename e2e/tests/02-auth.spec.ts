@@ -29,9 +29,15 @@ test.describe('R01 - account e accesso', () => {
     await page.getByTestId('register-confirm').fill(PASSWORD);
     await page.getByTestId('register-submit').click();
 
-    await expect(page.getByTestId('nav-profile')).toHaveText(nickname);
+    await expect(page.getByTestId('nav-account')).toHaveText(nickname);
     // Il token e' in un cookie HttpOnly: JavaScript non lo vede.
     expect(await page.evaluate(() => document.cookie)).not.toContain('SQ_SESSION');
+
+    // Profilo ed Esci stanno nel menu dell'account, che si apre al clic sul nickname.
+    await expect(page.getByTestId('nav-logout')).toHaveCount(0);
+    await page.getByTestId('nav-account').click();
+    await page.getByTestId('nav-logout').click();
+    await expect(page.getByTestId('nav-login')).toBeVisible();
   });
 
   test('una pagina protetta porta al login, che rifiuta la password sbagliata e poi riporta alla pagina', async ({ page }) => {

@@ -29,8 +29,11 @@
           <span class="count" data-testid="unread-count">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span>
         }
       </a>
-      <a routerLink="/profile" routerLinkActive="active" data-testid="nav-profile">{{ user.nickname }}</a>
-      <button type="button" class="link-button" (click)="logout()" data-testid="nav-logout">Esci</button>
+      <a routerLink="/missions/new" class="cta" data-testid="nav-create">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Crea missione
+      </a>
+      <app-account-menu [nickname]="user.nickname" />
     } @else {
       <a routerLink="/login" routerLinkActive="active" data-testid="nav-login">Accedi</a>
       <a routerLink="/register" routerLinkActive="active" class="cta">Registrati</a>
