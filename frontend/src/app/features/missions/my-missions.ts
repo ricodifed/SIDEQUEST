@@ -12,6 +12,7 @@ import {
   MODE_LABELS,
   STATUS_LABELS,
 } from '../../core/mission-models';
+import { ConfirmService } from '../../shared/confirm-dialog';
 
 @Component({
   selector: 'app-my-missions',
@@ -80,6 +81,7 @@ import {
 })
 export class MyMissions implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly confirm = inject(ConfirmService);
 
   protected readonly count = count;
   protected readonly statusLabels = STATUS_LABELS;
@@ -97,11 +99,11 @@ export class MyMissions implements OnInit {
     return this.act(m, 'publish');
   }
 
-  protected archive(m: AuthorMissionSummary): Promise<void> {
-    if (!confirm(`Archiviare "${m.title}"? Non sara' piu' visibile nel catalogo.`)) {
-      return Promise.resolve();
+  protected async archive(m: AuthorMissionSummary): Promise<void> {
+    if (await this.confirm.ask(`Archiviare "${m.title}"? Non sara' piu' visibile nel catalogo.`,
+      { confirmLabel: 'Archivia', danger: true })) {
+      await this.act(m, 'archive');
     }
-    return this.act(m, 'archive');
   }
 
   private async act(m: AuthorMissionSummary, action: 'publish' | 'archive'): Promise<void> {

@@ -8,6 +8,7 @@ import { count } from '../../core/count';
 import { AVAILABILITY_LABELS, MapPoint, MissionDetail as Detail, toMapPoints } from '../../core/explore-models';
 import { CATEGORY_LABELS, MODE_LABELS } from '../../core/mission-models';
 import { SessionService } from '../../core/session.service';
+import { ConfirmService } from '../../shared/confirm-dialog';
 import { MissionsMap } from '../../shared/missions-map';
 
 @Component({
@@ -59,6 +60,7 @@ export class MissionDetail {
   protected readonly availabilityLabels = AVAILABILITY_LABELS;
 
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
 
   protected readonly mission = signal<Detail | null>(null);
   protected readonly accepting = signal(false);
@@ -78,8 +80,9 @@ export class MissionDetail {
   }
 
   protected async accept(m: Detail): Promise<void> {
-    if (m.mode === 'TIMED_SECRET'
-        && !confirm(`Il conto alla rovescia di ${count(m.durationMinutes ?? 0, 'minuto', 'minuti')} parte subito e non si puo' fermare. Accetti?`)) {
+    if (m.mode === 'TIMED_SECRET' && !(await this.confirm.ask(
+      `Il conto alla rovescia di ${count(m.durationMinutes ?? 0, 'minuto', 'minuti')} parte subito e non si puo' fermare. Accetti?`,
+      { confirmLabel: 'Accetta e avvia il timer' }))) {
       return;
     }
     this.accepting.set(true);

@@ -6,6 +6,7 @@ import { toApiError } from '../../core/api-error';
 import { PATH_STATUS_LABELS, PathDetail as Detail, STEP_STATE_LABELS } from '../../core/exploration-models';
 import { CATEGORY_LABELS } from '../../core/mission-models';
 import { SessionService } from '../../core/session.service';
+import { ConfirmService } from '../../shared/confirm-dialog';
 
 /** Dettaglio di un percorso (R19): ordine delle tappe, progresso complessivo e tappe sbloccate. */
 @Component({
@@ -109,6 +110,7 @@ import { SessionService } from '../../core/session.service';
 export class PathDetail {
   private readonly http = inject(HttpClient);
   protected readonly session = inject(SessionService);
+  private readonly confirm = inject(ConfirmService);
 
   readonly id = input.required<string>();
 
@@ -127,7 +129,8 @@ export class PathDetail {
   }
 
   protected async act(action: 'publish' | 'archive'): Promise<void> {
-    if (action === 'archive' && !confirm('Archiviare il percorso? Non sara\' piu\' visibile agli altri.')) return;
+    if (action === 'archive' && !(await this.confirm.ask('Archiviare il percorso? Non sara\' piu\' visibile agli altri.',
+      { confirmLabel: 'Archivia', danger: true }))) return;
     this.busy.set(true);
     this.error.set(null);
     try {

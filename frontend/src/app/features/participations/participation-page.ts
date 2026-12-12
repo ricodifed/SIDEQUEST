@@ -14,6 +14,7 @@ import {
 } from '../../core/participation-models';
 import { NotificationService } from '../../core/notification.service';
 import { SessionService } from '../../core/session.service';
+import { ConfirmService } from '../../shared/confirm-dialog';
 import { Countdown } from '../../shared/countdown';
 import { ProofForm } from '../../shared/proof-form';
 import { ReviewActions } from '../../shared/review-actions';
@@ -31,6 +32,7 @@ export class ParticipationPage {
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionService);
   private readonly notifications = inject(NotificationService);
+  private readonly confirm = inject(ConfirmService);
 
   readonly id = input.required<string>();
 
@@ -92,7 +94,9 @@ export class ParticipationPage {
   }
 
   protected async abandon(): Promise<void> {
-    if (confirm('Abbandonare la missione? Non riceverai punti.')) await this.close('abandon');
+    if (await this.confirm.ask('Abbandonare la missione? Non riceverai punti.', { confirmLabel: 'Abbandona', danger: true })) {
+      await this.close('abandon');
+    }
   }
 
   private async close(action: 'complete' | 'abandon'): Promise<void> {

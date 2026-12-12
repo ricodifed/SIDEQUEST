@@ -6,6 +6,7 @@ import { Profile } from '../../core/models';
 import { NotificationService } from '../../core/notification.service';
 import { ParticipationStatus, ParticipationView } from '../../core/participation-models';
 import { SessionService } from '../../core/session.service';
+import { ConfirmService } from '../../shared/confirm-dialog';
 import { settle } from '../../testing/settle';
 import { ParticipationPage } from './participation-page';
 
@@ -50,8 +51,8 @@ describe('ParticipationPage', () => {
   });
 
   it('ignores a reading that started before an action and arrives after it', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const page = await render(PLAYER_ID, 'IN_PROGRESS');
+    vi.spyOn(TestBed.inject(ConfirmService), 'ask').mockResolvedValue(true);
     const http = TestBed.inject(HttpTestingController);
     // Una notifica fa rileggere la pagina; intanto il partecipante abbandona.
     TestBed.inject(NotificationService).latest.set({ id: 1, type: 'PROOF_VERIFIED', message: '', missionId: 1,

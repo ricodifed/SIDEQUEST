@@ -38,8 +38,9 @@ test.describe('R04/R05 - partecipazione', () => {
     const page = await pageAs(browser, player);
 
     await page.goto(`/missions/${id}`);
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByTestId('accept-mission').click();
+    // Conferma nella finestra dell'app: il timer parte solo da qui.
+    await page.getByTestId('confirm-ok').click();
     await expect(page).toHaveURL(/\/participations\/\d+$/);
     // Gli obiettivi si svelano solo ora.
     await expect(page.getByTestId('participation-objectives')).toContainText('Il vulcano');
@@ -70,8 +71,8 @@ test.describe('R04/R05 - partecipazione', () => {
 
     await page.goto(`/missions/${id}`);
     await page.getByTestId('accept-mission').click();
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByTestId('abandon').click();
+    await page.getByTestId('confirm-ok').click();
 
     await expect(page.getByTestId('participation-status')).toHaveText('Abbandonata');
     await expect(page.getByTestId('abandon')).toHaveCount(0);
