@@ -24,6 +24,11 @@ spring:
     # L'interfaccia e' in italiano: i messaggi di validazione non seguono la lingua del browser.
     locale: it
     locale-resolver: fixed
+  http:
+    client:
+      # Ricerca dei luoghi (Nominatim): se il servizio non risponde in fretta si rinuncia invece di bloccare.
+      connect-timeout: 3s
+      read-timeout: 5s
   servlet:
     multipart:
       max-file-size: 5MB
@@ -65,3 +70,7 @@ sidequest:
   participations:
     # Ogni quanto il job chiude le partecipazioni scadute (le letture le chiudono comunque subito).
     deadline-check-ms: ${DEADLINE_CHECK_MS:30000}
+  geocoding:
+    # Ricerca degli indirizzi (Nominatim, OpenStreetMap). La policy d'uso chiede un User-Agent che identifichi l'app.
+    url: ${GEOCODING_URL:https://nominatim.openstreetmap.org}
+    user-agent: ${GEOCODING_USER_AGENT:SideQuest/1.0 (progetto universitario, demo)}

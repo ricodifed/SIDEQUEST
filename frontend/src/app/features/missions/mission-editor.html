@@ -75,10 +75,14 @@
 
     <section class="card">
       <h2>Luogo <span class="muted small">(facoltativo, puo' essere simulato)</span></h2>
-      <label class="field">
+      <label class="field place-field">
         <span>Nome del luogo</span>
-        <input type="text" formControlName="placeName" maxlength="120" />
+        <input type="text" formControlName="placeName" maxlength="120" data-testid="mission-place-name"
+               (keydown.enter)="$event.preventDefault(); placeSearch.search()" />
+        <small class="hint">Scrivi un indirizzo e premi Invio o "Cerca sulla mappa", oppure fai clic direttamente sulla mappa.</small>
       </label>
+      <app-place-search #placeSearch class="place-search" [query]="form.controls.placeName.value"
+                        [disabled]="readOnly()" (picked)="pickPlace($event)" />
       <app-location-picker [value]="location()" [disabled]="readOnly()" (changed)="setLocation($event)" />
     </section>
 

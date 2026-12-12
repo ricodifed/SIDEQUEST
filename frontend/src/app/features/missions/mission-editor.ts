@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -30,6 +30,7 @@ import {
 } from '../../core/mission-models';
 import { INTEGER_HINT, INTEGER_PATTERN, errorMessage } from '../../core/validation';
 import { LocationPicker } from '../../shared/location-picker';
+import { FoundPlace, PlaceSearch } from '../../shared/place-search';
 
 /** Risposta attesa obbligatoria solo per gli obiettivi AUTO (stessa regola di ObjectiveSpec). */
 function answerRequiredForAuto(group: AbstractControl): ValidationErrors | null {
@@ -45,7 +46,7 @@ function atLeastOneMandatory(array: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-mission-editor',
-  imports: [ReactiveFormsModule, RouterLink, LocationPicker],
+  imports: [ReactiveFormsModule, RouterLink, LocationPicker, PlaceSearch],
   templateUrl: './mission-editor.html',
   styleUrl: './mission-editor.scss',
 })
@@ -72,6 +73,8 @@ export class MissionEditor implements OnInit {
 
   /** Id della missione appena creata: se la pubblicazione fallisce, il salvataggio successivo la aggiorna. */
   private readonly createdId = signal<number | null>(null);
+
+  private readonly picker = viewChild(LocationPicker);
 
   protected readonly isNew = computed(() => !this.id() && this.createdId() === null);
   protected readonly readOnly = computed(() => this.mission() !== null && !this.mission()!.editable);
@@ -152,6 +155,14 @@ export class MissionEditor implements OnInit {
     const control = this.objectives.at(index);
     this.objectives.removeAt(index);
     this.objectives.insert(target, control);
+  }
+
+  /** Luogo scelto tra i risultati della ricerca: punto sulla mappa e nome breve nel campo. */
+  protected pickPlace(place: FoundPlace): void {
+    this.form.controls.placeName.setValue(place.name);
+    const point = { latitude: place.latitude, longitude: place.longitude };
+    this.setLocation(point);
+    this.picker()?.focus(point);
   }
 
   protected setLocation(value: GeoLocation | null): void {

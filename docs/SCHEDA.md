@@ -34,6 +34,7 @@ Documentazione completa: Swagger UI su `/api/swagger-ui.html`, specifica in `doc
 | Amministrazione | `GET /api/admin/users`, `PATCH /api/admin/users/{id}/role`, `PATCH /api/admin/users/{id}/enabled` | ADMIN |
 | Catalogo (R03) | `GET /api/missions`, `GET /api/missions/map`, `GET /api/missions/{id}` | pubblico (gli obiettivi delle missioni segrete non sono mai inclusi) |
 | Autore (R02) | `POST /api/missions`, `PUT /api/missions/{id}`, `POST /api/missions/{id}/publish`, `POST /api/missions/{id}/archive`, `GET /api/missions/{id}/manage`, `GET /api/me/missions` | autore (archiviazione anche ADMIN) |
+| Luoghi (R02) | `GET /api/places/search?q` (indirizzo → coordinate, tramite Nominatim di OpenStreetMap) | autenticato |
 | Partecipazione (R04) | `POST /api/missions/{id}/participations`, `GET /api/participations/{id}`, `POST /api/participations/{id}/abandon`, `GET /api/me/participations` | partecipante (lettura anche autore) |
 | Prove (R05) | `POST /api/participations/{id}/objectives/{o}/proof` (multipart), `POST .../review`, `POST /api/participations/{id}/complete`, `GET .../image`, `GET /api/me/reviews` | partecipante / autore |
 | Percorsi (R19) | `GET /api/paths`, `GET /api/paths/{id}` (con progresso di chi guarda), `POST /api/paths`, `PUT /api/paths/{id}`, `POST /api/paths/{id}/publish`, `POST /api/paths/{id}/archive`, `GET /api/me/paths` | lettura pubblica, composizione autenticata |

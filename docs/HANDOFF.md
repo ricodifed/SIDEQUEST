@@ -90,9 +90,9 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 | `anna.romano@sidequest.test` | USER |
 | `luca.ferrari@sidequest.test` | ADMIN |
 
-**Ultimo risultato dei test (10 dicembre 2026):** tutti verdi.
-- Back-end: 277 (207 unità + 70 integrazione).
-- Front-end: 43 Vitest.
+**Ultimo risultato dei test (12 dicembre 2026):** tutti verdi.
+- Back-end: 284 (212 unità + 72 integrazione).
+- Front-end: 45 Vitest.
 - E2E: 19 Playwright.
 
 ## 4. Stato dei requisiti
@@ -115,7 +115,7 @@ Tutti i requisiti sono **realizzati e coperti da test**. I numeri E2E corrispond
 | Requisito | Stato | Prove |
 |---|---|---|
 | SPA responsive, tutti i flussi su mobile | fatto | Angular; breakpoint documentati in ASSUNZIONI U1; E2E 15 (`07-mobile`, 375 px) |
-| Back-end con framework e API documentate | fatto | Spring Boot; springdoc su `/api/swagger-ui.html`; `docs/api/openapi.json` (36 path) |
+| Back-end con framework e API documentate | fatto | Spring Boot; springdoc su `/api/swagger-ui.html`; `docs/api/openapi.json` (37 path) |
 | Autenticazione e autorizzazione lato server | fatto | `SecurityConfig` + controlli nei service (ASSUNZIONI S12); E2E 12, 13, 14, 16 |
 | Persistenza lato server | fatto | PostgreSQL + Flyway (schema unico `V1__create_schema.sql`); `DomainPersistenceIntegrationTest` |
 | Timer autorevole lato server, obiettivi non inviati prima del consentito | fatto | `TimerCalculatorTest`, `ParticipationIntegrationTest`; E2E 2 (risposta HTTP senza obiettivi) e 8 |
