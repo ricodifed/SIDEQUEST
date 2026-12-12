@@ -91,8 +91,8 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 | `luca.ferrari@sidequest.test` | ADMIN |
 
 **Ultimo risultato dei test (12 dicembre 2026):** tutti verdi.
-- Back-end: 284 (212 unità + 72 integrazione).
-- Front-end: 46 Vitest.
+- Back-end: 286 (212 unità + 74 integrazione).
+- Front-end: 47 Vitest.
 - E2E: 19 Playwright.
 
 ## 4. Stato dei requisiti
