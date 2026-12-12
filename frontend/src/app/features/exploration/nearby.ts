@@ -20,7 +20,7 @@ export function geolocationErrorMessage(code: number | 'unsupported'): string {
     case 'unsupported':
       return 'Il browser non supporta la geolocalizzazione.' + fallback;
     case 1:
-      return 'Permesso di localizzazione negato.' + fallback;
+      return 'Permesso di localizzazione negato: puoi consentirlo dalle impostazioni del sito nel browser.' + fallback;
     case 3:
       return 'La posizione non e\' arrivata in tempo.' + fallback;
     default:
@@ -50,7 +50,8 @@ export function geolocationErrorMessage(code: number | 'unsupported'): string {
           @for (r of radiusOptions; track r) { <option [ngValue]="r">{{ r }} km</option> }
         </select>
       </label>
-      <p class="status" role="status" aria-live="polite" data-testid="nearby-status">{{ status() }}</p>
+      <p class="status" [class.alert]="!!geoError()" [class.info]="!!geoError()" role="status" aria-live="polite"
+         data-testid="nearby-status">{{ status() }}</p>
     </section>
 
     @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
@@ -91,6 +92,7 @@ export function geolocationErrorMessage(code: number | 'unsupported'): string {
     .inline-field { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
     .inline-field select { width: auto; }
     .status { margin: 0; flex-basis: 100%; color: var(--sq-muted); }
+    .status.alert { color: var(--sq-ink); }
     .layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
     .nearby-map { height: 460px; position: sticky; top: 5rem; }
     .results { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }

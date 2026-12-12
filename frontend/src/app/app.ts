@@ -4,11 +4,12 @@ import { filter } from 'rxjs';
 import { AppStatus } from './core/app-status.service';
 import { NotificationService } from './core/notification.service';
 import { SessionService } from './core/session.service';
+import { ConfirmDialog } from './shared/confirm-dialog';
 import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts, ConfirmDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

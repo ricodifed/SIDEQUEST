@@ -41,6 +41,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | D34 | Le notifiche nascono da eventi di dominio registrati dagli aggregati (`ParticipationEvent`, `MissionEvent`) e ascoltati dal modulo notifiche dopo il commit. | I moduli del nucleo non conoscono le notifiche; pacchetti futuri (classifiche, badge) potranno ascoltare gli stessi eventi. Se l'operazione fallisce, nessuna notifica parte. |
 | D35 | Ogni notifica viene prima salvata e poi inviata via SSE alle connessioni aperte del destinatario (piu' schede o dispositivi). Il client usa l'`EventSource` nativo; a ogni (ri)connessione ricarica il conteggio delle non lette. Un commento SSE ogni 25 secondi tiene viva la connessione, e la connessione scade dopo 30 minuti (il browser si riconnette da solo). | Notifiche senza refresh (R06) che restano consultabili; nessuna notifica persa durante una disconnessione. |
 | D36 | Una notifica e' visibile e modificabile solo dal destinatario; per gli altri risponde 404. | Non rivela l'esistenza di notifiche altrui. |
+| D37 | Categorie: Esplorazione, Enigma, Cultura, Fotografia e Creativa sono i tipi di missione citati dalla traccia (A.1); Sport e Altro sono aggiunti per le missioni che non rientrano nei primi cinque. | La traccia elenca esempi, non un elenco chiuso; "Altro" evita di forzare una missione in una categoria sbagliata. |
 | D16 | Il vincolo D3 e' garantito anche dal database con un indice unico parziale sulle partecipazioni attive. | Due richieste di accettazione simultanee non possono creare due partecipazioni attive. |
 
 ## Sicurezza e architettura
@@ -87,6 +88,7 @@ Ogni voce riporta la decisione e il motivo. Il file si aggiorna a ogni fase.
 | U2 | Banner quando il browser e' offline (`navigator.onLine` ed eventi `online`/`offline`); gli errori di rete delle richieste mostrano "Impossibile contattare il server". | Gestione degli errori di rete visibile all'utente. |
 | U3 | Errori JavaScript imprevisti: messaggio generico all'utente e dettaglio in console. Se dopo un aggiornamento la scheda chiede file non piu' esistenti, la pagina si ricarica da sola (al massimo una volta al minuto). | Nessuna interfaccia bloccata senza spiegazioni. |
 | U5 | Identita' visiva: blu notte e terracotta, motivo a linee topografiche, missioni segrete su superficie scura, cronometro come elemento distintivo; tipografia sans-serif (Manrope) e JetBrains Mono per le cifre, font self-hosted per rispettare la CSP; badge a pillola e pulsanti piatti. | Riconoscibile ma moderna; nessuna risorsa esterna. |
+| U6 | Le azioni che non si possono annullare (accettare una missione segreta, abbandonare, archiviare) chiedono conferma in una finestra dell'app, non con `window.confirm()`. | Stesso stile su desktop e mobile; alcuni browser integrati in altre applicazioni chiudono da soli la finestra del browser rispondendo "Annulla", rendendo l'azione impossibile. |
 | U4 | Indirizzi inesistenti mostrano una pagina "non trovata" invece di reindirizzare in silenzio. | L'utente capisce che il link e' sbagliato. |
 
 ## Pacchetto E – Esplorazione avanzata (R19, R20)
