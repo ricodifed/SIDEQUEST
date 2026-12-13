@@ -1,0 +1,46 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\input{seqstile}
+\begin{document}
+\begin{tikzpicture}
+  \actorobj{U}{0}{Utente}
+  \obj{FE}{2.9}{:Nearby\\\scriptsize(Angular)}
+  \obj{G}{5.8}{:Geolocation\\API (browser)}
+  \obj{C}{8.7}{:Nearby\\Controller}
+  \obj{S}{11.6}{:NearbyService}
+  \obj{GD}{14.5}{GeoDistance}
+  \obj{MR}{17.4}{:Mission\\Repository}
+  \obj{ES}{20.3}{:ExploreService}
+
+  \call{U}{FE}{-1.3}{1: apre «Vicino a me»}
+  \frag{-0.7}{7.6}{-1.8}{-7.0}{alt}{[«Usa la mia posizione»]}
+  \call{U}{FE}{-2.5}{2: preme il pulsante}
+  \call{FE}{G}{-3.0}{3: getCurrentPosition()}
+  \ret{G}{U}{-3.5}{4: richiesta di permesso}
+  \frag{-0.5}{7.4}{-3.9}{-5.9}{alt}{[permesso concesso]}
+  \ret{G}{FE}{-4.5}{5: lat, lng}
+  \fragelse{-0.5}{7.4}{-4.8}{[negato, timeout o API assente]}
+  \ret{G}{FE}{-5.3}{6: errore}
+  \ret{FE}{U}{-5.7}{7: messaggio: scegli un punto}
+  \fragelse{-0.7}{7.6}{-6.1}{[scelta manuale]}
+  \call{U}{FE}{-6.6}{8: clic sulla mappa}
+  \call{U}{FE}{-7.6}{9: raggio (0,1–50 km)}
+
+  \call{FE}{C}{-8.3}{10: GET /api/missions/nearby?lat\&lng\&radiusKm}
+  \self{C}{-8.6}{11: validazione dei parametri\\\quad (400 se fuori intervallo)}
+  \call{C}{S}{-9.6}{12: nearby(viewer, lat, lng, radiusKm)}
+  \call{S}{GD}{-10.2}{13: boundingBox(lat, lng, radiusKm)}
+  \ret{GD}{S}{-10.7}{14: rettangolo lat/lng}
+  \call{S}{MR}{-11.3}{15: findAll(PUBLISHED e dentro il rettangolo)}
+  \ret{MR}{S}{-11.8}{16: candidati (al più 1000)}
+  \frag{10.4}{16.0}{-12.1}{-13.3}{loop}{[per ogni candidato]}
+  \call{S}{GD}{-12.8}{17: haversineKm(...)}
+  \self{S}{-13.6}{18: distanza $\leq$ raggio, ordine per\\\quad distanza e id, max 50}
+  \call{S}{ES}{-14.5}{19: cards(viewer, missioni)}
+  \ret{ES}{S}{-15.1}{20: schede (disponibilità per chi guarda;\\segrete solo con la presentazione)}
+  \ret{S}{C}{-15.8}{21: NearbyResult}
+  \ret{C}{FE}{-16.3}{22: 200 OK}
+  \ret{FE}{U}{-16.8}{23: elenco con distanza e indicatori sulla mappa}
+  \lifelines{-17.2}{U,FE,G,C,S,GD,MR,ES}
+\end{tikzpicture}
+\end{document}

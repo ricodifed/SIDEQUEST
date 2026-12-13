@@ -1,0 +1,50 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\input{seqstile}
+\begin{document}
+\begin{tikzpicture}
+  \actorobj{U}{0}{Partecipante}
+  \obj{FE}{2.7}{:Participation\\Page (Angular)}
+  \obj{C}{5.4}{:ProofController}
+  \obj{S}{8.1}{:ProofService}
+  \obj{D}{10.8}{:Participation\\Deadlines}
+  \obj{IS}{13.5}{:ImageStorage}
+  \obj{A}{16.2}{:Participation\\Access}
+  \obj{P}{18.9}{p : Participation}
+  \obj{V}{21.6}{:ProofVerifiers}
+
+  \call{U}{FE}{-1.3}{1: risposta e/o immagine,\\«Invia prova»}
+  \call{FE}{C}{-2.1}{2: POST .../objectives/\{o\}/proof\\(multipart)}
+  \call{C}{S}{-2.8}{3: submit(actor, id, o, text, image)}
+  \call{S}{D}{-3.4}{4: closeIfDue(id, now)}
+  \snote{11.2}{-3.15}{46mm}{transazione separata: se il tempo è finito salva subito l'esito della scadenza (D31)}
+
+  \frag{7.0}{15.2}{-4.6}{-6.4}{opt}{[immagine presente]}
+  \call{S}{IS}{-5.2}{5: store(image)}
+  \self{IS}{-5.4}{6: formato dai primi byte,\\\quad nome UUID}
+  \ret{IS}{S}{-6.1}{7: storedName}
+
+  \call{S}{A}{-6.9}{8: ownedBy(actor, id)}
+  \self{A}{-7.1}{9: findByIdForUpdate; 403\\\quad se non è il partecipante}
+  \ret{A}{S}{-7.8}{10: p}
+  \call{S}{P}{-8.4}{11: submitProof(objective, proof, verifiers, now)}
+
+  \frag{-0.7}{23.4}{-9.0}{-17.0}{alt}{[now $\geq$ deadline o partecipazione chiusa]}
+  \ret{P}{S}{-9.7}{12: DomainRuleException(DEADLINE\_PASSED | PARTICIPATION\_CLOSED)}
+  \call{S}{IS}{-10.3}{13: deleteQuietly(storedName)}
+  \ret{S}{FE}{-10.9}{14: 409 Problem Details}
+  \fragelse{-0.7}{23.4}{-11.2}{[in tempo]}
+  \call{P}{V}{-11.8}{15: forType(type).verify(objective, proof)}
+  \frag{17.6}{23.2}{-12.2}{-14.2}{alt}{[AUTO]}
+  \ret{V}{P}{-12.9}{16: VERIFIED | REJECTED}
+  \fragelse{17.6}{23.2}{-13.2}{[REVIEW]}
+  \ret{V}{P}{-13.8}{17: PENDING\_REVIEW}
+  \self{P}{-14.5}{18: ACCEPTED $\rightarrow$ IN\_PROGRESS; se tutti\\\quad verificati $\rightarrow$ COMPLETED (punteggio)}
+  \call{S}{P}{-15.5}{19: saveAndFlush(p) via ParticipationRepository}
+  \call{S}{IS}{-16.1}{20: deleteQuietly(immagine sostituita)}
+  \ret{S}{FE}{-16.6}{21: 200 OK, ParticipationView}
+
+  \ret{FE}{U}{-17.5}{22: esito dell'obiettivo e progressi aggiornati}
+  \lifelines{-17.9}{U,FE,C,S,D,IS,A,P,V}
+\end{tikzpicture}
+\end{document}

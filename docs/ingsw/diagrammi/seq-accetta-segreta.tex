@@ -1,0 +1,51 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\input{seqstile}
+\begin{document}
+\begin{tikzpicture}
+  \actorobj{U}{0}{Partecipante}
+  \obj{FE}{2.7}{:MissionDetail\\\scriptsize(Angular)}
+  \obj{C}{5.4}{:Participation\\Controller}
+  \obj{S}{8.1}{:Participation\\Service}
+  \obj{MR}{10.8}{:Mission\\Repository}
+  \obj{PR}{13.5}{:Participation\\Repository}
+  \obj{P}{16.2}{Participation}
+  \obj{AP}{18.9}{AcceptancePolicy}
+  \obj{NL}{21.6}{:Notification\\Listener}
+
+  \call{U}{FE}{-1.3}{1: apre il dettaglio}
+  \ret{FE}{U}{-1.9}{2: presentazione, durata, n.\ obiettivi\\(obiettivi non presenti nella risposta)}
+  \call{U}{FE}{-2.7}{3: «Accetta la missione»}
+  \ret{FE}{U}{-3.2}{4: conferma: «il tempo parte subito»}
+  \call{U}{FE}{-3.8}{5: conferma}
+  \call{FE}{C}{-4.4}{6: POST /api/missions/\{id\}/participations}
+  \call{C}{S}{-5.0}{7: accept(actor, missionId)}
+  \call{S}{MR}{-5.6}{8: findByIdForUpdate(missionId)}
+  \snote{11.4}{-5.75}{40mm}{blocco della riga: una modifica concorrente della missione aspetta (D10)}
+  \call{S}{PR}{-6.9}{9: findStatusesByMissionAndParticipant(id, actor)}
+  \self{S}{-7.2}{10: now = clock.instant()}
+  \call{S}{P}{-8.1}{11: accept(mission, user, previous, now)}
+  \call{P}{AP}{-8.7}{12: check(mission, userId, previous)}
+
+  \frag{-0.7}{23.2}{-9.3}{-17.0}{alt}{[regola violata]}
+  \ret{AP}{P}{-9.9}{13: DomainRuleException(code)}
+  \ret{P}{S}{-10.4}{14: eccezione}
+  \ret{S}{C}{-10.9}{15: eccezione}
+  \ret{C}{FE}{-11.5}{16: 409 Problem Details (OWN\_MISSION,\\ALREADY\_ACTIVE, SECRET\_ALREADY\_ATTEMPTED, ...)}
+  \ret{FE}{U}{-12.0}{17: messaggio comprensibile}
+  \fragelse{-0.7}{23.2}{-12.3}{[accettazione ammessa]}
+  \self{P}{-12.6}{18: status = ACCEPTED,\\\quad deadline = now + durata}
+  \call{S}{PR}{-13.5}{19: saveAndFlush(participation)}
+  \snote{13.9}{-13.65}{44mm}{indice unico parziale sulle partecipazioni attive: un doppio invio simultaneo riceve 409 ALREADY\_ACTIVE}
+  \call{S}{P}{-14.9}{20: markAccepted()}
+  \call{S}{PR}{-15.4}{21: save(participation)}
+  \call{PR}{NL}{-15.9}{22: ParticipationEvent(ACCEPTED), dopo il commit}
+  \self{NL}{-16.2}{23: salva e invia\\\quad la notifica all'autore (SSE)}
+
+  \ret{S}{C}{-17.6}{24: ParticipationView (obiettivi, deadline,\\remainingSeconds, serverNow)}
+  \ret{C}{FE}{-18.3}{25: 201 Created}
+  \ret{FE}{U}{-18.8}{26: obiettivi e conto alla rovescia}
+
+  \lifelines{-19.2}{U,FE,C,S,MR,PR,P,AP,NL}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,31 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\begin{document}
+\begin{tikzpicture}
+  \pic at (0,0) {actor}; \node[below] at (0,-0.5) {Visitatore};
+  \coordinate (V) at (0.35,0.25);
+
+  \node[uc] (reg)  at (5,3.6)  {Registrarsi};
+  \node[uc] (nick) at (11,3.6) {Verificare la disponibilità\\del nickname};
+  \node[uc] (log)  at (5,2.2)  {Accedere};
+  \node[uc] (cat)  at (5,0.6)  {Esplorare il catalogo\\delle missioni};
+  \node[uc] (filt) at (11,1.7) {Cercare e filtrare\\(parole chiave, categoria,\\disponibilità)};
+  \node[uc] (map)  at (11,0)   {Vedere le missioni\\sulla mappa};
+  \node[uc] (det)  at (5,-1)   {Consultare il dettaglio\\di una missione};
+  \node[uc] (path) at (5,-2.5) {Consultare i percorsi\\pubblicati};
+  \node[uc] (near) at (5,-4)   {Cercare missioni vicine\\a una posizione};
+
+  \begin{scope}[on background layer]
+    \node[sysbox,fit=(reg)(nick)(near)(map),inner sep=6mm] (sys) {};
+  \end{scope}
+  \node[systitle] at (sys.north west) {SideQuest};
+
+  \pic at (15.4,0) {actor}; \node[below,align=center] at (15.4,-0.5) {OpenStreetMap\\\scriptsize«sistema»};
+
+  \foreach \u in {reg,log,cat,det,path,near} \draw[assoc] (V) -- (\u.west);
+  \draw[dep] (reg) -- node[stereo,above] {«include»} (nick);
+  \draw[dep] (filt) -- node[stereo,sloped,above] {«extend»} (cat);
+  \draw[dep] (map) -- node[stereo,sloped,below] {«extend»} (cat);
+  \draw[assoc] (map.east) -- (15.05,0.25);
+\end{tikzpicture}
+\end{document}

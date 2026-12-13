@@ -1,0 +1,62 @@
+% Stile comune dei diagrammi UML (TikZ). Ogni diagramma e' un file standalone.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amssymb}
+\usetikzlibrary{shapes.geometric,shapes.multipart,shapes.misc,positioning,fit,arrows.meta,calc,backgrounds}
+
+\definecolor{uline}{HTML}{1F3A5F}
+\definecolor{ufill}{HTML}{F1F5FA}
+\definecolor{uhead}{HTML}{DCE5F0}
+\definecolor{unote}{HTML}{FFF8E1}
+\definecolor{unoteb}{HTML}{C9A227}
+\definecolor{ugray}{HTML}{6B7280}
+
+\tikzset{
+  >=Stealth,
+  every node/.style={font=\small},
+  % attore stilizzato: il nome va sotto
+  actor/.pic={
+    \draw[uline,thick,fill=white] (0,0.62) circle (0.17);
+    \draw[uline,thick] (0,0.45)--(0,0) (-0.32,0.28)--(0.32,0.28) (0,0)--(-0.24,-0.42) (0,0)--(0.24,-0.42);
+  },
+  uc/.style={ellipse,draw=uline,fill=ufill,thick,align=center,inner sep=1pt,minimum height=11mm,text width=33mm,font=\footnotesize},
+  sysbox/.style={draw=uline,thick,rounded corners=2pt,inner sep=5mm},
+  systitle/.style={font=\small\bfseries,anchor=north west},
+  assoc/.style={uline,thick},
+  dep/.style={uline,dashed,-{Stealth[open]}},
+  gen/.style={uline,thick,-{Triangle[open,length=3mm,width=3mm]}},
+  realize/.style={uline,dashed,-{Triangle[open,length=3mm,width=3mm]}},
+  stereo/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt},
+  note/.style={draw=unoteb,fill=unote,align=left,font=\scriptsize,inner sep=4pt,
+    shape=rectangle},
+  % classi UML
+  cls/.style={rectangle split,rectangle split parts=3,draw=uline,thick,fill=white,
+    rectangle split part fill={uhead,white,white},align=left,font=\scriptsize,inner sep=3pt,
+    text width=#1},
+  cls/.default=48mm,
+  cls2/.style={rectangle split,rectangle split parts=2,draw=uline,thick,fill=white,
+    rectangle split part fill={uhead,white},align=left,font=\scriptsize,inner sep=3pt,
+    text width=#1},
+  cls2/.default=40mm,
+  box/.style={draw=uline,thick,fill=uhead,align=center,font=\scriptsize,inner sep=3pt},
+  composition/.style={uline,thick,{Diamond[fill=uline,length=3mm,width=2mm]}-},
+  aggregation/.style={uline,thick,{Diamond[open,length=3mm,width=2mm]}-},
+  navig/.style={uline,thick,->},
+  mult/.style={font=\scriptsize,inner sep=1pt},
+  % stati
+  st/.style={rectangle,rounded corners=6pt,draw=uline,thick,fill=ufill,align=center,font=\footnotesize,minimum width=24mm,minimum height=9mm,inner sep=3pt},
+  initial/.style={circle,fill=uline,minimum size=3.2mm,inner sep=0},
+  final/.style={circle,draw=uline,thick,fill=white,minimum size=4.2mm,inner sep=0,
+    path picture={\fill[uline] (path picture bounding box.center) circle (1.2mm);}},
+  trans/.style={uline,thick,->},
+  tlabel/.style={font=\scriptsize,align=center,fill=white,inner sep=1pt},
+  pkg/.style={draw=uline,thick,fill=ufill,minimum width=26mm,minimum height=11mm,align=center,font=\footnotesize},
+}
+
+% Package UML con linguetta
+\newcommand{\umlpackage}[3]{% nome nodo, posizione, testo
+  \node[pkg] (#1) at #2 {#3};
+  \draw[uline,thick,fill=uhead] ($(#1.north west)$) rectangle ++(9mm,2.5mm);
+}

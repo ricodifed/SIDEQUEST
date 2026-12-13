@@ -1,0 +1,35 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\begin{document}
+\begin{tikzpicture}
+  \pic at (0,0) {actor}; \node[below] at (0,-0.5) {Utente registrato};
+  \coordinate (U) at (0.35,0.25);
+
+  \node[uc] (a1) at (5,6)    {Consultare e modificare\\il profilo};
+  \node[uc] (a2) at (5,4.6)  {Uscire dal sistema};
+  \node[uc] (a3) at (5,3.2)  {Consultare l'area personale\\(missioni create e\\partecipazioni)};
+  \node[uc] (n1) at (5,1.6)  {Ricevere notifiche\\in tempo reale};
+  \node[uc] (n2) at (5,0.2)  {Consultare le notifiche\\e segnarle come lette};
+  \node[uc] (e1) at (5,-1.2) {Comporre un percorso};
+  \node[uc] (e2) at (5,-2.6) {Pubblicare o archiviare\\un proprio percorso};
+  \node[uc] (e3) at (5,-4)   {Seguire un percorso\\(progresso e tappe)};
+  \node[uc] (e4) at (5,-5.4) {Cercare missioni vicine};
+
+  \node[uc] (e4a) at (10.6,-4.4) {Usare la posizione\\del dispositivo};
+  \node[uc] (e4b) at (10.6,-6.4) {Scegliere un punto\\sulla mappa};
+  \node[uc] (nick) at (10.6,6)   {Verificare la disponibilità\\del nickname};
+
+  \begin{scope}[on background layer]
+    \node[sysbox,fit=(a1)(e4)(e4b)(nick),inner sep=6mm] (sys) {};
+  \end{scope}
+  \node[systitle] at (sys.north west) {SideQuest -- area personale, notifiche, pacchetto E};
+
+  \foreach \u in {a1,a2,a3,n1,n2,e1,e2,e3,e4} \draw[assoc] (U) -- (\u.west);
+  \draw[dep] (e4a) -- node[stereo,sloped,above] {«extend»} (e4.east);
+  \draw[dep] (e4b) -- node[stereo,sloped,below] {«extend»} (e4.east);
+  \draw[dep] (a1) -- node[stereo,above] {«include»} (nick);
+
+  \pic at (15,-4.4) {actor}; \node[below,align=center] at (15,-4.9) {Browser\\\scriptsize(Geolocation API)};
+  \draw[assoc] (e4a) -- (14.65,-4.15);
+\end{tikzpicture}
+\end{document}
