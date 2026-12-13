@@ -90,7 +90,7 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 | `anna.romano@sidequest.test` | USER |
 | `luca.ferrari@sidequest.test` | ADMIN |
 
-**Ultimo risultato dei test (12 dicembre 2026):** tutti verdi.
+**Ultimo risultato dei test (13 dicembre 2026):** tutti verdi.
 - Back-end: 286 (212 unità + 74 integrazione).
 - Front-end: 47 Vitest.
 - E2E: 19 Playwright.
@@ -184,7 +184,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 - **Secondo controllo del 10 dicembre 2026:** corretti Swagger UI vuota dietro nginx (script e CSS in 404), errori 409 leggendo da più schede allo scadere del tempo (`ParticipationDeadlines`), prove con a capo rifiutate vicino ai 1000 caratteri, errore 500 con numeri di pagina enormi, punti decimali troncati, messaggi di errore in inglese, notifiche aperte che restavano da leggere, clic oltre il bordo della mappa, stream chiusi registrati come errori interni.
 - **Terzo controllo del 10 dicembre 2026:** corretti la missione che restava aperta approvando insieme le ultime due prove (ora le modifiche a una partecipazione bloccano la riga), le risposte attese restituite all'admin che archivia, la mappa su mobile senza missioni inquadrate, Revisioni che non si aggiornava all'arrivo di una prova, i messaggi di validazione in inglese e quelli sugli obiettivi non mostrati, i moduli di modifica aperti su missioni e percorsi altrui, i percorsi oltre il cinquantesimo, la riconnessione immediata dello stream, l'ordine instabile a parità di istante e il rettangolo di ricerca ad alte latitudini. Unite le parti ripetute (tentativi per missione, coordinate, luogo, prove, punti della mappa).
 - **Quarto controllo del 10 dicembre 2026:** corretti l'errore premendo "Concludi" o "Abbandona" appena dopo la scadenza (ora si vede l'esito deciso dal server), le letture in ritardo che riportavano la partecipazione a uno stato superato, le parole lunghe tagliate su mobile, gli a capo persi nei testi degli autori, la posizione del dispositivo che sostituiva un punto scelto dopo, i caratteri nulli segnalati come conflitto (ora 400), i messaggi con i nomi interni degli stati e i singolari ("1 missione"). Poi, la scheda che restava sul vecchio utente dopo l'accesso di un altro in una seconda scheda: ora si ricarica quando torna in primo piano.
-- **Report SonarQube da rieseguire prima della consegna:** fotografa il codice del 9 dicembre (250 test), precedente a questa revisione.
+- **Report SonarQube rieseguito il 13 dicembre 2026** sul codice finale: quality gate superato, 0 problemi, copertura 92,2 %, 286 test.
 - **Revisione generale del 9 dicembre 2026:** corretti due bug (prove di partecipazioni chiuse nella coda Revisioni; tappa saltata che sbloccava la successiva), tolto il codice morto e, su decisione dell'utente, il ruolo MODERATOR (non richiesto dalla traccia e senza permessi propri). Ruoli: USER e ADMIN. Le rotte sono state visitate tutte (anonimo e tre ruoli, 1280 e 375 px) senza errori.
 - Nessun altro bug aperto noto. Il comportamento manuale su browser diversi da Chromium è **da verificare**.
 
@@ -194,7 +194,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 
 1. **Scheda:** inserire in `docs/SCHEDA.md` nome, cognome, matricola ed email istituzionale (li fornisce l'utente).
 2. **Fatto:** report SonarQube rieseguito dopo il pacchetto E (quality gate superato, 0 problemi, copertura 91,8 %, 250 test, duplicazioni 1,0 % tra `Mission` e `Path`) e frase A1 di ASSUNZIONI aggiornata. L'istanza locale di SonarQube è stata poi eliminata: al prossimo avvio riparte da `admin` / `admin`.
-3. **Fatto (13 dicembre 2026): documentazione INGSW → `docs/ingsw/SWE_2627_024.pdf`** (76 pagine), sorgente `docs/ingsw/SWE_2627_024.tex`; diagrammi UML in TikZ in `docs/ingsw/diagrammi/` (`build.sh` li ricompila). Al posto dei mock-up ci sono schermate reali dell'app in `docs/ingsw/img/`, rigenerabili con `docs/ingsw/schermate.py` su uno stack separato (istruzioni nello script); schede delle personas in `docs/ingsw/personas/` (`render.py`). Struttura e stile dei capitoli 1-2 ricalcano il documento di riferimento dell'utente; il documento non cita la traccia ne' i codici di ASSUNZIONI. Il report SonarQube citato e' quello del 9 dicembre. Contenuto:
+3. **Fatto (13 dicembre 2026): documentazione INGSW → `docs/ingsw/SWE_2627_024.pdf`** (76 pagine), sorgente `docs/ingsw/SWE_2627_024.tex`; diagrammi UML in TikZ in `docs/ingsw/diagrammi/` (`build.sh` li ricompila). Al posto dei mock-up ci sono schermate reali dell'app in `docs/ingsw/img/`, rigenerabili con `docs/ingsw/schermate.py` su uno stack separato (istruzioni nello script); schede delle personas in `docs/ingsw/personas/` (`render.py`). Struttura e stile dei capitoli 1-2 ricalcano il documento di riferimento dell'utente; il documento non cita la traccia ne' i codici di ASSUNZIONI. Il report SonarQube citato e' quello del 13 dicembre. Contenuto:
    1. **Specifica dei requisiti:**
       - glossario;
       - use case diagram;

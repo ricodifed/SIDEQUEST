@@ -13,7 +13,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={"width": 1100, "height": 1400}, device_scale_factor=1.5)
     page.goto((HERE / "personas.html").as_uri())
-    for name in ("chiara", "davide", "roberta"):
+    for name in ("simone", "davide", "roberta"):
         page.locator(f"#p-{name} .card").screenshot(path=str(OUT / f"persona-{name}.jpg"), type="jpeg", quality=85)
         print("ok", name)
     browser.close()

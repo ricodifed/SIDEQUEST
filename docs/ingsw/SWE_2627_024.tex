@@ -120,15 +120,19 @@
 
 SideQuest è un'applicazione web per inventare, scoprire e portare a termine piccole missioni sul territorio: esplorare un luogo, risolvere un enigma, scattare una fotografia, completare una sfida creativa. Chi crea una missione ne stabilisce gli obiettivi e il modo in cui verranno verificati; chi la accetta invia le prove e accumula punti. Le missioni \textit{segrete a tempo} aggiungono un vincolo: prima di accettarle si vede soltanto una presentazione, e dal momento dell'accettazione parte un conto alla rovescia controllato dal server.
 
-Le funzionalità principali del sistema SideQuest includono:
+Le funzionalità principali del sistema SideQuest, con il codice del requisito funzionale corrispondente, includono:
 \begin{itemize}
-    \item \textbf{Account e profilo:} registrazione, accesso e uscita; profilo con nickname e dati personali modificabili; ruoli \texttt{utente} e \texttt{amministratore}.
-    \item \textbf{Creazione e pubblicazione di missioni:} titolo, presentazione, categoria, obiettivi con verifica automatica o dell'autore, luogo facoltativo, modalità ordinaria o segreta a tempo.
-    \item \textbf{Esplorazione e ricerca:} elenco e mappa delle missioni pubblicate, ricerca per parole chiave, categoria e disponibilità, anche senza accesso.
-    \item \textbf{Partecipazione con timer:} accettazione delle missioni, conto alla rovescia calcolato dal server, invio delle prove, punteggio ed esito.
-    \item \textbf{Area personale e notifiche:} missioni create e partecipazioni con il loro stato, notifiche che compaiono senza ricaricare la pagina.
-    \item \textbf{Percorsi e missioni vicine:} sequenze di missioni con tappe da sbloccare e ricerca delle missioni vicine a una posizione.
+    \item \textbf{Account e profilo (R01):} registrazione, accesso e uscita; profilo con nickname e dati personali modificabili; ruoli \texttt{utente} e \texttt{amministratore}.
+    \item \textbf{Creazione e pubblicazione di missioni (R02):} titolo, presentazione, categoria, obiettivi con verifica automatica o dell'autore, luogo facoltativo, modalità ordinaria o segreta a tempo.
+    \item \textbf{Esplorazione e ricerca (R03):} elenco e mappa delle missioni pubblicate, ricerca per parole chiave, categoria e disponibilità, anche senza accesso.
+    \item \textbf{Accettazione e timer (R04):} accettazione delle missioni e conto alla rovescia calcolato dal server.
+    \item \textbf{Prove e completamento (R05):} invio delle prove, verifica, punteggio ed esito.
+    \item \textbf{Area personale e notifiche (R06):} missioni create e partecipazioni con il loro stato, notifiche che compaiono senza ricaricare la pagina.
+    \item \textbf{Percorsi di missioni (R19):} sequenze di missioni con tappe da sbloccare.
+    \item \textbf{Missioni vicine (R20):} ricerca delle missioni vicine a una posizione.
 \end{itemize}
+
+Le funzionalità R01--R06 formano il \textit{nucleo} del sistema; R19 e R20 formano il \textit{modulo di esplorazione avanzata}, realizzato in modo che il nucleo non dipenda da esso.
 
 \newpage
 
@@ -207,16 +211,16 @@ L'utente non autenticato può:
 \begin{itemize}
     \item \textbf{Registrarsi}: creare un account con email, nickname e password.
     \item \textbf{Effettuare login}: accedere al sistema con email e password.
-    \item \textbf{Esplorare le missioni}: consultare l'elenco delle missioni pubblicate, cercarle e filtrarle, vederle sulla mappa e aprirne il dettaglio.
+    \item \textbf{Esplorare le missioni}: consultare l'elenco delle missioni pubblicate, cercarle e filtrarle, vederle sulla mappa (fornita dal sistema esterno OpenStreetMap) e aprirne il dettaglio.
     \item \textbf{Consultare i percorsi}: vedere i percorsi pubblicati e le loro tappe.
-    \item \textbf{Cercare missioni vicine}: trovare le missioni entro un raggio dalla propria posizione o da un punto della mappa.
+    \item \textbf{Cercare missioni vicine}: trovare le missioni entro un raggio dalla propria posizione, fornita dal browser tramite la Geolocation API, o da un punto della mappa.
 \end{itemize}
 
 \subsubsection{Casi d'uso dell'Utente Registrato}
 
 I diagrammi nelle Figure \ref{fig:usecase_missioni} e \ref{fig:usecase_personale} mostrano le funzionalità disponibili dopo l'accesso. L'utente registrato può fare tutto ciò che fa l'utente non autenticato e inoltre:
 \begin{itemize}
-    \item \textbf{Creare, modificare, pubblicare e archiviare missioni}: la modifica è possibile finché nessuno ha accettato la missione.
+    \item \textbf{Creare, modificare, pubblicare e archiviare missioni}: la modifica è possibile finché nessuno ha accettato la missione; il luogo si può cercare per indirizzo tramite il sistema esterno Nominatim.
     \item \textbf{Accettare una missione}: per le missioni segrete parte il conto alla rovescia.
     \item \textbf{Inviare prove, concludere o abbandonare una missione}.
     \item \textbf{Revisionare le prove}: approvare o rifiutare le prove inviate per le proprie missioni.
@@ -224,6 +228,8 @@ I diagrammi nelle Figure \ref{fig:usecase_missioni} e \ref{fig:usecase_personale
     \item \textbf{Consultare l'area personale e le notifiche}.
     \item \textbf{Comporre, pubblicare, archiviare e seguire percorsi}.
 \end{itemize}
+
+Il caso d'uso \textbf{chiudere le partecipazioni scadute} è avviato dall'orologio del server: allo scadere del tempo di una missione segreta il sistema chiude la partecipazione con l'esito previsto, anche se nessuno la sta consultando.
 
 \subsubsection{Casi d'uso dell'Amministratore}
 
@@ -241,13 +247,13 @@ Il diagramma in Figura \ref{fig:usecase_admin} illustra le funzionalità esclusi
 
 Le seguenti \textit{personas} sono state definite a partire dai tre modi principali di usare \textbf{SideQuest}: partecipare alle missioni, crearle e gestire la piattaforma.
 
-\subsubsection{Chiara Lombardi - Partecipante}
+\subsubsection{Simone Rinaldi - Partecipante}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{img/persona-chiara.jpg}
-    \caption{Persona - Chiara Lombardi, Partecipante}
-    \label{fig:persona_chiara}
+    \includegraphics[width=0.95\textwidth]{img/persona-simone.jpg}
+    \caption{Persona - Simone Rinaldi, Partecipante}
+    \label{fig:persona_simone}
 \end{figure}
 
 \subsubsection{Davide Greco - Autore di missioni}
@@ -762,7 +768,7 @@ Storage immagini & Immagini delle prove fuori dalla cartella pubblica, lette sol
 \item \textbf{Il server decide, il client mostra.} Tutto ciò che ha valore (scadenze, punteggi, esiti, permessi, visibilità degli obiettivi) è calcolato dal back-end. Il front-end replica alcune validazioni solo per dare un riscontro immediato.
 \item \textbf{Dominio ricco e testabile.} Le regole stanno negli aggregati (\code{Mission}, \codebr{Participation}, \code{Path}) e in classi di funzioni pure (\codebr{TimerCalculator}, \codebr{ScoreCalculator}, \codebr{AcceptancePolicy}, \code{GeoDistance}). I service restano sottili: caricano, chiamano il dominio, salvano.
 \item \textbf{Moduli per funzionalità.} Il codice è diviso per area (\code{mission}, \codebr{participation}, \codebr{notification}\ldots) e non per tipo tecnico; dentro ogni area le sottocartelle \code{api}, \code{service}, \code{domain}, \code{repository} separano i livelli.
-\item \textbf{Dipendenze in un solo verso.} \codebr{participation} dipende da \code{mission} e non il contrario; quando \code{mission} deve sapere se una missione ha partecipanti usa una porta, l'interfaccia \codebr{MissionUsage}. Il pacchetto E vive in \code{exploration} e il nucleo non lo conosce.
+\item \textbf{Dipendenze in un solo verso.} \codebr{participation} dipende da \code{mission} e non il contrario; quando \code{mission} deve sapere se una missione ha partecipanti usa una porta, l'interfaccia \codebr{MissionUsage}. Il modulo di esplorazione avanzata vive in \code{exploration} e il nucleo non lo conosce.
 \item \textbf{Errori espliciti e uniformi.} Ogni violazione ha un codice stabile; tutte le risposte di errore sono Problem Details.
 \item \textbf{Sicurezza fin dal progetto.} Cookie \code{HttpOnly}, BCrypt, autorizzazioni doppie, CSP, nessun segreto nel repository (\code{.\allowbreak env.\allowbreak example}).
 \item \textbf{Riproducibilità.} Un solo comando avvia tutto, con dati dimostrativi creati da un seeder idempotente.
@@ -841,7 +847,7 @@ Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.
 \item \code{missions} e \code{objectives}: una missione possiede i suoi obiettivi (cancellazione a cascata) ordinati per \code{position}. La colonna \code{expected\_answer} esiste solo per gli obiettivi AUTO.
 \item \codebr{participations} e \code{objective\_progress}: una partecipazione registra l'esito per ciascun obiettivo tentato (al più una riga per coppia partecipazione--obiettivo). Le immagini sono sul volume \code{uploads}; nel database c'è solo il nome generato.
 \item \codebr{notifications}: messaggi per destinatario, con riferimenti facoltativi alla missione e alla partecipazione per costruire il link.
-\item \code{paths} e \code{path\_steps}: tabelle del pacchetto E, separate da quelle del nucleo.
+\item \code{paths} e \code{path\_steps}: tabelle del modulo di esplorazione avanzata, separate da quelle del nucleo.
 \end{itemize}
 
 \paragraph{Vincoli che codificano regole di dominio.}
@@ -867,11 +873,11 @@ Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.
   \label{fig:package}
 \end{figure}
 
-Le frecce del diagramma vanno tutte dalle funzionalità ``più alte'' a quelle ``più basse'': \code{user} non conosce nessun altro modulo funzionale, \code{mission} conosce solo \code{user}, \codebr{participation} conosce \code{mission}. Il pacchetto E (\code{exploration}) dipende dal nucleo ma nessun package del nucleo dipende da lui: togliendo il package l'applicazione compila e funziona ancora. \code{auth} e \code{common} sono usati da tutti e non sono disegnati per non affollare la figura.
+Le frecce del diagramma vanno tutte dalle funzionalità ``più alte'' a quelle ``più basse'': \code{user} non conosce nessun altro modulo funzionale, \code{mission} conosce solo \code{user}, \codebr{participation} conosce \code{mission}. Il modulo di esplorazione avanzata (\code{exploration}) dipende dal nucleo ma nessun package del nucleo dipende da lui: togliendo il package l'applicazione compila e funziona ancora. \code{auth} e \code{common} sono usati da tutti e non sono disegnati per non affollare la figura.
 
 \subsection{Diagrammi delle classi di design}
 
-Il design delle classi è descritto da tre diagrammi: il modello di dominio (Figura~\ref{fig:class-domain}), le classi del modulo \codebr{participation} che realizzano R04 e R05 con i loro collaboratori (Figura~\ref{fig:class-participation}) e le classi del pacchetto E (Figura~\ref{fig:class-exploration}). I metodi sottolineati sono statici; getter, costruttori protetti per JPA e metodi privati sono omessi.
+Il design delle classi è descritto da tre diagrammi: il modello di dominio (Figura~\ref{fig:class-domain}), le classi del modulo \codebr{participation} che realizzano R04 e R05 con i loro collaboratori (Figura~\ref{fig:class-participation}) e le classi del modulo di esplorazione avanzata (Figura~\ref{fig:class-exploration}). I metodi sottolineati sono statici; getter, costruttori protetti per JPA e metodi privati sono omessi.
 
 \paragraph{Lettura dei diagrammi.}
 \begin{itemize}
@@ -898,7 +904,7 @@ Il design delle classi è descritto da tre diagrammi: il modello di dominio (Fig
 \begin{figure}[p]
   \centering
   \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{diagrammi/class-exploration.pdf}
-  \caption{Classi del pacchetto E: percorsi (R19) e missioni vicine (R20).}
+  \caption{Classi del modulo di esplorazione avanzata: percorsi (R19) e missioni vicine (R20).}
   \label{fig:class-exploration}
 \end{figure}
 \end{landscape}
@@ -941,7 +947,7 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{NotificationListener / NotificationService / SseHub}{Component, Service}{Trasformare gli eventi di dominio in notifiche dopo il commit; salvarle; inviarle alle connessioni SSE aperte del destinatario; tenere vive le connessioni con un heartbeat.}{NotificationRepository, UserRepository, ParticipationRepository, Clock}
 \crc{ParticipationView e DTO}{record}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese.}{Participation}
 
-\subsubsection{Pacchetto E}
+\subsubsection{Modulo di esplorazione avanzata}
 
 \crc{Path}{aggregate root}{Nascere come bozza con 2--10 missioni distinte e pubblicate; modificarsi solo in bozza; pubblicarsi e archiviarsi.}{PathStep, Mission, User, PathStatus}
 \crc{PathStep}{entity}{Legare una missione a una posizione del percorso.}{Path, Mission}
@@ -985,7 +991,7 @@ L'entità con il ciclo di vita meno banale è la \codebr{Participation}: sei sta
 \begin{figure}[p]
   \centering
   \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagrammi/state-participation.pdf}
-  \caption{Statechart della partecipazione. Gli stati ``attivi'' sono quelli contati dal vincolo D3.}
+  \caption{Statechart della partecipazione. Gli stati ``attivi'' sono quelli in cui un utente non può accettare di nuovo la stessa missione.}
   \label{fig:state-participation}
 \end{figure}
 \end{landscape}
@@ -1018,33 +1024,33 @@ Per completezza, la Figura~\ref{fig:state-mission} riporta il ciclo di vita dell
 
 \paragraph{Dependency Injection e inversione delle dipendenze.} Tutte le collaborazioni arrivano dal costruttore. L'istante corrente è un \code{Clock} iniettato: in produzione è quello di sistema, nei test è un \codebr{MutableClock} che si sposta a piacere, ed è così che si verifica la scadenza senza attese reali. La porta \codebr{MissionUsage} evita il ciclo tra \code{mission} e \codebr{participation}.
 
-\paragraph{Eventi di dominio (Observer).} Gli aggregati registrano eventi; \codebr{NotificationListener} li ascolta \emph{dopo il commit}. Il nucleo non conosce il modulo notifiche e, se un'operazione fallisce e viene annullata, nessuna notifica parte. Futuri pacchetti (classifiche, badge) potrebbero ascoltare gli stessi eventi senza modificare il nucleo.
+\paragraph{Eventi di dominio (Observer).} Gli aggregati registrano eventi; \codebr{NotificationListener} li ascolta \emph{dopo il commit}. Il nucleo non conosce il modulo notifiche e, se un'operazione fallisce e viene annullata, nessuna notifica parte. Future estensioni (classifiche, badge) potrebbero ascoltare gli stessi eventi senza modificare il nucleo.
 
 \paragraph{DTO come confine di sicurezza.} Nessuna entità esce dalle API: ogni risposta è un \emph{record} costruito apposta. È il modo più semplice per garantire che le risposte attese e gli obiettivi segreti non finiscano mai in una risposta per errore: i DTO pubblici semplicemente non hanno quei campi.
 
 \paragraph{Gestione centralizzata degli errori.} \codebr{GlobalExceptionHandler} traduce le eccezioni in Problem Details: \codebr{DomainRuleException} diventa 409 con il suo codice, \codebr{IllegalArgumentException} 400, \codebr{ApiException} lo stato che porta con sé; anche gli errori che Spring genera prima dei controller hanno uno stato 4xx corretto.
 
-\paragraph{Estensibilità del pacchetto E.} Il pacchetto E è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \codebr{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni, così non c'è stato duplicato da tenere allineato.
+\paragraph{Estensibilità del modulo di esplorazione avanzata.} Il modulo di esplorazione avanzata è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \codebr{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni, così non c'è stato duplicato da tenere allineato.
 
-\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \codebr{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei pacchetti. \emph{Liskov}: le due strategie sono intercambiabili per \codebr{Participation}. \emph{Interface segregation}: \codebr{MissionUsage} espone un solo metodo. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \codebr{participation}.
+\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \codebr{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei moduli aggiuntivi. \emph{Liskov}: le due strategie sono intercambiabili per \codebr{Participation}. \emph{Interface segregation}: \codebr{MissionUsage} espone un solo metodo. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \codebr{participation}.
 
 \subsection{Processo di sviluppo e versioning}
 
 \paragraph{Strumenti.} Il codice è versionato con Git in un repository privato su GitHub, in un unico \emph{monorepo} con le cartelle \code{backend/}, \code{frontend/}, \code{e2e/} e \code{docs/}. I messaggi seguono la convenzione \emph{Conventional Commits} (\code{feat}, \code{fix}, \code{docs}, \code{refactor}, \code{test}, \code{chore}\ldots) con l'area tra parentesi, ad esempio \code{feat(frontend): \ldots}.
 
-\paragraph{Processo.} Lo sviluppo è stato incrementale e guidato dai requisiti: prima lo scheletro dei tre componenti con sicurezza, migrazioni e seeder; poi un requisito alla volta, dal dominio con i suoi test di unità fino alle API, ai test di integrazione e all'interfaccia; infine il pacchetto E e i test end-to-end. Dopo ogni blocco di funzionalità c'è stata una revisione completa dell'applicazione, a cui sono seguiti i rami di correzione.
+\paragraph{Processo.} Lo sviluppo è stato incrementale e guidato dai requisiti: prima lo scheletro dei tre componenti con sicurezza, migrazioni e seeder; poi un requisito alla volta, dal dominio con i suoi test di unità fino alle API, ai test di integrazione e all'interfaccia; infine il modulo di esplorazione avanzata e i test end-to-end. Dopo ogni blocco di funzionalità c'è stata una revisione completa dell'applicazione, a cui sono seguiti i rami di correzione.
 
-\paragraph{Strategia di branching.} Nella prima fase, con lo scheletro e il nucleo, i commit sono andati direttamente su \code{main}: lavorando da solo non c'era nulla da integrare. Dal pacchetto E in poi ogni attività ha avuto un ramo dedicato (\code{feat/\allowbreak \ldots}, \code{fix/\allowbreak \ldots}, \code{refactor/\allowbreak \ldots}, \code{docs/\allowbreak \ldots}, \code{chore/\allowbreak \ldots}), unito in \code{main} con \code{--no-ff} dopo che la suite di test era verde. Il merge esplicito lascia nella storia un commit per ogni attività, facile da ritrovare o annullare. Le pull request non sono state usate perché non c'era nessun altro revisore; la revisione è avvenuta con i test e con i controlli completi dell'applicazione.
+\paragraph{Strategia di branching.} Nella prima fase, con lo scheletro e il nucleo, i commit sono andati direttamente su \code{main}: lavorando da solo non c'era nulla da integrare. Dal modulo di esplorazione avanzata in poi ogni attività ha avuto un ramo dedicato (\code{feat/\allowbreak \ldots}, \code{fix/\allowbreak \ldots}, \code{refactor/\allowbreak \ldots}, \code{docs/\allowbreak \ldots}, \code{chore/\allowbreak \ldots}), unito in \code{main} con \code{--no-ff} dopo che la suite di test era verde. Il merge esplicito lascia nella storia un commit per ogni attività, facile da ritrovare o annullare. Le pull request non sono state usate perché non c'era nessun altro revisore; la revisione è avvenuta con i test e con i controlli completi dell'applicazione.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|}
 \hline
-\textbf{Dato (al 12 dicembre 2026)} & \textbf{Valore}\\ \hline
-Commit totali su \code{main} & 98\\ \hline
+\textbf{Dato (al 13 dicembre 2026)} & \textbf{Valore}\\ \hline
+Commit totali su \code{main} & 107\\ \hline
 Contributori & 1\\ \hline
-Rami di attività uniti con \code{--no-ff} & 16\\ \hline
-Periodo & 8--12 dicembre 2026\\ \hline
+Rami di attività uniti con \code{--no-ff} & 17\\ \hline
+Periodo & 8--13 dicembre 2026\\ \hline
 \end{tabular}
 \end{center}
 
@@ -1063,7 +1069,7 @@ Periodo & 8--12 dicembre 2026\\ \hline
 \endfirsthead
 \hline\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
 \endhead
-9 dic & \codebr{feat/exploration-r19-r20} & pacchetto E: percorsi e missioni vicine\\ \hline
+9 dic & \codebr{feat/exploration-r19-r20} & modulo di esplorazione avanzata: percorsi e missioni vicine\\ \hline
 9 dic & \code{docs/\allowbreak handoff}, \code{docs/\allowbreak fase-1-correzioni} & documentazione di progetto\\ \hline
 9 dic & \code{fix/\allowbreak revisione-generale} & correzioni della prima revisione completa\\ \hline
 9 dic & \codebr{refactor/rimozione-moderator} & eliminazione del ruolo MODERATOR, privo di permessi propri\\ \hline
@@ -1076,26 +1082,27 @@ Periodo & 8--12 dicembre 2026\\ \hline
 12 dic & \code{feat/\allowbreak ricerca-indirizzo} & ricerca del luogo per indirizzo con Nominatim\\ \hline
 12 dic & \codebr{feat/barra-e-scorciatoie} & barra di navigazione e menu dell'account\\ \hline
 12 dic & \codebr{feat/partecipazioni-demo} & dati dimostrativi con partecipazioni di altri utenti\\ \hline
+13 dic & \codebr{docs/ingsw-documentazione} & documentazione di progetto\\ \hline
 \end{longtable}
 \end{center}
 
 \subsection{Qualità del codice: report SonarQube}\label{sec:sonar}
 
-Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in locale come servizio del profilo Compose \code{quality}, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto da \code{.\allowbreak /\allowbreak mvnw verify}, che esegue sia i test di unità sia quelli di integrazione su PostgreSQL reale. I numeri si riferiscono all'analisi del 9 dicembre 2026, dopo l'integrazione del pacchetto E (250 test in quel momento); le correzioni dei giorni successivi hanno aggiunto test senza introdurre nuove dipendenze o classi complesse.
+Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in locale come servizio del profilo Compose \code{quality}, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto da \code{.\allowbreak /\allowbreak mvnw verify}, che esegue sia i test di unità sia quelli di integrazione su PostgreSQL reale. I numeri si riferiscono all'analisi del 13 dicembre 2026 sulla versione finale del codice, con 286 test.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
 \textbf{Metrica} & \textbf{Valore}\\ \hline
-Quality gate & superato (anche sul codice nuovo: copertura 89,4\,\%, duplicazioni 1,8\,\%)\\ \hline
+Quality gate & superato\\ \hline
 Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0 (rating A)\\ \hline
 Code smell & 0 (manutenibilità A)\\ \hline
-Copertura complessiva & 91,8\,\% (righe 94,9\,\%, rami 83,3\,\%)\\ \hline
-Duplicazioni & 1,0\,\% (60 righe in 4 blocchi, 2 file)\\ \hline
-Righe di codice & 4.649\\ \hline
-Classi / metodi & 140 / 467\\ \hline
-Complessità cognitiva totale & 286\\ \hline
+Copertura complessiva & 92,2\,\% (righe 95,1\,\%, rami 83,7\,\%)\\ \hline
+Duplicazioni & 0,9\,\% (60 righe in 4 blocchi, 2 file)\\ \hline
+Righe di codice & 4.964\\ \hline
+Classi / metodi & 146 / 488\\ \hline
+Complessità cognitiva totale & 298\\ \hline
 \end{tabularx}
 \end{center}
 
@@ -1107,7 +1114,7 @@ Complessità cognitiva totale & 286\\ \hline
 \item \textbf{Record con un array (major, bug reale).} \codebr{ProofService.StoredImage} confrontava l'array per riferimento: \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
 \end{itemize}
 
-\paragraph{Osservazioni.} I rami non coperti (16,7\,\%) sono soprattutto controlli difensivi (argomenti nulli, errori di I/O sul disco) e alcuni rami dei testi delle notifiche. Nessun metodo supera la soglia di complessità cognitiva: le regole più articolate, come \codebr{Participation.applyDeadline} e \code{AcceptancePolicy.\allowbreak check}, sono divise in passi brevi. L'1\,\% di duplicazioni è tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: estrarre una superclasse avrebbe significato modificare una classe stabile del nucleo per un'esigenza del solo pacchetto E, contro il principio con cui il pacchetto è stato aggiunto. È una duplicazione accettata consapevolmente.
+\paragraph{Osservazioni.} I rami non coperti (16,3\,\%) sono soprattutto controlli difensivi (argomenti nulli, errori di I/O sul disco) e alcuni rami dei testi delle notifiche. Nessun metodo supera la soglia di complessità cognitiva: le regole più articolate, come \codebr{Participation.applyDeadline} e \code{AcceptancePolicy.\allowbreak check}, sono divise in passi brevi. Lo 0,9\,\% di duplicazioni è tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: estrarre una superclasse avrebbe significato modificare una classe stabile del nucleo per un'esigenza del solo modulo di esplorazione avanzata, contro il principio con cui il modulo è stato aggiunto. È una duplicazione accettata consapevolmente.
 
 \newpage
 % =====================================================================
@@ -1130,7 +1137,7 @@ End-to-end & Playwright (Chromium) & 19 & flussi completi nel browser, casi nega
 \end{tabularx}
 \end{center}
 
-Ultima esecuzione completa: 12 dicembre 2026, tutti i test superati.
+Ultima esecuzione completa: 13 dicembre 2026, tutti i test superati.
 
 \subsection{Test plan: accettazione e timer delle missioni segrete}
 
@@ -1345,7 +1352,7 @@ I casi 15--20 sono nati da un difetto reale: la prima versione calcolava la larg
 
 \paragraph{Black box: classi di equivalenza e valori limite.} I casi sono derivati dalla specifica, non dal codice. Per i metodi con più dimensioni (\code{check}, \code{remaining}) si è usata la copertura \emph{weak} delle classi valide più un caso per ogni classe non valida, con le altre dimensioni fissate su valori validi; i valori limite sono presi a $\pm 1$ unità (secondo, grado decimale, punto) dagli estremi.
 
-\paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei quattro metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 94,9\,\% delle righe e dell'83,3\,\% dei rami.
+\paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei quattro metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 95,1\,\% delle righe e dell'83,7\,\% dei rami.
 
 \paragraph{Isolamento.} I metodi scelti sono funzioni pure: non servono mock, il tempo è un parametro e gli oggetti di dominio si costruiscono con le factory di test (\code{Fixtures}). In tutta la suite non si usano mock: per ciò che tocca il database si è preferito un PostgreSQL reale, che dà risultati più affidabili di un repository simulato, e il tempo si controlla con un \codebr{MutableClock} al posto dell'orologio di sistema.
 

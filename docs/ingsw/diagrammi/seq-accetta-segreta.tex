@@ -21,7 +21,7 @@
   \call{FE}{C}{-4.4}{6: POST /api/missions/\{id\}/participations}
   \call{C}{S}{-5.0}{7: accept(actor, missionId)}
   \call{S}{MR}{-5.6}{8: findByIdForUpdate(missionId)}
-  \snote{11.4}{-5.75}{40mm}{blocco della riga: una modifica concorrente della missione aspetta (D10)}
+  \snote{11.4}{-5.75}{40mm}{blocco della riga: una modifica concorrente della missione aspetta}
   \call{S}{PR}{-6.9}{9: findStatusesByMissionAndParticipant(id, actor)}
   \self{S}{-7.2}{10: now = clock.instant()}
   \call{S}{P}{-8.1}{11: accept(mission, user, previous, now)}

@@ -7,7 +7,7 @@
   \umlpackage{participation}{(9,0)}{participation}
   \umlpackage{explore}{(9,-3)}{explore}
   \umlpackage{notification}{(13.5,0)}{notification\\\scriptsize anche $\rightarrow$ user}
-  \umlpackage{exploration}{(13.5,-3)}{exploration\\\scriptsize(pacchetto E)\\\scriptsize anche $\rightarrow$ mission, user}
+  \umlpackage{exploration}{(13.5,-3)}{exploration\\\scriptsize(esplorazione avanzata)\\\scriptsize anche $\rightarrow$ mission, user}
   \umlpackage{demo}{(2.25,-3)}{demo}
   \umlpackage{place}{(0,3)}{place}
   \umlpackage{auth}{(4.5,3)}{auth}
@@ -27,7 +27,7 @@
   \draw[dep] (place.north) to[bend left=25] (common.north);
 
   \node[note,text width=58mm,anchor=north west] at (14.6,3.9) {Tutti i package funzionali usano \textbf{auth} (\texttt{SessionUser}, l'utente della richiesta) e \textbf{common} (errori Problem Details, configurazione, storage). Le loro frecce sono omesse.};
-  \node[note,text width=58mm,anchor=north west] at (-1.4,-4.6) {\texttt{mission} dichiara la porta \texttt{MissionUsage}, implementata in \texttt{participation}: \texttt{mission} non dipende da \texttt{participation} (A2).};
+  \node[note,text width=58mm,anchor=north west] at (-1.4,-4.6) {\texttt{mission} dichiara la porta \texttt{MissionUsage}, implementata in \texttt{participation}: \texttt{mission} non dipende da \texttt{participation}.};
   \node[note,text width=58mm,anchor=north west] at (9.2,-4.6) {Nessun package del nucleo dipende da \texttt{exploration}: i suoi endpoint pubblici si registrano tramite l'interfaccia \texttt{common.config.PublicEndpoints}.};
 \end{tikzpicture}
 \end{document}

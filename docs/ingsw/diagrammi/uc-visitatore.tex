@@ -5,20 +5,24 @@
   actor/.pic={\draw[thick] (0,0.62) circle (0.2); \draw[thick] (0,0.42)--(0,-0.05) (-0.4,0.25)--(0.4,0.25) (0,-0.05)--(-0.3,-0.55) (0,-0.05)--(0.3,-0.55);}}
 \begin{document}\begin{tikzpicture}
 \pic at (0,0.00) {actor}; \node[font=\small] at (0,-0.90) {utente non autenticato};
-\node[uc] (u0) at (11.00,5.42) {registrarsi};
+\node[uc] (u0) at (10.50,5.42) {registrarsi};
 \draw[thick] (0.45,0.25) -- (u0.west);
-\node[uc] (u1) at (11.00,3.88) {effettuare login};
+\node[uc] (u1) at (10.50,3.88) {effettuare login};
 \draw[thick] (0.45,0.25) -- (u1.west);
-\node[uc] (u2) at (11.00,2.32) {esplorare\\il catalogo};
+\node[uc] (u2) at (10.50,2.32) {esplorare\\il catalogo};
 \draw[thick] (0.45,0.25) -- (u2.west);
-\node[uc] (u3) at (11.00,0.77) {cercare e filtrare\\le missioni};
+\node[uc] (u3) at (10.50,0.77) {cercare e filtrare\\le missioni};
 \draw[thick] (0.45,0.25) -- (u3.west);
-\node[uc] (u4) at (11.00,-0.78) {visualizzare\\la mappa};
+\node[uc] (u4) at (10.50,-0.78) {visualizzare\\la mappa};
 \draw[thick] (0.45,0.25) -- (u4.west);
-\node[uc] (u5) at (11.00,-2.33) {visualizzare il dettaglio\\di una missione};
+\node[uc] (u5) at (10.50,-2.33) {visualizzare il dettaglio\\di una missione};
 \draw[thick] (0.45,0.25) -- (u5.west);
-\node[uc] (u6) at (11.00,-3.88) {consultare\\i percorsi};
+\node[uc] (u6) at (10.50,-3.88) {consultare\\i percorsi};
 \draw[thick] (0.45,0.25) -- (u6.west);
-\node[uc] (u7) at (11.00,-5.42) {cercare missioni\\vicine};
+\node[uc] (u7) at (10.50,-5.42) {cercare missioni\\vicine};
 \draw[thick] (0.45,0.25) -- (u7.west);
+\pic at (16.50,-0.78) {actor}; \node[font=\small,align=center] at (16.50,-1.83) {OpenStreetMap\\(mappe)\\\footnotesize«sistema»};
+\draw[thick] (u4.east) -- (16.05,-0.53);
+\pic at (16.50,-5.42) {actor}; \node[font=\small,align=center] at (16.50,-6.47) {Browser\\(Geolocation API)\\\footnotesize«sistema»};
+\draw[thick] (u7.east) -- (16.05,-5.17);
 \end{tikzpicture}\end{document}
