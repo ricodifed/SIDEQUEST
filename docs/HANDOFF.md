@@ -194,7 +194,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 
 1. **Scheda:** inserire in `docs/SCHEDA.md` nome, cognome, matricola ed email istituzionale (li fornisce l'utente).
 2. **Fatto:** report SonarQube rieseguito dopo il pacchetto E (quality gate superato, 0 problemi, copertura 91,8 %, 250 test, duplicazioni 1,0 % tra `Mission` e `Path`) e frase A1 di ASSUNZIONI aggiornata. L'istanza locale di SonarQube è stata poi eliminata: al prossimo avvio riparte da `admin` / `admin`.
-3. **Fatto (13 dicembre 2026): documentazione INGSW → `docs/ingsw/SWE_2627_024.pdf`** (67 pagine), sorgente `docs/ingsw/SWE_2627_024.tex`; diagrammi UML in TikZ in `docs/ingsw/diagrammi/` (`build.sh` li ricompila). Al posto dei mock-up ci sono schermate reali dell'app in `docs/ingsw/img/`, rigenerabili con `docs/ingsw/schermate.py` su uno stack separato (istruzioni nello script). Il report SonarQube citato e' quello del 9 dicembre. Contenuto:
+3. **Fatto (13 dicembre 2026): documentazione INGSW → `docs/ingsw/SWE_2627_024.pdf`** (76 pagine), sorgente `docs/ingsw/SWE_2627_024.tex`; diagrammi UML in TikZ in `docs/ingsw/diagrammi/` (`build.sh` li ricompila). Al posto dei mock-up ci sono schermate reali dell'app in `docs/ingsw/img/`, rigenerabili con `docs/ingsw/schermate.py` su uno stack separato (istruzioni nello script); schede delle personas in `docs/ingsw/personas/` (`render.py`). Struttura e stile dei capitoli 1-2 ricalcano il documento di riferimento dell'utente; il documento non cita la traccia ne' i codici di ASSUNZIONI. Il report SonarQube citato e' quello del 9 dicembre. Contenuto:
    1. **Specifica dei requisiti:**
       - glossario;
       - use case diagram;

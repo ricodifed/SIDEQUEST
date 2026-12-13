@@ -1,47 +1,26 @@
-\documentclass[tikz,border=4pt]{standalone}
-\input{stile}
-\begin{document}
-\begin{tikzpicture}
-  % attori a sinistra
-  \pic at (0,2.2) {actor}; \node[below] at (0,1.7) {Utente registrato};
-  \coordinate (U) at (0.35,2.45);
-  \pic at (0,-3.2) {actor}; \node[below,align=center] at (0,-3.7) {Autore\\\scriptsize(ha creato la missione)};
-  \coordinate (A) at (0.35,-2.95);
-  \draw[gen] (0,-2.45) -- (0,1.35);
-
-  % casi d'uso
-  \node[uc] (c1) at (5,5.2)  {Creare una missione};
-  \node[uc] (p1) at (5,3.7)  {Accettare una missione};
-  \node[uc] (p2) at (5,2.2)  {Inviare una prova\\per un obiettivo};
-  \node[uc] (p3) at (5,0.7)  {Concludere la missione};
-  \node[uc] (p4) at (5,-0.8) {Abbandonare la missione};
-  \node[uc] (c2) at (5,-2.3) {Modificare una missione\\non ancora accettata};
-  \node[uc] (c3) at (5,-3.8) {Pubblicare una missione};
-  \node[uc] (c4) at (5,-5.3) {Archiviare una\\propria missione};
-  \node[uc] (r1) at (5,-6.8) {Revisionare una prova};
-
-  \node[uc] (geo) at (10.6,5.2)  {Cercare un luogo\\per indirizzo};
-  \node[uc] (tim) at (10.6,3.7)  {Avviare il conto\\alla rovescia};
-  \node[uc] (aut) at (10.6,2.2)  {Verificare la risposta\\automaticamente};
-  \node[uc] (job) at (10.6,-6.2) {Chiudere le partecipazioni\\scadute};
-
-  \begin{scope}[on background layer]
-    \node[sysbox,fit=(c1)(r1)(aut)(job),inner sep=6mm] (sys) {};
-  \end{scope}
-  \node[systitle] at (sys.north west) {SideQuest -- missioni e partecipazione};
-
-  \foreach \u in {c1,p1,p2,p3,p4} \draw[assoc] (U) -- (\u.west);
-  \foreach \u in {c2,c3,c4,r1} \draw[assoc] (A) -- (\u.west);
-
-  \draw[dep] (tim) -- node[stereo,above,align=center] {«extend»\\{[missione segreta]}} (p1);
-  \draw[dep] (geo) -- node[stereo,above] {«extend»} (c1);
-  \draw[dep] (geo.south east) to[out=-40,in=90] (13.4,1) |- node[stereo,above,pos=.75] {«extend»} (c2.east);
-  \draw[dep] (aut) -- node[stereo,above,align=center] {«extend»\\{[verifica AUTO]}} (p2);
-
-  % attori di sistema a destra
-  \pic at (15.4,5.2) {actor}; \node[below,align=center] at (15.4,4.7) {Nominatim\\\scriptsize«sistema»};
-  \draw[assoc] (geo) -- (15.05,5.45);
-  \pic at (15.4,-6.2) {actor}; \node[below,align=center] at (15.4,-6.7) {Orologio del server\\\scriptsize«sistema»};
-  \draw[assoc] (job) -- (15.05,-5.95);
-\end{tikzpicture}
-\end{document}
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[scaled=0.95]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+\tikzset{uc/.style={ellipse,draw,thick,fill=white,align=center,minimum width=33mm,minimum height=13mm,inner sep=1pt,font=\small},
+  actor/.pic={\draw[thick] (0,0.62) circle (0.2); \draw[thick] (0,0.42)--(0,-0.05) (-0.4,0.25)--(0.4,0.25) (0,-0.05)--(-0.3,-0.55) (0,-0.05)--(0.3,-0.55);}}
+\begin{document}\begin{tikzpicture}
+\pic at (0,0.00) {actor}; \node[font=\small] at (0,-0.90) {utente registrato};
+\node[uc] (u0) at (11.00,6.20) {creare una missione};
+\draw[thick] (0.45,0.25) -- (u0.west);
+\node[uc] (u1) at (11.00,4.65) {modificare\\una missione};
+\draw[thick] (0.45,0.25) -- (u1.west);
+\node[uc] (u2) at (11.00,3.10) {pubblicare\\una missione};
+\draw[thick] (0.45,0.25) -- (u2.west);
+\node[uc] (u3) at (11.00,1.55) {archiviare una\\propria missione};
+\draw[thick] (0.45,0.25) -- (u3.west);
+\node[uc] (u4) at (11.00,0.00) {accettare\\una missione};
+\draw[thick] (0.45,0.25) -- (u4.west);
+\node[uc] (u5) at (11.00,-1.55) {inviare una prova};
+\draw[thick] (0.45,0.25) -- (u5.west);
+\node[uc] (u6) at (11.00,-3.10) {concludere\\la missione};
+\draw[thick] (0.45,0.25) -- (u6.west);
+\node[uc] (u7) at (11.00,-4.65) {abbandonare\\la missione};
+\draw[thick] (0.45,0.25) -- (u7.west);
+\node[uc] (u8) at (11.00,-6.20) {revisionare\\una prova};
+\draw[thick] (0.45,0.25) -- (u8.west);
+\end{tikzpicture}\end{document}

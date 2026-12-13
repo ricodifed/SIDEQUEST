@@ -1,26 +1,20 @@
-\documentclass[tikz,border=4pt]{standalone}
-\input{stile}
-\begin{document}
-\begin{tikzpicture}
-  \pic at (0,3) {actor}; \node[below] at (0,2.5) {Utente registrato};
-  \pic at (0,-1) {actor}; \node[below] at (0,-1.5) {Amministratore};
-  \draw[gen] (0,-0.25) -- (0,2.15);
-  \coordinate (A) at (0.35,-0.75);
-
-  \node[uc] (m1) at (5,2.4)  {Consultare l'elenco\\degli utenti};
-  \node[uc] (m2) at (5,1)    {Cambiare il ruolo\\di un utente};
-  \node[uc] (m3) at (5,-0.4) {Disabilitare o riabilitare\\un account};
-  \node[uc] (m4) at (5,-1.8) {Archiviare qualsiasi\\missione};
-  \node[uc] (m5) at (5,-3.2) {Archiviare qualsiasi\\percorso};
-
-  \begin{scope}[on background layer]
-    \node[sysbox,fit=(m1)(m5),inner sep=6mm] (sys) {};
-  \end{scope}
-  \node[systitle] at (sys.north west) {SideQuest -- amministrazione};
-  \foreach \u in {m1,m2,m3,m4,m5} \draw[assoc] (A) -- (\u.west);
-
-  \node[note,text width=42mm] (n) at (10.4,0.3) {Un amministratore non può cambiare il proprio ruolo né disabilitare il proprio account: la piattaforma non resta mai senza amministratori (S10).};
-  \draw[unoteb,dashed] (n.west) -- (m2.east);
-  \draw[unoteb,dashed] (n.west) -- (m3.east);
-\end{tikzpicture}
-\end{document}
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[scaled=0.95]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+\tikzset{uc/.style={ellipse,draw,thick,fill=white,align=center,minimum width=33mm,minimum height=13mm,inner sep=1pt,font=\small},
+  actor/.pic={\draw[thick] (0,0.62) circle (0.2); \draw[thick] (0,0.42)--(0,-0.05) (-0.4,0.25)--(0.4,0.25) (0,-0.05)--(-0.3,-0.55) (0,-0.05)--(0.3,-0.55);}}
+\begin{document}\begin{tikzpicture}
+\pic at (0,4.00) {actor}; \node[font=\small] at (0,3.10) {utente registrato};
+\draw[thick,-{Triangle[open,length=3mm,width=3mm]}] (0,0.75) -- (0,2.75);
+\pic at (0,-0.60) {actor}; \node[font=\small] at (0,-1.50) {amministratore};
+\node[uc] (u0) at (11.00,3.10) {visualizzare\\gli utenti};
+\draw[thick] (0.45,-0.35) -- (u0.west);
+\node[uc] (u1) at (11.00,1.55) {cambiare il ruolo\\di un utente};
+\draw[thick] (0.45,-0.35) -- (u1.west);
+\node[uc] (u2) at (11.00,0.00) {disabilitare o\\riabilitare un account};
+\draw[thick] (0.45,-0.35) -- (u2.west);
+\node[uc] (u3) at (11.00,-1.55) {archiviare qualsiasi\\missione};
+\draw[thick] (0.45,-0.35) -- (u3.west);
+\node[uc] (u4) at (11.00,-3.10) {archiviare qualsiasi\\percorso};
+\draw[thick] (0.45,-0.35) -- (u4.west);
+\end{tikzpicture}\end{document}

@@ -55,49 +55,24 @@
 \captionsetup{font=small,labelfont=bf}
 
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{sqgray},
-  backgroundcolor=\color{sqlight!40},columns=fullflexible,keepspaces=true,showstringspaces=false,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
   literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 \usepackage{seqsplit}
 \newcommand{\codebr}[1]{\texttt{\seqsplit{#1}}}
-\newcommand{\req}[1]{\textbf{#1}}
 \definecolor{sqwarm}{HTML}{B5562F}
 
-% Tabella Cockburn: intestazione
-\newenvironment{cockburn}[1]{%
-  \small\renewcommand{\arraystretch}{1.25}%
-  \begin{longtable}{|L{3.19cm}|L{10.59cm}|}
-  \hline
-  \rowcolor{sqlight}\multicolumn{2}{|c|}{\textbf{#1}}\\ \hline
-  \endfirsthead
-  \hline \rowcolor{sqlight}\multicolumn{2}{|c|}{\textbf{#1} (segue)}\\ \hline
-  \endhead
-  \hline\endfoot
-}{\end{longtable}}
 
-% Tabella dei passi: utente / sistema
-\newenvironment{passi}[1]{%
-  \small\renewcommand{\arraystretch}{1.2}%
-  \begin{longtable}{|c|L{5.53cm}|L{6.56cm}|}
-  \hline
-  \rowcolor{sqlight}\multicolumn{3}{|l|}{\textbf{#1}}\\ \hline
-  \rowcolor{sqlight}\textbf{Passo} & \textbf{Attore} & \textbf{Sistema}\\ \hline
-  \endfirsthead
-  \hline \rowcolor{sqlight}\textbf{Passo} & \textbf{Attore} & \textbf{Sistema}\\ \hline
-  \endhead
-  \hline\endfoot
-}{\end{longtable}}
-\newcommand{\estensione}[1]{\multicolumn{3}{|p{13.64cm}|}{\cellcolor{sqlight!50}\textbf{#1}}\\ \hline}
 
 % Scheda CRC: tabella a due colonne (piu' veloce da compilare di un riquadro tcolorbox)
 \newcommand{\crc}[4]{% nome, tipo, responsabilita', collaboratori
   \par\noindent{\footnotesize\renewcommand{\arraystretch}{1.15}%
   \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.34\linewidth}|}
   \hline
-  \rowcolor{sqblue}\multicolumn{2}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth}|}{\color{white}\small\textbf{#1}\hfill\itshape #2}\\ \hline
-  \rowcolor{sqlight}\textbf{Responsabilità} & \textbf{Collaboratori}\\ \hline
+  \multicolumn{2}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth}|}{\small\textbf{#1}\hfill\itshape #2}\\ \hline
+  \textbf{Responsabilità} & \textbf{Collaboratori}\\ \hline
   #3 & #4\\ \hline
   \end{tabularx}}\par\vspace{5pt}}
 
@@ -139,493 +114,616 @@
 \newpage
 
 % =====================================================================
-\section{Introduzione al sistema SideQuest}
+% CAPITOLO 1 - INTRODUZIONE
 % =====================================================================
+\section{Introduzione al sistema SideQuest}
 
-SideQuest è un'applicazione web per inventare, scoprire e portare a termine piccole missioni sul territorio: esplorare un luogo, risolvere un enigma, scattare una fotografia, completare una sfida creativa. Chi crea una missione ne stabilisce gli obiettivi e il modo in cui verranno verificati; chi la accetta invia le prove e accumula punti. Le missioni \emph{segrete a tempo} aggiungono un vincolo: prima di accettarle si vede soltanto una presentazione, e dal momento dell'accettazione parte un conto alla rovescia che il server controlla in modo autorevole.
+SideQuest è un'applicazione web per inventare, scoprire e portare a termine piccole missioni sul territorio: esplorare un luogo, risolvere un enigma, scattare una fotografia, completare una sfida creativa. Chi crea una missione ne stabilisce gli obiettivi e il modo in cui verranno verificati; chi la accetta invia le prove e accumula punti. Le missioni \textit{segrete a tempo} aggiungono un vincolo: prima di accettarle si vede soltanto una presentazione, e dal momento dell'accettazione parte un conto alla rovescia controllato dal server.
 
 Le funzionalità principali del sistema SideQuest includono:
 \begin{itemize}
-    \item \textbf{Account e profilo:} registrazione, accesso e uscita; profilo con nickname e dati personali modificabili; ruoli \texttt{USER} e \texttt{ADMIN}, con funzioni di amministrazione degli utenti.
+    \item \textbf{Account e profilo:} registrazione, accesso e uscita; profilo con nickname e dati personali modificabili; ruoli \texttt{utente} e \texttt{amministratore}.
     \item \textbf{Creazione e pubblicazione di missioni:} titolo, presentazione, categoria, obiettivi con verifica automatica o dell'autore, luogo facoltativo, modalità ordinaria o segreta a tempo.
-    \item \textbf{Esplorazione e ricerca:} catalogo e mappa delle missioni pubblicate, ricerca per parole chiave e filtri, anche senza accesso.
+    \item \textbf{Esplorazione e ricerca:} elenco e mappa delle missioni pubblicate, ricerca per parole chiave, categoria e disponibilità, anche senza accesso.
     \item \textbf{Partecipazione con timer:} accettazione delle missioni, conto alla rovescia calcolato dal server, invio delle prove, punteggio ed esito.
     \item \textbf{Area personale e notifiche:} missioni create e partecipazioni con il loro stato, notifiche che compaiono senza ricaricare la pagina.
-    \item \textbf{Esplorazione avanzata:} percorsi di missioni con tappe da sbloccare e ricerca delle missioni vicine a una posizione.
+    \item \textbf{Percorsi e missioni vicine:} sequenze di missioni con tappe da sbloccare e ricerca delle missioni vicine a una posizione.
 \end{itemize}
 
-Questo documento raccoglie gli artefatti di Ingegneria del Software richiesti dall'Appendice C della traccia, nell'ordine in cui la traccia li elenca: specifica dei requisiti (Sezione~\ref{sec:requisiti}), design del sistema (Sezione~\ref{sec:design-sistema}), design del software con la documentazione del processo di sviluppo (Sezione~\ref{sec:design-software}) e attività di testing (Sezione~\ref{sec:testing}). L'ultima sezione riassume le motivazioni delle scelte principali e una breve retrospettiva.
-
-\subsection{Perimetro del progetto}
-
-Il gruppo 2627\_024 è composto da una sola persona e ha scelto la consegna ordinaria, senza percorso anticipato. Secondo la tabella della Sezione~5 della traccia gli spettano il nucleo comune R01--R06 e i primi due requisiti del primo pacchetto. L'ultima cifra dell'identificativo è 4, e $4 \bmod 5 = 4$ individua il pacchetto E: vanno quindi realizzati R19 (percorsi di missioni) e R20 (missioni vicine alla posizione). R21 non fa parte del perimetro.
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{|l|L{3.94cm}|X|}
-\hline
-\rowcolor{sqlight}\textbf{Req.} & \textbf{Titolo} & \textbf{In sintesi}\\ \hline
-R01 & Account, accesso e profilo & registrazione, accesso, uscita, profilo con nickname e dati modificabili, funzioni di amministrazione\\ \hline
-R02 & Creazione e pubblicazione & missioni ordinarie o segrete a tempo, con obiettivi, luogo facoltativo, modifica prima che qualcuno la accetti, pubblicazione\\ \hline
-R03 & Esplorazione e ricerca & elenco e mappa delle missioni pubblicate, ricerca per parole chiave, filtri per categoria e disponibilità, anche senza accesso\\ \hline
-R04 & Accettazione e timer & accettazione, conto alla rovescia autorevole lato server, riconoscimento delle missioni scadute\\ \hline
-R05 & Progressi e completamento & prove testuali o con immagine, verifica automatica o dell'autore, punteggio ed esito\\ \hline
-R06 & Area personale e notifiche & missioni create e partecipazioni, notifiche che compaiono senza ricaricare la pagina\\ \hline
-R19 & Percorsi di missioni & sequenze ordinate di missioni con progresso e condizioni di sblocco delle tappe\\ \hline
-R20 & Missioni vicine & missioni ordinate e filtrate per distanza da una posizione del dispositivo o scelta sulla mappa\\ \hline
-\end{tabularx}
-\end{center}
-
-\subsection{Convenzioni}
-
-La traccia lascia volutamente aperti molti dettagli. Ogni decisione presa per chiuderli ha un codice (D per il dominio, S per la sicurezza, A per l'architettura, U per l'interfaccia, E per il pacchetto E, X per i dati dimostrativi) ed è descritta, con la sua motivazione, nel file \code{docs/\allowbreak ASSUNZIONI.\allowbreak md} del repository. In questo documento i codici compaiono tra parentesi, ad esempio (D15), per collegare un requisito o un diagramma alla decisione da cui deriva. I nomi delle classi e dei metodi sono quelli del codice consegnato. I diagrammi UML sono scritti come codice TikZ (cartella \code{docs/\allowbreak ingsw/\allowbreak diagrammi}) e versionati insieme al progetto, così restano allineati al codice a ogni modifica.
+\newpage
 
 % =====================================================================
-\section{Specifica dei requisiti}\label{sec:requisiti}
+% CAPITOLO 2 - REQUISITI SOFTWARE
 % =====================================================================
+\section{Requisiti Software}\label{sec:requisiti}
 
 \subsection{Glossario}
 
-\begin{description}[style=nextline,leftmargin=0.6cm,font=\normalfont\bfseries]
-\item[Missione] Attività proposta da un utente: ha titolo, presentazione, categoria, uno o più obiettivi, un luogo facoltativo ed eventuali condizioni di partecipazione. È \emph{ordinaria} o \emph{segreta a tempo}.
-\item[Missione ordinaria] Missione senza limite di tempo, i cui obiettivi sono visibili a tutti fin dall'inizio (senza le risposte attese).
-\item[Missione segreta a tempo] Missione di cui, prima dell'accettazione, si vede solo la presentazione. Accettandola si scoprono gli obiettivi e parte un conto alla rovescia (da 1 a 1440 minuti).
-\item[Autore] L'utente che ha creato una missione o un percorso. Non è un ruolo del sistema ma una relazione con il contenuto creato (D1).
-\item[Obiettivo] Compito che fa parte di una missione. Ha un punteggio da 0 a 1000, può essere obbligatorio o facoltativo e ha un tipo di verifica.
-\item[Verifica automatica (AUTO)] Il server confronta la risposta del partecipante con la risposta attesa, ignorando maiuscole, minuscole e spazi ai bordi (D5).
-\item[Verifica dell'autore (REVIEW)] La prova resta in attesa finché l'autore della missione non la approva o la rifiuta.
-\item[Partecipazione] Il tentativo di un utente di completare una missione. Nasce con l'accettazione e termina con un esito: completata, abbandonata o scaduta.
-\item[Prova] Ciò che il partecipante invia per un obiettivo: un testo fino a 1000 caratteri, un'immagine (PNG, JPEG o WebP fino a 5 MB) o entrambi.
-\item[Scadenza (deadline)] Istante calcolato dal server all'accettazione di una missione segreta: \emph{istante di accettazione + durata}. Non si può modificare.
-\item[Punteggio] Somma dei punti degli obiettivi verificati. Si assegna solo alle partecipazioni completate (D6).
-\item[Stato di disponibilità] Come appare una missione a chi la guarda: disponibile, creata da te, in corso, completata, già tentata (D20).
-\item[Pubblicazione] Passaggio di una missione o di un percorso dallo stato di bozza a quello visibile nel catalogo.
-\item[Archiviazione] Ritiro di una missione o di un percorso dal catalogo; lo storico delle partecipazioni resta.
-\item[Percorso] Sequenza ordinata di 2--10 missioni pubblicate, collegate da un tema (R19).
-\item[Tappa] Una missione all'interno di un percorso, con il suo stato per chi lo segue: completata, in corso, disponibile, bloccata, non completabile, ritirata o propria.
-\item[Missioni vicine] Ricerca delle missioni pubblicate entro un raggio da un punto, ordinate per distanza (R20).
-\item[Notifica] Messaggio generato da un evento rilevante (accettazione, prova da revisionare, esito, scadenza\ldots), salvato e mostrato in tempo reale.
-\item[SSE (Server-Sent Events)] Canale HTTP aperto dal browser su cui il server invia le notifiche appena nascono.
-\item[Problem Details] Formato standard (RFC 7807) delle risposte di errore delle API, con un codice stabile leggibile dal front-end.
-\item[Visitatore] Persona che usa SideQuest senza aver fatto l'accesso.
-\item[Utente registrato] Persona con un account attivo; ha ruolo USER o ADMIN.
-\item[Amministratore] Utente con ruolo ADMIN: gestisce ruoli e abilitazione degli account e può archiviare qualsiasi missione o percorso.
-\item[Caso d'uso] Descrizione di come un attore usa il sistema per raggiungere un obiettivo.
-\item[Template di Cockburn] Formato tabellare proposto da Alistair Cockburn per descrivere un caso d'uso: obiettivo, precondizioni, esiti, attori, scenario principale ed estensioni.
-\item[Persona] Ritratto di un utente tipo, costruito per ragionare sui bisogni reali di chi userà il sistema.
-\item[Mock-up] Prototipo visivo di una schermata, usato per validare il flusso; in questo documento è sostituito dalle schermate dell'interfaccia realizzata.
-\item[CRC card] Scheda Classe--Responsabilità--Collaboratori che riassume il ruolo di una classe.
-\end{description}
+\begin{enumerate}
+    \item \textbf{Use Case (Caso d'uso)}: descrive come un attore interagisce con il sistema per raggiungere un obiettivo.
+    \item \textbf{Personas}: profilo rappresentativo di un utente tipo, usato per capire esigenze e comportamenti di chi userà il sistema.
+    \item \textbf{Cockburn (modello dei casi d'uso)}: formato tabellare proposto da Alistair Cockburn per descrivere un caso d'uso.
+    \item \textbf{Mock-up}: rappresentazione grafica di una schermata del sistema.
+    \item \textbf{Requisiti non funzionali}: caratteristiche di qualità del sistema, come sicurezza, usabilità e prestazioni.
+    \item \textbf{Requisiti di dominio}: vincoli e regole proprie del dominio applicativo.
+    \item \textbf{Attori}: soggetti (persone o altri sistemi) che interagiscono con il sistema.
+    \item \textbf{Utente non autenticato}: visitatore che non ha effettuato l'accesso; può esplorare le missioni ma non partecipare.
+    \item \textbf{Utente registrato}: persona con un account attivo, con ruolo \texttt{utente} o \texttt{amministratore}.
+    \item \textbf{Amministratore}: utente che gestisce ruoli e abilitazione degli account e può archiviare qualsiasi missione o percorso.
+    \item \textbf{Autore}: utente che ha creato una missione o un percorso.
+    \item \textbf{Missione}: attività proposta da un utente, con titolo, presentazione, categoria, obiettivi e luogo facoltativo.
+    \item \textbf{Missione segreta a tempo}: missione di cui, prima dell'accettazione, si vede solo la presentazione; accettandola si scoprono gli obiettivi e parte il conto alla rovescia.
+    \item \textbf{Obiettivo}: compito di una missione, con un punteggio, obbligatorio o facoltativo.
+    \item \textbf{Verifica automatica}: il sistema confronta la risposta del partecipante con quella attesa.
+    \item \textbf{Verifica dell'autore}: la prova resta in attesa finché l'autore non la approva o la rifiuta.
+    \item \textbf{Partecipazione}: tentativo di un utente di completare una missione, dall'accettazione all'esito.
+    \item \textbf{Prova}: testo e/o immagine inviati per dimostrare di aver svolto un obiettivo.
+    \item \textbf{Scadenza}: istante oltre il quale una missione segreta non accetta più prove (accettazione + durata).
+    \item \textbf{Punteggio}: somma dei punti degli obiettivi verificati di una missione completata.
+    \item \textbf{Pubblicazione}: passaggio di una missione o di un percorso dalla bozza al catalogo.
+    \item \textbf{Archiviazione}: ritiro di una missione o di un percorso dal catalogo, senza cancellarne lo storico.
+    \item \textbf{Percorso}: sequenza ordinata di missioni pubblicate.
+    \item \textbf{Tappa}: missione all'interno di un percorso.
+    \item \textbf{Notifica}: messaggio generato da un evento rilevante, mostrato in tempo reale.
+\end{enumerate}
 
-\subsection{Attori e diagrammi dei casi d'uso}
+\newpage
 
-Gli attori umani sono quattro: il \emph{visitatore}, l'\emph{utente registrato}, l'\emph{autore} (specializzazione dell'utente registrato rispetto a un contenuto che ha creato) e l'\emph{amministratore}. A questi si aggiungono quattro attori di sistema: l'orologio del server, che chiude le partecipazioni scadute; i server delle mappe di OpenStreetMap; il servizio di geocodifica Nominatim; la Geolocation API del browser. Per leggibilità i casi d'uso sono divisi in quattro diagrammi, uno per area.
+\subsection{Use Case Diagram}
 
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{diagrammi/uc-visitatore.pdf}
-  \caption{Casi d'uso del visitatore (R01, R03, R19, R20).}
-  \label{fig:uc-visitatore}
-\end{figure}
-
-Il visitatore può esplorare quasi tutto: catalogo, mappa, dettaglio delle missioni, percorsi pubblicati e missioni vicine. Per partecipare o creare contenuti deve registrarsi o accedere. Durante la registrazione la disponibilità del nickname si controlla mentre si scrive.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{diagrammi/uc-missioni.pdf}
-  \caption{Casi d'uso delle missioni e della partecipazione (R02, R04, R05).}
-  \label{fig:uc-missioni}
-\end{figure}
-
-Qualsiasi utente registrato può creare missioni e accettare quelle degli altri (non le proprie, D2). L'autore modifica una missione finché nessuno l'ha accettata (D10), la pubblica, la archivia e revisiona le prove degli obiettivi con verifica REVIEW. L'avvio del conto alla rovescia estende l'accettazione solo per le missioni segrete; la verifica automatica estende l'invio della prova solo per gli obiettivi AUTO.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.95\textwidth]{diagrammi/uc-personale.pdf}
-  \caption{Casi d'uso dell'area personale, delle notifiche e del pacchetto E (R01, R06, R19, R20).}
-  \label{fig:uc-personale}
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagrammi/uc-visitatore.pdf}
+    \caption{Use Case Diagram - Utente Non Autenticato}
+    \label{fig:usecase_nonauth}
 \end{figure}
 
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=0.85\textwidth]{diagrammi/uc-admin.pdf}
-  \caption{Casi d'uso dell'amministratore (R01).}
-  \label{fig:uc-admin}
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagrammi/uc-missioni.pdf}
+    \caption{Use Case Diagram - Utente Registrato: missioni e partecipazione}
+    \label{fig:usecase_missioni}
 \end{figure}
 
-L'amministratore eredita tutti i casi d'uso dell'utente registrato. Le sue funzioni proprie sono quelle chieste da R01 (``funzioni amministrative''): elenco degli utenti, cambio di ruolo, disabilitazione e riabilitazione degli account, archiviazione di missioni e percorsi altrui. Non può modificare il contenuto di una missione altrui né vederne le risposte attese (D17). La moderazione delle segnalazioni appartiene al pacchetto C, che non è assegnato.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagrammi/uc-personale.pdf}
+    \caption{Use Case Diagram - Utente Registrato: profilo, notifiche e percorsi}
+    \label{fig:usecase_personale}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagrammi/uc-admin.pdf}
+    \caption{Use Case Diagram - Amministratore}
+    \label{fig:usecase_admin}
+\end{figure}
+
+\subsubsection{Casi d'uso dell'Utente Non Autenticato}
+
+Il diagramma in Figura \ref{fig:usecase_nonauth} illustra le funzionalità accessibili senza effettuare l'accesso.
+
+L'utente non autenticato può:
+\begin{itemize}
+    \item \textbf{Registrarsi}: creare un account con email, nickname e password.
+    \item \textbf{Effettuare login}: accedere al sistema con email e password.
+    \item \textbf{Esplorare le missioni}: consultare l'elenco delle missioni pubblicate, cercarle e filtrarle, vederle sulla mappa e aprirne il dettaglio.
+    \item \textbf{Consultare i percorsi}: vedere i percorsi pubblicati e le loro tappe.
+    \item \textbf{Cercare missioni vicine}: trovare le missioni entro un raggio dalla propria posizione o da un punto della mappa.
+\end{itemize}
+
+\subsubsection{Casi d'uso dell'Utente Registrato}
+
+I diagrammi nelle Figure \ref{fig:usecase_missioni} e \ref{fig:usecase_personale} mostrano le funzionalità disponibili dopo l'accesso. L'utente registrato può fare tutto ciò che fa l'utente non autenticato e inoltre:
+\begin{itemize}
+    \item \textbf{Creare, modificare, pubblicare e archiviare missioni}: la modifica è possibile finché nessuno ha accettato la missione.
+    \item \textbf{Accettare una missione}: per le missioni segrete parte il conto alla rovescia.
+    \item \textbf{Inviare prove, concludere o abbandonare una missione}.
+    \item \textbf{Revisionare le prove}: approvare o rifiutare le prove inviate per le proprie missioni.
+    \item \textbf{Gestire il profilo ed effettuare logout}.
+    \item \textbf{Consultare l'area personale e le notifiche}.
+    \item \textbf{Comporre, pubblicare, archiviare e seguire percorsi}.
+\end{itemize}
+
+\subsubsection{Casi d'uso dell'Amministratore}
+
+Il diagramma in Figura \ref{fig:usecase_admin} illustra le funzionalità esclusive dell'amministratore, che eredita tutte quelle dell'utente registrato e dispone di:
+\begin{itemize}
+    \item \textbf{Visualizzare gli utenti}: consultare l'elenco degli account.
+    \item \textbf{Cambiare ruolo}: rendere un utente amministratore o viceversa.
+    \item \textbf{Disabilitare o riabilitare un account}.
+    \item \textbf{Archiviare qualsiasi missione o percorso}.
+\end{itemize}
+
+\newpage
 
 \subsection{Personas}
 
-Le personas sono state ricavate dagli scenari d'uso descritti nella traccia (A.1) e dai tre modi principali di usare SideQuest: partecipare, creare contenuti e gestire la piattaforma. I nomi sono di fantasia.
+Le seguenti \textit{personas} sono state definite a partire dai tre modi principali di usare \textbf{SideQuest}: partecipare alle missioni, crearle e gestire la piattaforma.
 
-\begin{persona}{Chiara Lombardi, 23 anni}{Partecipante}
-\textbf{Chi è.} Studentessa di Lettere a Napoli, vive in un quartiere che conosce poco. Usa quasi solo lo smartphone, spesso con una connessione instabile sui mezzi pubblici.\\
-\textbf{Obiettivi.} Trovare in pochi secondi qualcosa da fare nei dintorni; mettersi alla prova con le missioni a tempo; vedere i punti accumulati.\\
-\textbf{Frustrazioni.} Applicazioni che chiedono la posizione appena aperte; perdere i progressi se la pagina si ricarica o se cambia dispositivo; timer che sembrano ``truccabili''.\\
-\textbf{Cosa le serve da SideQuest.} Ricerca per distanza con la posizione chiesta solo quando serve (R20), conto alla rovescia che non riparte ricaricando (R04), notifiche che arrivano senza aggiornare la pagina (R06), interfaccia completa anche a 375 pixel di larghezza.
-\end{persona}
+\subsubsection{Chiara Lombardi - Partecipante}
 
-\begin{persona}{Davide Greco, 38 anni}{Autore}
-\textbf{Chi è.} Guida turistica e animatore culturale. Organizza passeggiate a tema e vuole proporre le sue esperienze anche a chi non partecipa ai tour.\\
-\textbf{Obiettivi.} Creare missioni curate, con enigmi dalla risposta certa e prove fotografiche da valutare personalmente; collegarle in itinerari.\\
-\textbf{Frustrazioni.} Strumenti che obbligano a inserire coordinate a mano; non sapere chi sta giocando le sue missioni; ritrovarsi con risposte sbagliate considerate giuste.\\
-\textbf{Cosa gli serve da SideQuest.} Editor con ricerca del luogo per indirizzo (U7), verifica automatica precisa e verifica manuale (D4, D5), coda ``Revisioni'' con le prove in attesa (D32), percorsi con tappe ordinate (R19), notifiche quando qualcuno accetta o invia una prova (D33).
-\end{persona}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/persona-chiara.jpg}
+    \caption{Persona - Chiara Lombardi, Partecipante}
+    \label{fig:persona_chiara}
+\end{figure}
 
-\begin{persona}{Roberta Marino, 46 anni}{Amministratrice}
-\textbf{Chi è.} Coordina la piccola associazione che gestisce l'istanza di SideQuest della città. Non è una tecnica, ma usa il computer tutti i giorni.\\
-\textbf{Obiettivi.} Togliere velocemente dal catalogo una missione inadatta; gestire i collaboratori che possono amministrare; bloccare un account che crea problemi.\\
-\textbf{Frustrazioni.} Pannelli complicati; il rischio di togliersi da sola i permessi o di cancellare lo storico.\\
-\textbf{Cosa le serve da SideQuest.} Elenco degli utenti con cambio di ruolo e disabilitazione immediata (S7, S10), archiviazione che non cancella le partecipazioni passate (D11, D17).
-\end{persona}
+\subsubsection{Davide Greco - Autore di missioni}
 
-\subsection{Requisiti non funzionali}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/persona-davide.jpg}
+    \caption{Persona - Davide Greco, Autore di missioni}
+    \label{fig:persona_davide}
+\end{figure}
 
-Ogni requisito non funzionale riporta come viene soddisfatto e come si verifica. Dove la traccia non fissa una soglia, ne è stata scelta una realistica per un'applicazione dimostrativa eseguita in locale.
+\subsubsection{Roberta Marino - Amministratrice}
 
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|l|L{2.65cm}|L{5.6cm}|L{3.65cm}|}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/persona-roberta.jpg}
+    \caption{Persona - Roberta Marino, Amministratrice}
+    \label{fig:persona_roberta}
+\end{figure}
+
+\newpage
+
+\subsection{Requisiti Non-Funzionali e di Dominio}
+
+I requisiti non-funzionali descrivono le caratteristiche qualitative del sistema, mentre i requisiti di dominio specificano vincoli e regole proprie del dominio delle missioni esplorative.
+
+\subsubsection{Requisiti Non-Funzionali}
+
+\begin{longtable}{|p{1.6cm}|p{12.4cm}|}
+\caption{Requisiti Non-Funzionali del Sistema SideQuest}
+\label{tab:rnf}\\
 \hline
-\rowcolor{sqlight}\textbf{ID} & \textbf{Qualità} & \textbf{Requisito} & \textbf{Verifica}\\ \hline
-\endfirsthead
-\hline\rowcolor{sqlight}\textbf{ID} & \textbf{Qualità} & \textbf{Requisito} & \textbf{Verifica}\\ \hline
-\endhead
-RNF-01 & Sicurezza: credenziali & Le password sono salvate solo come hash BCrypt; regole: 8--72 caratteri con almeno una lettera e una cifra (S6). La sessione è un JWT firmato in un cookie \code{HttpOnly} e \code{SameSite=Strict}, mai accessibile a JavaScript (S1). & \codebr{registrationOpensAnHttpOnlyStrictSessionCookie} verifica le opzioni \code{HttpOnly} e \code{SameSite=Strict} del cookie.\\ \hline
-RNF-02 & Sicurezza: autorizzazioni & Tutte le autorizzazioni sono verificate dal back-end, due volte: per URL nella configurazione di sicurezza e di nuovo nei service (S12). 401 per chi non ha fatto l'accesso, 403 per chi non ha il permesso (S5). & Test E2E 12, 13, 14, 16 e test di integrazione sui permessi.\\ \hline
-RNF-03 & Sicurezza: riservatezza & Gli obiettivi delle missioni segrete e le risposte attese non arrivano mai al client prima del momento consentito; nessun DTO pubblico li contiene (D22). & Test E2E 2 controlla la risposta HTTP grezza.\\ \hline
-RNF-04 & Integrità del timer & Il tempo residuo è calcolato solo dal server; nessun endpoint accetta istanti o durate dal client (D23). Ricaricare, cambiare dispositivo o spostare l'orologio locale non allunga il tempo. & Test di unità su \codebr{TimerCalculator}, test di integrazione \codebr{theClientCannotExtendTheTimer}, E2E 8.\\ \hline
-RNF-05 & Affidabilità e concorrenza & Accettazioni, prove e revisioni simultanee non producono stati incoerenti: blocco pessimistico della riga e indice unico parziale sulle partecipazioni attive (D16, D31). & Test di concorrenza con PostgreSQL reale (\codebr{DeadlineConcurrencyIntegrationTest}, \codebr{AcceptWhileEditingIntegrationTest}).\\ \hline
-RNF-06 & Gestione degli errori & Ogni errore delle API è un Problem Details con stato HTTP corretto e codice stabile; gli errori interni non espongono dettagli (S15). Il front-end distingue errori di rete, sessione scaduta e regole violate e mostra un messaggio comprensibile (U2, U3). & \codebr{ErrorHandlingIntegrationTest}; test Vitest sulla gestione degli errori.\\ \hline
-RNF-07 & Usabilità & Le etichette delle pagine coincidono con le voci di menu; le azioni irreversibili chiedono conferma in una finestra dell'app (U6); creare una missione semplice richiede una sola pagina. & Revisione manuale di tutte le rotte; E2E 6.\\ \hline
-RNF-08 & Responsività & Tutti i flussi sono utilizzabili da 375 pixel di larghezza in su; controlli toccabili di almeno 44 pixel (U1). & E2E 15 su viewport mobile.\\ \hline
-RNF-09 & Tempo reale & Le nuove notifiche compaiono entro pochi secondi dall'evento senza ricaricare la pagina; dopo una disconnessione il client si riconnette e riallinea il conteggio (D35). & \codebr{NotificationIntegrationTest}; E2E 10 e 11.\\ \hline
-RNF-10 & Prestazioni & Su un portatile di sviluppo con i dati dimostrativi, le pagine principali devono rispondere senza attese percepibili; il catalogo è paginato e le query usano indici dedicati (stato, autore, categoria, scadenza). & Indici nello schema Flyway; prova manuale con lo stack Docker (nessun test di carico).\\ \hline
-RNF-11 & Portabilità e avvio & L'intero sistema si avvia con un solo comando (\code{docker compose up}) su qualsiasi macchina con Docker, senza installare runtime. & Avvio da zero misurato in 4 minuti e 47 secondi con le immagini base già presenti.\\ \hline
-RNF-12 & Manutenibilità & Package per funzionalità con dipendenze in un solo verso (A1, A2); il pacchetto E non è referenziato dal nucleo; quality gate SonarQube superato. & Report SonarQube (Sezione~\ref{sec:sonar}).\\ \hline
-RNF-13 & Testabilità & Le regole di dominio sono funzioni pure o metodi degli aggregati, senza dipendenze da framework; l'istante corrente arriva da un \code{Clock} iniettabile. & 212 test di unità; orologio controllabile nei test (\codebr{MutableClock}).\\ \hline
-RNF-14 & Conformità d'uso dei servizi esterni & Mappe con attribuzione OpenStreetMap visibile; Nominatim interrogato solo dal server, al più una richiesta al secondo, con User-Agent dell'app e senza autocompletamento (U7). & E2E 3 verifica l'attribuzione.\\ \hline
-\end{longtable}
-\end{center}
-
-\subsection{Requisiti di dominio}
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|l|L{11.81cm}|}
+\textbf{ID} & \textbf{Descrizione} \\
 \hline
-\rowcolor{sqlight}\textbf{ID} & \textbf{Regola}\\ \hline
 \endfirsthead
-\hline\rowcolor{sqlight}\textbf{ID} & \textbf{Regola}\\ \hline
-\endhead
-RD-01 & Un account ha email univoca (salvata in minuscolo), nickname univoco senza distinzione tra maiuscole e minuscole (al più 30 caratteri), ruolo USER o ADMIN e stato abilitato/disabilitato. Ogni nuovo account è USER (S10, S11).\\ \hline
-RD-02 & Una missione ha titolo (max 100), presentazione (max 500), categoria tra Esplorazione, Enigma, Cultura, Fotografia, Creativa, Sport e Altro (D37), modalità ordinaria o segreta, luogo facoltativo (entrambe le coordinate o nessuna) e condizioni facoltative.\\ \hline
-RD-03 & Una missione ha da 1 a 20 obiettivi, almeno uno obbligatorio; ogni obiettivo vale da 0 a 1000 punti. Un obiettivo AUTO ha sempre una risposta attesa, uno REVIEW mai (D12).\\ \hline
-RD-04 & Le missioni segrete hanno una durata obbligatoria da 1 a 1440 minuti; quelle ordinarie non hanno durata né timer (D8).\\ \hline
-RD-05 & Ciclo di vita della missione: DRAFT $\rightarrow$ PUBLISHED $\rightarrow$ ARCHIVED, oppure DRAFT $\rightarrow$ ARCHIVED. Si accettano solo missioni pubblicate. Dopo la prima accettazione il contenuto non si modifica più (D10, D11).\\ \hline
-RD-06 & Un utente non accetta una propria missione (D2) e non ha due partecipazioni attive alla stessa missione (D3). Una missione completata non si ripete; una segreta non si ritenta in nessun caso (D9).\\ \hline
-RD-07 & All'accettazione di una missione segreta la scadenza diventa \emph{accettazione + durata}, fissata dal server e non modificabile (D23). Allo scoccare della scadenza non si accettano più prove (D15).\\ \hline
-RD-08 & Una partecipazione è COMPLETED se tutti gli obiettivi obbligatori sono verificati entro la scadenza; il punteggio è la somma dei punti degli obiettivi verificati. ABANDONED ed EXPIRED valgono zero punti (D6, D14).\\ \hline
-RD-09 & Se alla scadenza un obiettivo obbligatorio ha una prova ancora in revisione, la partecipazione attende la decisione dell'autore (AWAITING\_REVIEW): il ritardo dell'autore non penalizza il partecipante (D15).\\ \hline
-RD-10 & Una prova rifiutata si può reinviare finché la partecipazione accetta prove; una prova in revisione no; un obiettivo verificato è definitivo (D13).\\ \hline
-RD-11 & Le notifiche sono visibili solo al destinatario e non vengono generate per le azioni che l'utente ha appena compiuto lui stesso (D33, D36).\\ \hline
-RD-12 & Un percorso ha da 2 a 10 missioni distinte, tutte pubblicate al momento della composizione e della pubblicazione; si modifica solo in bozza (E1, E2).\\ \hline
-RD-13 & Una tappa è disponibile se è la prima o se la precedente è completata; una missione ritirata o creata dall'utente stesso fa saltare la tappa; una missione segreta fallita blocca il percorso (E4--E6). Il progresso si calcola dagli esiti delle missioni, non si salva (E3).\\ \hline
-RD-14 & Le missioni vicine si cercano entro un raggio da 0,1 a 50 km (default 5 km), con al più 50 risultati ordinati per distanza calcolata dal server (E7).\\ \hline
-\end{longtable}
-\end{center}
-
-\subsection{Assunzioni per ambiguità e lacune}
-
-La traccia dichiara che la descrizione delle funzionalità è ``intenzionalmente incompleta'' (A.8). La tabella riassume le lacune più importanti e come sono state chiuse; l'elenco completo è in \code{docs/\allowbreak ASSUNZIONI.\allowbreak md}.
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{4.31cm}|L{5.81cm}|L{3.56cm}|}
 \hline
-\rowcolor{sqlight}\textbf{Punto aperto nella traccia} & \textbf{Decisione} & \textbf{Motivo}\\ \hline
-\endfirsthead
-\hline\rowcolor{sqlight}\textbf{Punto aperto nella traccia} & \textbf{Decisione} & \textbf{Motivo}\\ \hline
+\textbf{ID} & \textbf{Descrizione} \\
+\hline
 \endhead
-``Funzioni di amministrazione o moderazione'' (A.1, R01) & Due ruoli: USER e ADMIN. ``Autore'' è una relazione con il contenuto, non un ruolo (D1). & La moderazione è nel pacchetto C, non assegnato.\\ \hline
-``Missione non ancora iniziata da partecipanti'' (R02) & Iniziata = accettata almeno una volta (D10). & È l'evento osservabile e non ambiguo.\\ \hline
-``Criteri coerenti per la verifica delle prove'' (R05) & Due strategie: confronto testuale automatico o decisione dell'autore (D4, D5). & Copre enigmi con risposta certa e prove creative.\\ \hline
-Punteggio e riconoscimento (R05) & Somma dei punti degli obiettivi verificati, solo a missione completata (D6). & Semplice, verificabile e testabile.\\ \hline
-Prova inviata in tempo ma revisionata dopo la scadenza & Stato AWAITING\_REVIEW; decide l'esito della revisione (D15). & Il partecipante non paga il ritardo dell'autore.\\ \hline
-``Stato di disponibilità'' nei filtri (R03) & Calcolato per chi guarda con le stesse regole dell'accettazione (D20). & Il catalogo non promette ciò che il server rifiuterebbe.\\ \hline
-Notifiche ``tempestive'' (R06) & Salvate e inviate via SSE dopo il commit; consultabili anche in seguito (D34, D35). & Nessuna notifica persa né inviata per operazioni annullate.\\ \hline
-``Condizioni per passare alla tappa successiva'' (R19) & Sblocco sequenziale; tappe saltate per missioni ritirate o proprie (E4, E5). & Un percorso non resta bloccato per cause esterne.\\ \hline
-``Comportamento alternativo'' alla geolocalizzazione (R20) & Posizione chiesta solo al clic; in caso di rifiuto, punto scelto sulla mappa (E8). & Consenso esplicito e alternativa manuale.\\ \hline
-Prove ``simulate'' (nota A.1) & Nessun controllo GPS; luoghi e foto possono essere di esempio (D7). & Ammesso dalla traccia.\\ \hline
+\hline
+\endlastfoot
+RNF-1 & \textbf{Sicurezza:} password salvate solo come hash BCrypt; sessione in un token firmato conservato in un cookie non leggibile da JavaScript; autorizzazioni verificate sempre dal back-end; gli obiettivi delle missioni segrete non arrivano al client prima dell'accettazione. \\
+\hline
+RNF-2 & \textbf{Integrità del timer:} il tempo residuo è calcolato solo dal server; ricaricare la pagina, cambiare dispositivo o spostare l'orologio locale non allunga il tempo a disposizione. \\
+\hline
+RNF-3 & \textbf{Affidabilità:} richieste simultanee (doppia accettazione, revisioni contemporanee, letture allo scadere del tempo) non producono stati incoerenti; ogni errore viene restituito con un messaggio comprensibile senza esporre dettagli interni. \\
+\hline
+RNF-4 & \textbf{Usabilità:} interfaccia coerente, etichette delle pagine uguali alle voci di menu, conferma prima delle azioni irreversibili, messaggi di errore vicino ai campi. \\
+\hline
+RNF-5 & \textbf{Responsività:} tutte le funzioni sono utilizzabili da desktop e da smartphone, a partire da 375 pixel di larghezza. \\
+\hline
+RNF-6 & \textbf{Tempo reale:} le notifiche compaiono senza ricaricare la pagina e restano consultabili in seguito. \\
+\hline
+RNF-7 & \textbf{Manutenibilità:} architettura modulare per funzionalità, dipendenze in un solo verso, regole di dominio testate con test automatici. \\
+\hline
+RNF-8 & \textbf{Portabilità:} l'intero sistema si avvia con un solo comando tramite Docker Compose, senza installare altri runtime. \\
+\hline
 \end{longtable}
-\end{center}
 
-\subsection{Casi d'uso formalizzati}
+\subsubsection{Requisiti di Dominio}
 
-La traccia chiede almeno tre casi d'uso significativi, esclusi registrazione e accesso. Ne sono stati scelti quattro, uno per ciascuno dei passaggi centrali del dominio: la creazione di una missione (R02), l'accettazione di una missione segreta con l'avvio del timer (R04), l'invio di una prova (R05) e la ricerca delle missioni vicine, che rappresenta il pacchetto E (R20). Per ognuno sono riportati il template di Cockburn, lo scenario principale, le estensioni e le schermate dell'interfaccia. I diagrammi di sequenza corrispondenti sono nella Sezione~\ref{sec:sequenza}.
+\begin{longtable}{|p{1.2cm}|p{12.8cm}|}
+\caption{Requisiti di Dominio del Sistema SideQuest}
+\label{tab:rd}\\
+\hline
+\textbf{ID} & \textbf{Descrizione} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Descrizione} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+RD-1 & Ogni utente ha email e nickname univoci, ruolo \texttt{utente} o \texttt{amministratore} e uno stato abilitato o disabilitato. Ogni nuovo account ha ruolo \texttt{utente}. \\
+\hline
+RD-2 & Una missione ha titolo (max 100 caratteri), presentazione (max 500), categoria, modalità ordinaria o segreta a tempo, luogo e condizioni di partecipazione facoltativi. \\
+\hline
+RD-3 & Una missione ha da 1 a 20 obiettivi, almeno uno obbligatorio; ogni obiettivo vale da 0 a 1000 punti. Gli obiettivi con verifica automatica hanno una risposta attesa. \\
+\hline
+RD-4 & Le missioni segrete hanno una durata da 1 a 1440 minuti; quelle ordinarie non hanno timer. \\
+\hline
+RD-5 & Una missione è in bozza, pubblicata o archiviata. Si accettano solo missioni pubblicate; dopo la prima accettazione il contenuto non si modifica più. \\
+\hline
+RD-6 & Un utente non può accettare una propria missione né averne due partecipazioni attive; una missione completata non si ripete e una missione segreta non si ritenta. \\
+\hline
+RD-7 & All'accettazione di una missione segreta la scadenza diventa accettazione + durata e non è modificabile; dalla scadenza in poi non si accettano prove. \\
+\hline
+RD-8 & Una partecipazione è completata se tutti gli obiettivi obbligatori sono verificati entro la scadenza; il punteggio è la somma dei punti verificati. Abbandono e scadenza valgono zero punti. \\
+\hline
+RD-9 & Se alla scadenza un obiettivo obbligatorio ha una prova ancora in revisione, l'esito dipende dalla decisione dell'autore. \\
+\hline
+RD-10 & Una prova rifiutata si può reinviare finché la partecipazione accetta prove; un obiettivo verificato è definitivo. \\
+\hline
+RD-11 & Un percorso ha da 2 a 10 missioni pubblicate distinte; una tappa si sblocca quando la precedente è completata. \\
+\hline
+RD-12 & Le missioni vicine si cercano entro un raggio da 0,1 a 50 km e sono ordinate per distanza. \\
+\hline
+\end{longtable}
 
-Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifinito a ogni revisione, quindi al posto di wireframe separati il documento riporta le schermate dell'applicazione consegnata, catturate con Playwright sullo stack Docker con i dati dimostrativi (script \codebr{docs/ingsw/schermate.py}). Così le figure mostrano esattamente le pagine, i testi e i pulsanti che il valutatore troverà nella demo. Sotto ogni figura un breve elenco indica gli elementi legati al caso d'uso.
+\subsubsection{Assunzioni}
+
+Per i punti non specificati nei requisiti sono state adottate le seguenti assunzioni.
+
+\begin{longtable}{|p{1.2cm}|p{12.8cm}|}
+\caption{Assunzioni adottate}
+\label{tab:assunzioni}\\
+\hline
+\textbf{ID} & \textbf{Assunzione} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Assunzione} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+AS-1 & I ruoli sono due, \texttt{utente} e \texttt{amministratore}; ``autore'' non è un ruolo ma la relazione con un contenuto creato. \\
+\hline
+AS-2 & Una missione è ``iniziata'' quando qualcuno l'ha accettata almeno una volta: da quel momento non è più modificabile. \\
+\hline
+AS-3 & La verifica delle prove è automatica (confronto testuale senza distinzione di maiuscole e spazi ai bordi) oppure manuale da parte dell'autore. \\
+\hline
+AS-4 & Il punteggio è la somma dei punti degli obiettivi verificati e si assegna solo alle missioni completate. \\
+\hline
+AS-5 & Una prova inviata in tempo ma revisionata dopo la scadenza vale: la partecipazione resta in attesa della decisione dell'autore. \\
+\hline
+AS-6 & Lo stato di disponibilità di una missione è calcolato per chi la guarda (disponibile, creata da te, in corso, completata, già tentata). \\
+\hline
+AS-7 & Luoghi e prove possono essere simulati: non c'è alcun controllo della posizione GPS. \\
+\hline
+AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se il permesso è negato, il punto si sceglie sulla mappa. \\
+\hline
+\end{longtable}
+
+\newpage
+
+\subsection{Modello dei casi d'uso}
+
+\subsubsection{Template di A. Cockburn}
 
 % ---------------------------------------------------------------- UC-1
-\subsubsection{UC-1 -- Creare e pubblicare una missione}\label{sec:uc1}
+\begin{longtable}{|p{4cm}|p{10cm}|}
+\caption{Caso d'uso: Creare e pubblicare una missione}
+\label{tab:uc_crea_missione}\\
+\hline
+\multicolumn{2}{|c|}{\textbf{UC-1: Creare e pubblicare una missione}} \\
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{|c|}{\textbf{UC-1: Creare e pubblicare una missione - Continua}} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\textbf{Goal in Context} & Permettere a un utente registrato di creare una missione e renderla visibile nel catalogo. \\
+\hline
+\textbf{Preconditions} & L'utente ha effettuato l'accesso con un account abilitato. \\
+\hline
+\textbf{Success End Condition} & La missione è salvata e pubblicata; compare nel catalogo e, se ha un luogo, sulla mappa. \\
+\hline
+\textbf{Failed End Condition} & La missione non viene creata né pubblicata; i dati restano nel modulo e i campi errati sono evidenziati. \\
+\hline
+\textbf{Primary Actor} & Utente registrato \\
+\hline
+\textbf{Trigger} & L'utente preme ``Crea missione'' nella barra in alto. \\
+\end{longtable}
 
-\begin{cockburn}{UC-1: Creare e pubblicare una missione}
-\textbf{Goal in context} & L'utente prepara una nuova missione con i suoi obiettivi e la rende visibile nel catalogo.\\ \hline
-\textbf{Scope} & SideQuest (front-end e back-end).\\ \hline
-\textbf{Level} & User goal.\\ \hline
-\textbf{Preconditions} & L'utente ha fatto l'accesso con un account abilitato.\\ \hline
-\textbf{Success end condition} & La missione è salvata con stato PUBLISHED, appare nel catalogo e, se ha un luogo, sulla mappa. L'utente ne è l'autore.\\ \hline
-\textbf{Failed end condition} & Nessuna missione viene creata o pubblicata; i dati inseriti restano nel modulo e i campi errati sono segnalati.\\ \hline
-\textbf{Primary actor} & Utente registrato (che diventa autore).\\ \hline
-\textbf{Secondary actors} & Nominatim, per la ricerca del luogo per indirizzo; server delle mappe OpenStreetMap.\\ \hline
-\textbf{Trigger} & L'utente preme ``Crea missione'' nella barra in alto, che apre la pagina ``Nuova missione''.\\ \hline
-\textbf{Requisiti} & R02 (e R03 per la visibilità nel catalogo).\\ \hline
-\end{cockburn}
+\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
+\caption{Caso d'uso: Creare e pubblicare una missione - Flusso principale}\\
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+1 & Preme ``Crea missione'' & \\
+\hline
+2 & & Mostra la pagina ``Nuova missione'' con un primo obiettivo vuoto \\
+\hline
+3 & Inserisce titolo, presentazione, categoria e modalità (con la durata se segreta) & \\
+\hline
+4 & Sceglie il luogo cercando un indirizzo o facendo clic sulla mappa & \\
+\hline
+5 & Compila gli obiettivi: titolo, punti, obbligatorietà, tipo di verifica ed eventuale risposta attesa & \\
+\hline
+6 & Preme ``Salva e pubblica'' & \\
+\hline
+7 & & Valida i campi (RD-2, RD-3, RD-4) \\
+\hline
+8 & & Salva la missione e la pubblica \\
+\hline
+9 & & Porta a ``Le mie missioni'', dove la missione risulta ``Pubblicata'' \\
+\hline
+\end{longtable}
 
-\begin{passi}{Scenario principale}
-1 & Preme ``Crea missione''. & \\ \hline
-2 & & Mostra l'editor con la sezione di presentazione e un primo obiettivo vuoto.\\ \hline
-3 & Inserisce titolo, presentazione, categoria e condizioni di partecipazione. & \\ \hline
-4 & Sceglie la modalità ``Segreta a tempo'' e indica la durata in minuti. & \\ \hline
-5 & Scrive un indirizzo nel campo del luogo e preme ``Cerca sulla mappa''. & \\ \hline
-6 & & Interroga Nominatim tramite il back-end e propone i risultati.\\ \hline
-7 & Sceglie un risultato. & \\ \hline
-8 & & Posiziona il punto sulla mappa e abbrevia il nome del luogo.\\ \hline
-9 & Compila gli obiettivi: titolo, punti, obbligatorietà, tipo di verifica e, per quelli automatici, la risposta attesa. & \\ \hline
-10 & Preme ``Salva e pubblica''. & \\ \hline
-11 & & Valida i campi nel browser, poi il back-end ricontrolla tutte le regole (RD-02, RD-03, RD-04).\\ \hline
-12 & & Salva la missione come bozza, la pubblica e porta a ``Le mie missioni'', dove compare come ``Pubblicata''; da quel momento è nel catalogo e, se ha un luogo, sulla mappa.\\ \hline
-\end{passi}
-
-\begin{passi}{Estensioni}
-\estensione{3a. L'utente sceglie la modalità ordinaria}
-3a.1 & & Nasconde il campo della durata: le missioni ordinarie non hanno timer.\\ \hline
-\estensione{5a. L'utente non usa la ricerca per indirizzo}
-5a.1 & Fa clic sulla mappa nel punto desiderato. & \\ \hline
-5a.2 & & Imposta le coordinate del punto. Si riprende dal passo 9.\\ \hline
-\estensione{6a. Nominatim non risponde o non trova risultati}
-6a.1 & & Il server risponde 503 o un elenco vuoto; l'editor lo segnala e il clic sulla mappa resta disponibile (U7). Si prosegue come in 5a.\\ \hline
-\estensione{10a. L'utente preme ``Salva bozza''}
-10a.1 & & Salva la missione con stato DRAFT, visibile solo all'autore in ``Le mie missioni''.\\ \hline
-10a.2 & In seguito apre la bozza e preme ``Pubblica''. & \\ \hline
-10a.3 & & Verifica che l'utente sia l'autore e che la missione sia in bozza, poi la pubblica. Si riprende dal passo 12.\\ \hline
-\estensione{11a. Dati non validi (nessun obiettivo obbligatorio, durata fuori intervallo, risposta attesa mancante\ldots)}
-11a.1 & & Evidenzia i campi errati con un messaggio accanto a ciascuno e non invia nulla; se l'errore lo rileva il server, mostra il messaggio della risposta 400.\\ \hline
-11a.2 & Corregge i campi. & Si riprende dal passo 10.\\ \hline
-\estensione{11b. La sessione è scaduta}
-11b.1 & & Il server risponde 401; il front-end avvisa che la sessione è scaduta e porta alla pagina di accesso.\\ \hline
-\estensione{*a. Il server non è raggiungibile}
-*a.1 & & Mostra ``Impossibile contattare il server'' e il banner offline; i dati del modulo restano (U2).\\ \hline
-\end{passi}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[height=0.86\textheight]{img/app-uc1-editor.jpg}
-  \caption{UC-1, pagina ``Nuova missione'' con una missione segreta in compilazione.}
-  \label{fig:app-uc1}
-\end{figure}
-\begin{itemize}[itemsep=0pt]
-\item \textbf{Presentazione}: titolo, presentazione, categoria e modalità; per le segrete è l'unica parte visibile prima dell'accettazione, come ricorda il testo sotto il titolo della sezione.
-\item \textbf{Durata massima}: compare solo scegliendo ``Segreta a tempo'' e indica l'intervallo 1--1440 minuti.
-\item \textbf{Luogo}: ricerca per indirizzo con ``Cerca sulla mappa'' oppure clic sulla mappa; il punto scelto si può rimuovere.
-\item \textbf{Obiettivi}: per ``Risposta automatica'' compare la risposta attesa, con la nota che non viene mai mostrata ai partecipanti.
-\item \textbf{Salva bozza} e \textbf{Salva e pubblica} in fondo alla pagina.
-\end{itemize}
+\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
+\caption{Caso d'uso: Creare e pubblicare una missione - Flussi alternativi}\\
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\multicolumn{3}{|l|}{\textbf{4a: Il servizio di ricerca dei luoghi non risponde}} \\
+\hline
+4.1 & & Segnala che la ricerca non è disponibile \\
+\hline
+4.2 & Sceglie il punto con un clic sulla mappa & \\
+\hline
+... & Si riprende dal passo 5 & \\
+\hline
+\multicolumn{3}{|l|}{\textbf{6a: L'utente preme ``Salva bozza''}} \\
+\hline
+6.1 & & Salva la missione come bozza, visibile solo all'autore \\
+\hline
+6.2 & In seguito apre la bozza e preme ``Pubblica'' & \\
+\hline
+... & Si riprende dal passo 8 & \\
+\hline
+\multicolumn{3}{|l|}{\textbf{7a: Campi non validi}} \\
+\hline
+7.1 & & Evidenzia i campi errati con un messaggio e non salva \\
+\hline
+7.2 & Corregge i campi & \\
+\hline
+... & Si riprende dal passo 6 & \\
+\hline
+\end{longtable}
 
 % ---------------------------------------------------------------- UC-2
-\subsubsection{UC-2 -- Accettare una missione segreta a tempo}\label{sec:uc2}
+\begin{longtable}{|p{4cm}|p{10cm}|}
+\caption{Caso d'uso: Accettare una missione segreta a tempo}
+\label{tab:uc_accetta}\\
+\hline
+\multicolumn{2}{|c|}{\textbf{UC-2: Accettare una missione segreta a tempo}} \\
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{|c|}{\textbf{UC-2: Accettare una missione segreta a tempo - Continua}} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\textbf{Goal in Context} & Permettere a un utente di accettare una missione segreta, scoprirne gli obiettivi e iniziare a svolgerla entro il tempo previsto. \\
+\hline
+\textbf{Preconditions} & L'utente ha effettuato l'accesso; la missione è pubblicata, non è sua e non l'ha mai tentata. \\
+\hline
+\textbf{Success End Condition} & La partecipazione è creata con la scadenza calcolata dal server; l'utente vede obiettivi e conto alla rovescia; l'autore riceve una notifica. \\
+\hline
+\textbf{Failed End Condition} & Nessuna partecipazione viene creata e gli obiettivi restano nascosti. \\
+\hline
+\textbf{Primary Actor} & Utente registrato \\
+\hline
+\textbf{Trigger} & L'utente preme ``Accetta e avvia il timer'' nel dettaglio di una missione segreta. \\
+\end{longtable}
 
-\begin{cockburn}{UC-2: Accettare una missione segreta a tempo}
-\textbf{Goal in context} & Il partecipante accetta una missione segreta, ne scopre gli obiettivi e inizia a svolgerla entro il tempo stabilito dall'autore.\\ \hline
-\textbf{Scope} & SideQuest.\\ \hline
-\textbf{Level} & User goal.\\ \hline
-\textbf{Preconditions} & Il partecipante ha fatto l'accesso; la missione è pubblicata, non è sua e lui non l'ha mai tentata.\\ \hline
-\textbf{Success end condition} & Esiste una partecipazione ACCEPTED con scadenza = istante di accettazione + durata, calcolata dal server; il partecipante vede gli obiettivi e il conto alla rovescia; l'autore riceve una notifica.\\ \hline
-\textbf{Failed end condition} & Nessuna partecipazione viene creata, gli obiettivi restano nascosti e il partecipante vede il motivo.\\ \hline
-\textbf{Primary actor} & Utente registrato (partecipante).\\ \hline
-\textbf{Secondary actors} & Autore della missione (destinatario della notifica); orologio del server.\\ \hline
-\textbf{Trigger} & Il partecipante preme ``Accetta e avvia il timer'' nel dettaglio di una missione segreta.\\ \hline
-\textbf{Requisiti} & R03 (informazioni preliminari), R04, R06 (notifica).\\ \hline
-\end{cockburn}
+\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
+\caption{Caso d'uso: Accettare una missione segreta a tempo - Flusso principale}\\
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+1 & Apre il dettaglio di una missione segreta & \\
+\hline
+2 & & Mostra presentazione, numero di obiettivi, punti massimi, tempo a disposizione e luogo, senza gli obiettivi \\
+\hline
+3 & Preme ``Accetta e avvia il timer'' & \\
+\hline
+4 & & Chiede conferma: il conto alla rovescia parte subito e non si può fermare \\
+\hline
+5 & Conferma & \\
+\hline
+6 & & Verifica le regole di accettazione (RD-6) e crea la partecipazione con la scadenza (RD-7) \\
+\hline
+7 & & Notifica l'autore e apre la pagina della partecipazione con obiettivi e conto alla rovescia \\
+\hline
+\end{longtable}
 
-\begin{passi}{Scenario principale}
-1 & Apre il dettaglio di una missione segreta dal catalogo, dalla mappa o da un percorso. & \\ \hline
-2 & & Mostra presentazione, categoria, durata, luogo, numero di obiettivi e punteggio massimo, senza gli obiettivi.\\ \hline
-3 & Preme ``Accetta e avvia il timer''. & \\ \hline
-4 & & Apre una finestra di conferma: il conto alla rovescia parte subito e non si può fermare.\\ \hline
-5 & Conferma con ``Accetta e avvia il timer''. & \\ \hline
-6 & & Blocca la missione, verifica le regole di accettazione (RD-06) e crea la partecipazione con la scadenza calcolata sul proprio orologio.\\ \hline
-7 & & Notifica l'autore e apre la pagina della partecipazione con gli obiettivi e il conto alla rovescia.\\ \hline
-8 & Inizia a svolgere gli obiettivi (UC-3). & \\ \hline
-\end{passi}
-
-\begin{passi}{Estensioni}
-\estensione{1a. Il visitatore non ha fatto l'accesso}
-1a.1 & & Mostra ``Accedi per partecipare''; dopo l'accesso riporta al dettaglio. Si riprende dal passo 3.\\ \hline
-\estensione{5a. Il partecipante preme ``Annulla''}
-5a.1 & & Chiude la finestra senza contattare il server; gli obiettivi restano nascosti.\\ \hline
-\estensione{6a. La missione è stata archiviata nel frattempo}
-6a.1 & & Risponde 409 MISSION\_NOT\_AVAILABLE e mostra che la missione non è più disponibile.\\ \hline
-\estensione{6b. La missione è dell'utente, è già attiva, completata o già tentata}
-6b.1 & & Risponde 409 con il codice della regola violata (OWN\_MISSION, ALREADY\_ACTIVE, ALREADY\_COMPLETED, SECRET\_ALREADY\_ATTEMPTED) e mostra un messaggio comprensibile.\\ \hline
-\estensione{6c. Due richieste di accettazione arrivano insieme (doppio clic, due schede)}
-6c.1 & & L'indice unico sulle partecipazioni attive lascia passare solo la prima; la seconda riceve 409 ALREADY\_ACTIVE.\\ \hline
-\estensione{6d. L'autore sta salvando una modifica nello stesso momento}
-6d.1 & & L'accettazione aspetta la fine della modifica, così il partecipante trova le regole che ha accettato (D10).\\ \hline
-\estensione{7a. Il partecipante ricarica la pagina, cambia dispositivo o sposta l'orologio}
-7a.1 & & Ricalcola il tempo residuo dalla scadenza salvata e dall'ora del server: il conto alla rovescia non riparte.\\ \hline
-\estensione{7b. Il tempo finisce}
-7b.1 & & Alla prima lettura o entro 30 secondi (job schedulato) chiude la partecipazione con l'esito previsto da RD-08 e RD-09 e notifica il partecipante.\\ \hline
-\end{passi}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{img/app-uc2-dettaglio.jpg}
-  \caption{UC-2, dettaglio di una missione segreta prima dell'accettazione.}
-  \label{fig:app-uc2}
-\end{figure}
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{img/app-uc2-conferma.jpg}
-  \caption{UC-2, finestra di conferma dell'accettazione.}
-  \label{fig:app-uc2-conferma}
-\end{figure}
-\begin{itemize}[itemsep=0pt]
-\item Prima dell'accettazione si vedono solo numero di obiettivi, punti massimi, tempo a disposizione e luogo; il riquadro ``Obiettivi segreti'' spiega che il tempo lo misura il server.
-\item Il pulsante ``Accetta e avvia il timer'' non avvia nulla da solo: apre la conferma nella pagina (U6).
-\item Solo dopo la conferma parte la richiesta al server.
-\end{itemize}
+\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
+\caption{Caso d'uso: Accettare una missione segreta a tempo - Flussi alternativi}\\
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\multicolumn{3}{|l|}{\textbf{3a: L'utente non ha effettuato l'accesso}} \\
+\hline
+3.1 & & Mostra ``Accedi per partecipare'' \\
+\hline
+3.2 & Effettua l'accesso & \\
+\hline
+... & Si riprende dal passo 3 & \\
+\hline
+\multicolumn{3}{|l|}{\textbf{5a: L'utente annulla}} \\
+\hline
+5.1 & Preme ``Annulla'' & \\
+\hline
+5.2 & & Chiude la conferma; gli obiettivi restano nascosti \\
+\hline
+\multicolumn{3}{|l|}{\textbf{6a: Accettazione non consentita}} \\
+\hline
+6.1 & & Rileva che la missione è stata archiviata, è dell'utente o è già stata tentata \\
+\hline
+6.2 & & Mostra il motivo e non crea la partecipazione \\
+\hline
+\multicolumn{3}{|l|}{\textbf{7a: L'utente ricarica la pagina o cambia dispositivo}} \\
+\hline
+7.1 & & Ricalcola il tempo residuo dalla scadenza salvata: il conto alla rovescia non riparte \\
+\hline
+\end{longtable}
 
 % ---------------------------------------------------------------- UC-3
-\subsubsection{UC-3 -- Inviare una prova per un obiettivo}\label{sec:uc3}
+\begin{longtable}{|p{4cm}|p{10cm}|}
+\caption{Caso d'uso: Inviare una prova per un obiettivo}
+\label{tab:uc_prova}\\
+\hline
+\multicolumn{2}{|c|}{\textbf{UC-3: Inviare una prova per un obiettivo}} \\
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{|c|}{\textbf{UC-3: Inviare una prova per un obiettivo - Continua}} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\textbf{Goal in Context} & Permettere al partecipante di dimostrare di aver svolto un obiettivo e avanzare verso il completamento della missione. \\
+\hline
+\textbf{Preconditions} & Il partecipante ha una partecipazione in corso; per le missioni segrete la scadenza non è passata. \\
+\hline
+\textbf{Success End Condition} & La prova è registrata e l'obiettivo risulta verificato, rifiutato o in revisione; se tutti gli obiettivi sono verificati la missione è completata. \\
+\hline
+\textbf{Failed End Condition} & La prova non viene registrata e lo stato della partecipazione non cambia. \\
+\hline
+\textbf{Primary Actor} & Utente registrato (partecipante) \\
+\hline
+\textbf{Trigger} & Il partecipante preme ``Invia prova'' su un obiettivo. \\
+\end{longtable}
 
-\begin{cockburn}{UC-3: Inviare una prova per un obiettivo}
-\textbf{Goal in context} & Il partecipante dimostra di aver svolto un obiettivo e fa avanzare la propria partecipazione verso il completamento.\\ \hline
-\textbf{Scope} & SideQuest.\\ \hline
-\textbf{Level} & User goal.\\ \hline
-\textbf{Preconditions} & Il partecipante ha una partecipazione ACCEPTED o IN\_PROGRESS; per le missioni segrete la scadenza non è passata; l'obiettivo non è già verificato né in revisione.\\ \hline
-\textbf{Success end condition} & La prova è salvata; l'obiettivo è VERIFIED o REJECTED (AUTO) oppure PENDING\_REVIEW (REVIEW); la partecipazione è IN\_PROGRESS o, se tutti gli obiettivi sono verificati, COMPLETED con il punteggio.\\ \hline
-\textbf{Failed end condition} & La prova non è registrata, nessuna immagine resta sul disco e lo stato della partecipazione non cambia (salvo la chiusura per scadenza).\\ \hline
-\textbf{Primary actor} & Utente registrato (partecipante).\\ \hline
-\textbf{Secondary actors} & Autore della missione (revisione e notifica).\\ \hline
-\textbf{Trigger} & Il partecipante preme ``Invia prova'' su un obiettivo.\\ \hline
-\textbf{Requisiti} & R05, R04 (scadenza), R06 (notifiche).\\ \hline
-\end{cockburn}
+\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
+\caption{Caso d'uso: Inviare una prova per un obiettivo - Flusso principale}\\
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+1 & Apre la pagina della partecipazione & \\
+\hline
+2 & & Mostra obiettivi, stato di ciascuno e tempo residuo \\
+\hline
+3 & Su un obiettivo con verifica dell'autore scrive una descrizione e allega una foto & \\
+\hline
+4 & Preme ``Invia prova'' & \\
+\hline
+5 & & Controlla formato e dimensione dell'immagine (PNG, JPEG o WebP fino a 5 MB) \\
+\hline
+6 & & Registra la prova come ``in revisione'' e notifica l'autore \\
+\hline
+7 & L'autore approva la prova & \\
+\hline
+8 & & Segna l'obiettivo come verificato e notifica il partecipante; se tutti gli obiettivi sono verificati completa la missione (RD-8) \\
+\hline
+\end{longtable}
 
-\begin{passi}{Scenario principale}
-1 & Apre la pagina della partecipazione dall'area personale. & \\ \hline
-2 & & Mostra obiettivi, stato di ciascuno, punteggio e, per le segrete, il tempo residuo.\\ \hline
-3 & Su un obiettivo con verifica dell'autore scrive una descrizione e allega una foto. & \\ \hline
-4 & Preme ``Invia prova''. & \\ \hline
-5 & & Controlla nel browser lunghezza del testo, formato e dimensione dell'immagine.\\ \hline
-6 & & Il back-end applica l'eventuale scadenza, riconosce il formato dell'immagine dai primi byte e la salva con un nome generato.\\ \hline
-7 & & Registra la prova come PENDING\_REVIEW, porta la partecipazione in IN\_PROGRESS e notifica l'autore.\\ \hline
-8 & & Mostra l'obiettivo ``In revisione''.\\ \hline
-9 & L'autore approva la prova da ``Revisioni''. & \\ \hline
-10 & & Segna l'obiettivo VERIFIED, notifica il partecipante e, se gli obiettivi sono tutti verificati, completa la missione e calcola il punteggio.\\ \hline
-\end{passi}
+\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
+\caption{Caso d'uso: Inviare una prova per un obiettivo - Flussi alternativi}\\
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\multicolumn{3}{|l|}{\textbf{3a: L'obiettivo ha verifica automatica}} \\
+\hline
+3.1 & Scrive la risposta & \\
+\hline
+3.2 & & Al passo 6 confronta la risposta con quella attesa e segna subito l'obiettivo come verificato o rifiutato \\
+\hline
+\multicolumn{3}{|l|}{\textbf{5a: Immagine non valida}} \\
+\hline
+5.1 & & Mostra ``Sono accettate solo immagini PNG, JPEG o WebP'' oppure ``L'immagine supera 5 MB'' \\
+\hline
+5.2 & Sceglie un'altra immagine & \\
+\hline
+... & Si riprende dal passo 4 & \\
+\hline
+\multicolumn{3}{|l|}{\textbf{6a: Il tempo è scaduto}} \\
+\hline
+6.1 & & Rifiuta la prova e mostra l'esito della missione (RD-8, RD-9) \\
+\hline
+\multicolumn{3}{|l|}{\textbf{7a: L'autore rifiuta la prova}} \\
+\hline
+7.1 & & Segna l'obiettivo come rifiutato e notifica il partecipante \\
+\hline
+7.2 & Invia una nuova prova (RD-10) & \\
+\hline
+... & Si riprende dal passo 4 & \\
+\hline
+\end{longtable}
 
-\begin{passi}{Estensioni}
-\estensione{3a. L'obiettivo ha verifica automatica}
-3a.1 & Scrive la risposta (l'immagine è facoltativa). & \\ \hline
-3a.2 & & Al passo 7 confronta la risposta con quella attesa (D5) e risponde subito VERIFIED o REJECTED, senza notifica.\\ \hline
-\estensione{3b. Manca il testo su un obiettivo automatico}
-3b.1 & & Rifiuta l'invio con ANSWER\_REQUIRED e chiede la risposta.\\ \hline
-\estensione{5a. Immagine troppo grande o di formato non ammesso}
-5a.1 & & Mostra ``PNG, JPEG o WebP fino a 5 MB'' senza inviare. Se il file arriva comunque, il server lo rifiuta con 400 anche quando l'estensione è stata cambiata.\\ \hline
-\estensione{6a. Il tempo è scaduto mentre il partecipante scriveva}
-6a.1 & & Chiude la partecipazione con l'esito della scadenza, rifiuta la prova con 409 DEADLINE\_PASSED, cancella l'immagine appena caricata e mostra l'esito.\\ \hline
-\estensione{7a. Risposta automatica sbagliata}
-7a.1 & & Segna REJECTED e consente un nuovo invio finché la partecipazione accetta prove (D13).\\ \hline
-\estensione{9a. L'autore rifiuta la prova}
-9a.1 & & Segna REJECTED con la nota dell'autore e notifica il partecipante, che può inviarne un'altra (la foto precedente viene cancellata, D30).\\ \hline
-\estensione{9b. La scadenza arriva prima della revisione}
-9b.1 & & Se l'obiettivo è obbligatorio la partecipazione passa in AWAITING\_REVIEW; l'esito finale dipende dalla decisione dell'autore (RD-09).\\ \hline
-\estensione{10a. Tutti gli obbligatori sono verificati ma restano facoltativi}
-10a.1 & Preme ``Concludi la missione'', che compare solo in questo caso, oppure continua con i facoltativi. & Se conclude, la partecipazione è COMPLETED con i punti ottenuti fin lì (D14).\\ \hline
-\end{passi}
+\newpage
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{img/app-uc3-partecipazione.jpg}
-  \caption{UC-3, pagina della partecipazione subito dopo l'accettazione di una missione segreta.}
-  \label{fig:app-uc3}
-\end{figure}
-\begin{itemize}[itemsep=0pt]
-\item \textbf{Tempo rimasto}: il ``cronometro del server'' parte dai secondi residui comunicati dal server e si risincronizza ogni 30 secondi (D26); sotto il titolo ci sono l'istante di accettazione e la scadenza.
-\item Ogni obiettivo indica punti, obbligatorietà e tipo di verifica: per quelli automatici c'è il campo ``La tua risposta'', per quelli approvati dall'autore descrizione e foto (PNG, JPEG o WebP fino a 5 MB).
-\item ``Abbandona la missione'' chiede conferma; ``Concludi la missione'' compare solo quando tutti gli obbligatori sono verificati.
-\end{itemize}
+\subsubsection{Mock-up Interfaccia Utente}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.36\textwidth]{img/app-uc3-mobile.jpg}
-  \caption{UC-3 su smartphone (390 pixel): il menu si chiude in un pulsante e il cronometro passa sopra gli obiettivi.}
-  \label{fig:app-uc3m}
-\end{figure}
-
-% ---------------------------------------------------------------- UC-4
-\subsubsection{UC-4 -- Cercare missioni vicine a una posizione}\label{sec:uc4}
-
-\begin{cockburn}{UC-4: Cercare missioni vicine a una posizione}
-\textbf{Goal in context} & L'utente trova le missioni pubblicate più vicine a sé o a un punto scelto, ordinate per distanza.\\ \hline
-\textbf{Scope} & SideQuest.\\ \hline
-\textbf{Level} & User goal.\\ \hline
-\textbf{Preconditions} & Nessuna: la funzione è disponibile anche senza accesso.\\ \hline
-\textbf{Success end condition} & L'utente vede l'elenco delle missioni entro il raggio scelto, con la distanza di ciascuna, e i rispettivi indicatori sulla mappa.\\ \hline
-\textbf{Failed end condition} & L'elenco non viene mostrato; l'utente sa perché e può scegliere un punto manualmente o modificare il raggio.\\ \hline
-\textbf{Primary actor} & Visitatore o utente registrato.\\ \hline
-\textbf{Secondary actors} & Geolocation API del browser; server delle mappe OpenStreetMap.\\ \hline
-\textbf{Trigger} & L'utente apre ``Vicino a me'' dal menu o dal catalogo.\\ \hline
-\textbf{Requisiti} & R20 (pacchetto E), R03 per le informazioni mostrate.\\ \hline
-\end{cockburn}
-
-\begin{passi}{Scenario principale}
-1 & Apre ``Vicino a me''. & \\ \hline
-2 & & Mostra la mappa, il pulsante ``Usa la mia posizione'' e il menu del raggio (default 5 km), senza chiedere la posizione.\\ \hline
-3 & Preme ``Usa la mia posizione''. & \\ \hline
-4 & & Chiede la posizione al browser, che domanda il permesso all'utente.\\ \hline
-5 & Concede il permesso. & \\ \hline
-6 & & Invia coordinate e raggio al server, che prefiltra con un rettangolo, calcola la distanza esatta (Haversine) e ordina.\\ \hline
-7 & & Mostra fino a 50 missioni con la distanza e il loro stato di disponibilità; le segrete compaiono solo con la presentazione.\\ \hline
-8 & Sceglie un altro raggio dal menu (1, 2, 5, 10, 25 o 50 km). & \\ \hline
-9 & & Ripete la ricerca con il nuovo raggio. Si riprende dal passo 7.\\ \hline
-\end{passi}
-
-\begin{passi}{Estensioni}
-\estensione{3a. L'utente preferisce scegliere un punto}
-3a.1 & Fa clic sulla mappa. & Usa il punto scelto. Si riprende dal passo 6.\\ \hline
-\estensione{5a. Permesso negato, tempo scaduto o API non disponibile (contesto non sicuro, browser vecchio)}
-5a.1 & & Spiega il motivo e invita a scegliere il punto sulla mappa (E8).\\ \hline
-5a.2 & Fa clic sulla mappa. & Si riprende dal passo 6.\\ \hline
-\estensione{6a. Parametri fuori intervallo (raggio, coordinate)}
-6a.1 & & Il server risponde 400; dall'interfaccia si possono scegliere solo raggi ammessi (il server accetta 0,1--50 km).\\ \hline
-\estensione{7a. Nessuna missione nel raggio}
-7a.1 & & Mostra un elenco vuoto con un messaggio; l'utente può allargare il raggio o spostare il punto.\\ \hline
-\estensione{7b. L'utente sceglie una missione}
-7b.1 & Apre il dettaglio. & Prosegue con la consultazione o con UC-2.\\ \hline
-\end{passi}
+Le figure seguenti mostrano le interfacce dei tre casi d'uso. La Figura \ref{fig:mockup_uc1} presenta la pagina ``Nuova missione'' di UC-1, con la presentazione, il luogo scelto sulla mappa e un obiettivo a verifica automatica.
 
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{img/app-uc4-vicine.jpg}
-  \caption{UC-4, pagina ``Vicino a me'' dopo aver usato la posizione del dispositivo (visitatore senza accesso).}
-  \label{fig:app-uc4}
+    \centering
+    \includegraphics[height=0.8\textheight]{img/app-uc1-editor.jpg}
+    \caption{Mock-up - Interfaccia Nuova Missione (UC-1)}
+    \label{fig:mockup_uc1}
 \end{figure}
-\begin{itemize}[itemsep=0pt]
-\item La posizione si chiede solo premendo ``Usa la mia posizione''; il testo sotto conferma da dove arriva il punto. Se il permesso è negato, lo stesso spazio spiega che si può fare clic sulla mappa.
-\item Il menu ``Raggio'' cambia la ricerca; l'elenco riporta quante missioni ci sono entro il raggio.
-\item Elenco ordinato per distanza calcolata dal server, con modalità e durata delle segrete; sulla mappa il cerchio mostra il raggio.
-\end{itemize}
 
+Le Figure \ref{fig:mockup_uc2} e \ref{fig:mockup_uc2b} riguardano UC-2: il dettaglio di una missione segreta, che mostra solo le informazioni preliminari, e la finestra di conferma prima dell'avvio del timer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/app-uc2-dettaglio.jpg}
+    \caption{Mock-up - Dettaglio di una missione segreta (UC-2)}
+    \label{fig:mockup_uc2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/app-uc2-conferma.jpg}
+    \caption{Mock-up - Conferma dell'accettazione (UC-2)}
+    \label{fig:mockup_uc2b}
+\end{figure}
+
+La Figura \ref{fig:mockup_uc3} mostra la pagina della partecipazione di UC-3, con il conto alla rovescia del server e i moduli per inviare le prove.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/app-uc3-partecipazione.jpg}
+    \caption{Mock-up - Pagina della partecipazione (UC-3)}
+    \label{fig:mockup_uc3}
+\end{figure}
+
+\newpage
+
+\newpage
 % =====================================================================
 \section{Design del sistema}\label{sec:design-sistema}
 % =====================================================================
 
 \subsection{Architettura proposta}
 
-SideQuest è un'applicazione full-stack con due macro-componenti indipendenti, come richiesto dalla Sezione~4 della traccia: un \emph{back-end} che custodisce dati, regole e autorizzazioni ed espone API REST, e un \emph{front-end} Single Page Application che usa solo quelle API. Il terzo componente è il database PostgreSQL, accessibile esclusivamente dal back-end. I tre servizi girano in container orchestrati da Docker Compose.
+SideQuest è un'applicazione full-stack con due macro-componenti indipendenti: un \emph{back-end} che custodisce dati, regole e autorizzazioni ed espone API REST, e un \emph{front-end} Single Page Application che usa solo quelle API. Il terzo componente è il database PostgreSQL, accessibile esclusivamente dal back-end. I tre servizi girano in container orchestrati da Docker Compose.
 
 \begin{figure}[H]
   \centering
@@ -634,15 +732,15 @@ SideQuest è un'applicazione full-stack con due macro-componenti indipendenti, c
   \label{fig:architettura}
 \end{figure}
 
-Il browser scarica la SPA da nginx, che fa anche da reverse proxy: tutte le chiamate a \code{/\allowbreak api} vengono inoltrate al back-end sulla rete interna di Compose. Così front-end e API stanno sulla stessa origine, il cookie di sessione \code{SameSite=Strict} viaggia senza configurare CORS (S2) e la Content Security Policy può limitare le connessioni alla sola origine dell'applicazione (S14). Le uniche risorse esterne sono le tile di OpenStreetMap, caricate da Leaflet, e Nominatim, interrogato solo dal back-end.
+Il browser scarica la SPA da nginx, che fa anche da reverse proxy: tutte le chiamate a \code{/\allowbreak api} vengono inoltrate al back-end sulla rete interna di Compose. Così front-end e API stanno sulla stessa origine, il cookie di sessione \code{SameSite=Strict} viaggia senza configurare CORS e la Content Security Policy può limitare le connessioni alla sola origine dell'applicazione. Le uniche risorse esterne sono le tile di OpenStreetMap, caricate da Leaflet, e Nominatim, interrogato solo dal back-end.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.25}
 \begin{longtable}{|L{3.09cm}|L{6.66cm}|L{3.94cm}|}
 \hline
-\rowcolor{sqlight}\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
+\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
 \endfirsthead
-\hline\rowcolor{sqlight}\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
+\hline\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
 \endhead
 SPA & Interfaccia responsive, routing, validazione immediata dei moduli, mappa, conto alla rovescia visivo, ricezione delle notifiche. Nessuna regola di dominio decisiva. & Angular 22 (componenti standalone, signals, senza Zone.js), Leaflet.\\ \hline
 nginx & Distribuzione dei file statici, proxy di \code{/\allowbreak api}, intestazioni di sicurezza e CSP. & nginx.\\ \hline
@@ -663,26 +761,26 @@ Storage immagini & Immagini delle prove fuori dalla cartella pubblica, lette sol
 \begin{itemize}
 \item \textbf{Il server decide, il client mostra.} Tutto ciò che ha valore (scadenze, punteggi, esiti, permessi, visibilità degli obiettivi) è calcolato dal back-end. Il front-end replica alcune validazioni solo per dare un riscontro immediato.
 \item \textbf{Dominio ricco e testabile.} Le regole stanno negli aggregati (\code{Mission}, \codebr{Participation}, \code{Path}) e in classi di funzioni pure (\codebr{TimerCalculator}, \codebr{ScoreCalculator}, \codebr{AcceptancePolicy}, \code{GeoDistance}). I service restano sottili: caricano, chiamano il dominio, salvano.
-\item \textbf{Moduli per funzionalità.} Il codice è diviso per area (\code{mission}, \codebr{participation}, \codebr{notification}\ldots) e non per tipo tecnico; dentro ogni area le sottocartelle \code{api}, \code{service}, \code{domain}, \code{repository} separano i livelli (A1).
-\item \textbf{Dipendenze in un solo verso.} \codebr{participation} dipende da \code{mission} e non il contrario; quando \code{mission} deve sapere se una missione ha partecipanti usa una porta, l'interfaccia \codebr{MissionUsage} (A2). Il pacchetto E vive in \code{exploration} e il nucleo non lo conosce.
-\item \textbf{Errori espliciti e uniformi.} Ogni violazione ha un codice stabile; tutte le risposte di errore sono Problem Details (S15).
+\item \textbf{Moduli per funzionalità.} Il codice è diviso per area (\code{mission}, \codebr{participation}, \codebr{notification}\ldots) e non per tipo tecnico; dentro ogni area le sottocartelle \code{api}, \code{service}, \code{domain}, \code{repository} separano i livelli.
+\item \textbf{Dipendenze in un solo verso.} \codebr{participation} dipende da \code{mission} e non il contrario; quando \code{mission} deve sapere se una missione ha partecipanti usa una porta, l'interfaccia \codebr{MissionUsage}. Il pacchetto E vive in \code{exploration} e il nucleo non lo conosce.
+\item \textbf{Errori espliciti e uniformi.} Ogni violazione ha un codice stabile; tutte le risposte di errore sono Problem Details.
 \item \textbf{Sicurezza fin dal progetto.} Cookie \code{HttpOnly}, BCrypt, autorizzazioni doppie, CSP, nessun segreto nel repository (\code{.\allowbreak env.\allowbreak example}).
-\item \textbf{Riproducibilità.} Un solo comando avvia tutto, con dati dimostrativi creati da un seeder idempotente (X1).
+\item \textbf{Riproducibilità.} Un solo comando avvia tutto, con dati dimostrativi creati da un seeder idempotente.
 \end{itemize}
 
 \subsection{Scelte tecnologiche e motivazioni}
 
-\paragraph{Back-end: Java 21 e Spring Boot 3.5.} La traccia chiede un linguaggio orientato agli oggetti per la logica applicativa. Java offre tipizzazione statica, \emph{record} per i DTO e i valori immutabili, \emph{switch} esaustivi sugli enum (usati per le tabelle di transizione degli stati) e un ecosistema maturo per i test. Spring Boot fornisce in un'unica piattaforma web, sicurezza, accesso ai dati, validazione, scheduling e gestione degli eventi transazionali: tutte funzioni che SideQuest usa. L'alternativa considerata era Node.js con NestJS; è stata scartata perché la parte più delicata del progetto (transazioni, blocchi di riga, test di concorrenza con un database reale) è più semplice e meglio documentata con Spring e JPA.
+\paragraph{Back-end: Java 21 e Spring Boot 3.5.} Java è un linguaggio orientato agli oggetti con tipizzazione statica, \emph{record} per i DTO e i valori immutabili, \emph{switch} esaustivi sugli enum (usati per le tabelle di transizione degli stati) e un ecosistema maturo per i test. Spring Boot fornisce in un'unica piattaforma web, sicurezza, accesso ai dati, validazione, scheduling e gestione degli eventi transazionali: tutte funzioni che SideQuest usa. L'alternativa considerata era Node.js con NestJS; è stata scartata perché la parte più delicata del progetto (transazioni, blocchi di riga, test di concorrenza con un database reale) è più semplice e meglio documentata con Spring e JPA.
 
-\paragraph{Persistenza: PostgreSQL 17 e Flyway.} I dati sono fortemente relazionali (utenti, missioni, obiettivi, partecipazioni, progressi) e alcune regole si esprimono meglio come vincoli del database: l'indice unico \emph{parziale} sulle partecipazioni attive garantisce D3 anche con richieste simultanee, gli indici su \code{lower(nickname)} rendono il nickname univoco senza distinzione di maiuscole, i \code{CHECK} rifiutano combinazioni impossibili (durata senza modalità segreta, coordinate a metà). PostgreSQL supporta tutto questo e il blocco \code{SELECT \ldots{} FOR UPDATE} usato da \codebr{findByIdForUpdate}. Flyway versiona lo schema: c'è un'unica migrazione iniziale, perché il progetto non ha ancora un database in produzione. Non si usano servizi BaaS, esclusi dalla traccia.
+\paragraph{Persistenza: PostgreSQL 17 e Flyway.} I dati sono fortemente relazionali (utenti, missioni, obiettivi, partecipazioni, progressi) e alcune regole si esprimono meglio come vincoli del database: l'indice unico \emph{parziale} sulle partecipazioni attive garantisce che un utente abbia al più una partecipazione attiva per missione anche con richieste simultanee, gli indici su \code{lower(nickname)} rendono il nickname univoco senza distinzione di maiuscole, i \code{CHECK} rifiutano combinazioni impossibili (durata senza modalità segreta, coordinate a metà). PostgreSQL supporta tutto questo e il blocco \code{SELECT \ldots{} FOR UPDATE} usato da \codebr{findByIdForUpdate}. Flyway versiona lo schema: c'è un'unica migrazione iniziale, perché il progetto non ha ancora un database in produzione. Il back-end gestisce direttamente la persistenza, senza servizi esterni di tipo BaaS.
 
-\paragraph{Front-end: Angular 22.} Angular offre in modo nativo routing con caricamento differito, form con validazione, client HTTP con intercettori e una struttura a componenti che aiuta a tenere coerenti pagine simili. I \emph{signals} rendono semplice aggiornare l'interfaccia quando arriva una notifica o scorre il timer, senza Zone.js. Leaflet con OpenStreetMap è la combinazione suggerita dalla traccia ed è leggera, senza chiavi d'accesso.
+\paragraph{Front-end: Angular 22.} Angular offre in modo nativo routing con caricamento differito, form con validazione, client HTTP con intercettori e una struttura a componenti che aiuta a tenere coerenti pagine simili. I \emph{signals} rendono semplice aggiornare l'interfaccia quando arriva una notifica o scorre il timer, senza Zone.js. Per la mappa si usa Leaflet con i dati di OpenStreetMap: è leggero e non richiede chiavi d'accesso.
 
-\paragraph{Comunicazione: REST + JSON e Server-Sent Events.} Le operazioni sono richieste e risposte sincrone ben descritte da REST, documentate con OpenAPI (Swagger UI su \code{/\allowbreak api/\allowbreak swagger-ui.\allowbreak html}, specifica esportata in \code{docs/\allowbreak api/\allowbreak openapi.\allowbreak json}). Per le notifiche serve solo il verso server $\rightarrow$ client: SSE è più semplice di WebSocket, passa dal proxy come una normale risposta HTTP, invia il cookie in automatico e il browser si riconnette da solo (S4, D35).
+\paragraph{Comunicazione: REST + JSON e Server-Sent Events.} Le operazioni sono richieste e risposte sincrone ben descritte da REST, documentate con OpenAPI (Swagger UI su \code{/\allowbreak api/\allowbreak swagger-ui.\allowbreak html}, specifica esportata in \code{docs/\allowbreak api/\allowbreak openapi.\allowbreak json}). Per le notifiche serve solo il verso server $\rightarrow$ client: SSE è più semplice di WebSocket, passa dal proxy come una normale risposta HTTP, invia il cookie in automatico e il browser si riconnette da solo.
 
-\paragraph{Sessione: JWT in cookie HttpOnly.} Un token firmato permette al back-end di restare stateless; tenerlo in un cookie \code{HttpOnly} invece che in \codebr{localStorage} lo rende illeggibile a un eventuale script iniettato. Il token contiene solo l'identificativo: l'utente si rilegge a ogni richiesta, così un cambio di ruolo o una disabilitazione valgono subito (S7). I rischi residui (niente token CSRF dedicato, revoca solo per scadenza, nessun limite ai tentativi di accesso) sono documentati e accettati per il contesto del progetto.
+\paragraph{Sessione: JWT in cookie HttpOnly.} Un token firmato permette al back-end di restare stateless; tenerlo in un cookie \code{HttpOnly} invece che in \codebr{localStorage} lo rende illeggibile a un eventuale script iniettato. Il token contiene solo l'identificativo: l'utente si rilegge a ogni richiesta, così un cambio di ruolo o una disabilitazione valgono subito. I rischi residui (niente token CSRF dedicato, revoca solo per scadenza, nessun limite ai tentativi di accesso) sono documentati e accettati per il contesto del progetto.
 
-\paragraph{Containerizzazione: Docker Compose.} La traccia richiede la containerizzazione e la demo sul portatile del docente deve partire in pochi minuti senza installare runtime. Compose definisce \code{postgres}, \code{backend} e \code{frontend}, più i servizi \code{e2e} e \code{sonarqube} attivabili con un profilo. Il back-end è costruito con una build multi-stadio (compilazione con il Maven Wrapper in un'immagine JDK, solo il JRE nell'immagine finale).
+\paragraph{Containerizzazione: Docker Compose.} L'applicazione deve poter essere avviata su qualsiasi macchina in pochi minuti, senza installare runtime. Compose definisce \code{postgres}, \code{backend} e \code{frontend}, più i servizi \code{e2e} e \code{sonarqube} attivabili con un profilo. Il back-end è costruito con una build multi-stadio (compilazione con il Maven Wrapper in un'immagine JDK, solo il JRE nell'immagine finale).
 
 \subsection{Comunicazione tra i componenti: API principali}
 
@@ -690,9 +788,9 @@ Storage immagini & Immagini delle prove fuori dalla cartella pubblica, lette sol
 \footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|L{2.75cm}|L{7.7cm}|L{3.1cm}|}
 \hline
-\rowcolor{sqlight}\textbf{Area} & \textbf{Endpoint} & \textbf{Accesso}\\ \hline
+\textbf{Area} & \textbf{Endpoint} & \textbf{Accesso}\\ \hline
 \endfirsthead
-\hline\rowcolor{sqlight}\textbf{Area} & \textbf{Endpoint} & \textbf{Accesso}\\ \hline
+\hline\textbf{Area} & \textbf{Endpoint} & \textbf{Accesso}\\ \hline
 \endhead
 Sessione (R01) & \code{POST /\allowbreak api/\allowbreak auth/\allowbreak register}, \code{/\allowbreak login}, \code{/\allowbreak logout}; \code{GET /\allowbreak api/\allowbreak auth/\allowbreak session}, \code{/\allowbreak nickname-availability} & pubblico\\ \hline
 Profilo (R01) & \code{GET}, \code{PUT /\allowbreak api/\allowbreak users/\allowbreak me} & autenticato\\ \hline
@@ -710,17 +808,18 @@ Vicine (R20) & \code{GET /\allowbreak api/\allowbreak missions/\allowbreak nearb
 
 \subsection{Design delle interfacce utente}
 
-L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'uso e rifinita a ogni revisione; le schermate della Sezione~\ref{sec:uc1} e seguenti ne mostrano il risultato. Le scelte principali:
+L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'uso e rifinita a ogni revisione; i mock-up della Sezione~\ref{sec:requisiti} ne mostrano il risultato. Le scelte principali:
 
 \begin{itemize}
-\item \textbf{Navigazione stabile.} Barra in alto con Missioni, Vicino a me, Percorsi e Area personale; ``Crea missione'' è sempre a portata per chi ha fatto l'accesso; il menu dell'account si apre al clic e si chiude con Esc (U8). Il titolo di ogni pagina coincide con la voce di menu che la apre.
-\item \textbf{Responsive per costruzione.} Due soglie: 640 pixel (menu a tendina) e 860 pixel (in Esplora elenco e mappa si alternano). Controlli di almeno 44 pixel (U1).
-\item \textbf{Stato sempre leggibile.} Badge a pillola per lo stato di missioni, partecipazioni e obiettivi; le missioni segrete hanno una superficie scura e il cronometro in carattere monospaziato come elemento distintivo (U5).
-\item \textbf{Errori comprensibili.} Messaggi accanto ai campi, banner quando il browser è offline, testo specifico per ogni codice di errore del server (U2, U3); pagina ``non trovata'' per gli indirizzi sbagliati (U4).
-\item \textbf{Conferme nell'app.} Le azioni irreversibili usano una finestra dell'app e non \code{window.\allowbreak confirm()}, che alcuni browser integrati chiudono da soli (U6).
+\item \textbf{Navigazione stabile.} Barra in alto con Missioni, Vicino a me, Percorsi e Area personale; ``Crea missione'' è sempre a portata per chi ha fatto l'accesso; il menu dell'account si apre al clic e si chiude con Esc. Il titolo di ogni pagina coincide con la voce di menu che la apre.
+\item \textbf{Responsive per costruzione.} Due soglie: 640 pixel (menu a tendina) e 860 pixel (in Esplora elenco e mappa si alternano). Controlli di almeno 44 pixel.
+\item \textbf{Stato sempre leggibile.} Badge a pillola per lo stato di missioni, partecipazioni e obiettivi; le missioni segrete hanno una superficie scura e il cronometro in carattere monospaziato come elemento distintivo.
+\item \textbf{Errori comprensibili.} Messaggi accanto ai campi, banner quando il browser è offline, testo specifico per ogni codice di errore del server; pagina ``non trovata'' per gli indirizzi sbagliati.
+\item \textbf{Conferme nell'app.} Le azioni irreversibili usano una finestra dell'app e non \code{window.\allowbreak confirm()}, che alcuni browser integrati chiudono da soli.
 \item \textbf{Nessuna dipendenza esterna superflua.} Font ospitati dall'applicazione, così la CSP resta limitata alla propria origine.
 \end{itemize}
 
+\newpage
 % =====================================================================
 \section{Design del software}\label{sec:design-software}
 % =====================================================================
@@ -747,10 +846,10 @@ Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.
 
 \paragraph{Vincoli che codificano regole di dominio.}
 \begin{itemize}
-\item \code{ck\_missions\_duration}: durata tra 1 e 1440 minuti per le segrete, assente per le ordinarie (RD-04).
+\item \code{ck\_missions\_duration}: durata tra 1 e 1440 minuti per le segrete, assente per le ordinarie (RD-4).
 \item \code{ck\_missions\_location}: entrambe le coordinate o nessuna, dentro gli intervalli WGS84.
-\item \code{ck\_objectives\_points} e \code{ck\_objectives\_verification}: punti tra 0 e 1000; risposta attesa presente se e solo se la verifica è AUTO (RD-03).
-\item \code{uq\_participations\_active}: indice unico \emph{parziale} su \code{(mission\_id, participant\_id)} limitato agli stati ACCEPTED, IN\_PROGRESS e AWAITING\_REVIEW. Due accettazioni simultanee della stessa missione non possono creare due partecipazioni attive (D16).
+\item \code{ck\_objectives\_points} e \code{ck\_objectives\_verification}: punti tra 0 e 1000; risposta attesa presente se e solo se la verifica è AUTO (RD-3).
+\item \code{uq\_participations\_active}: indice unico \emph{parziale} su \code{(mission\_id, participant\_id)} limitato agli stati ACCEPTED, IN\_PROGRESS e AWAITING\_REVIEW. Due accettazioni simultanee della stessa missione non possono creare due partecipazioni attive.
 \item \code{ck\_participations\_deadline}: la scadenza, se c'è, segue l'accettazione.
 \item \code{ck\_progress\_proof}: ogni prova ha almeno un testo o un'immagine.
 \end{itemize}
@@ -834,7 +933,7 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{ParticipationAccess}{Component}{Caricare una partecipazione controllando chi la chiede: visibile a partecipante e autore, modificabile dal partecipante, revisionabile dall'autore; 404 o 403 negli altri casi.}{ParticipationRepository}
 \crc{ParticipationDeadlines}{Component}{Applicare la scadenza a una partecipazione in una transazione separata e con la riga bloccata, così che più richieste allo scadere del tempo la chiudano una sola volta.}{ParticipationRepository, Participation}
 \crc{DeadlineJob}{Component}{Ogni 30 secondi cercare le partecipazioni scadute ancora aperte e chiuderle.}{ParticipationRepository, ParticipationDeadlines, Clock}
-\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: se una missione ha già partecipanti (per bloccarne la modifica, D10).}{ParticipationMissionUsage (implementazione)}
+\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: se una missione ha già partecipanti (per bloccarne la modifica).}{ParticipationMissionUsage (implementazione)}
 \crc{ParticipationMissionUsage}{Component}{Rispondere al package \code{mission} se una missione ha già partecipanti.}{ParticipationRepository, MissionUsage}
 \crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \codebr{AutoTextVerifier} confronta la risposta normalizzata, \codebr{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
 \crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute; caricare con blocco pessimistico.}{Participation}
@@ -854,7 +953,7 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 
 \subsection{Diagrammi di sequenza}\label{sec:sequenza}
 
-I diagrammi seguono i quattro casi d'uso della Sezione~\ref{sec:requisiti}. Le chiamate attraversano sempre il filtro di sicurezza, disegnato solo nel primo diagramma.
+I diagrammi seguono i tre casi d'uso descritti con il template di Cockburn nella Sezione~\ref{sec:requisiti}. Le chiamate attraversano sempre il filtro di sicurezza, disegnato solo nel primo diagramma.
 
 \begin{figure}[H]
   \centering
@@ -875,12 +974,6 @@ I diagrammi seguono i quattro casi d'uso della Sezione~\ref{sec:requisiti}. Le c
   \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagrammi/seq-invia-prova.pdf}
   \caption{Sequenza di UC-3: invio di una prova. La verifica è delegata alla strategia del tipo di obiettivo.}
   \label{fig:seq-uc3}
-\end{figure}
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagrammi/seq-vicine.pdf}
-  \caption{Sequenza di UC-4: ricerca delle missioni vicine con geolocalizzazione o punto scelto sulla mappa.}
-  \label{fig:seq-uc4}
 \end{figure}
 \end{landscape}
 
@@ -927,11 +1020,11 @@ Per completezza, la Figura~\ref{fig:state-mission} riporta il ciclo di vita dell
 
 \paragraph{Eventi di dominio (Observer).} Gli aggregati registrano eventi; \codebr{NotificationListener} li ascolta \emph{dopo il commit}. Il nucleo non conosce il modulo notifiche e, se un'operazione fallisce e viene annullata, nessuna notifica parte. Futuri pacchetti (classifiche, badge) potrebbero ascoltare gli stessi eventi senza modificare il nucleo.
 
-\paragraph{DTO come confine di sicurezza.} Nessuna entità esce dalle API: ogni risposta è un \emph{record} costruito apposta. È il modo più semplice per garantire che le risposte attese e gli obiettivi segreti non finiscano mai in una risposta per errore (D18, D22): i DTO pubblici semplicemente non hanno quei campi.
+\paragraph{DTO come confine di sicurezza.} Nessuna entità esce dalle API: ogni risposta è un \emph{record} costruito apposta. È il modo più semplice per garantire che le risposte attese e gli obiettivi segreti non finiscano mai in una risposta per errore: i DTO pubblici semplicemente non hanno quei campi.
 
 \paragraph{Gestione centralizzata degli errori.} \codebr{GlobalExceptionHandler} traduce le eccezioni in Problem Details: \codebr{DomainRuleException} diventa 409 con il suo codice, \codebr{IllegalArgumentException} 400, \codebr{ApiException} lo stato che porta con sé; anche gli errori che Spring genera prima dei controller hanno uno stato 4xx corretto.
 
-\paragraph{Estensibilità del pacchetto E.} Il pacchetto E è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \codebr{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni (E3), così non c'è stato duplicato da tenere allineato.
+\paragraph{Estensibilità del pacchetto E.} Il pacchetto E è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \codebr{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni, così non c'è stato duplicato da tenere allineato.
 
 \paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \codebr{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei pacchetti. \emph{Liskov}: le due strategie sono intercambiabili per \codebr{Participation}. \emph{Interface segregation}: \codebr{MissionUsage} espone un solo metodo. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \codebr{participation}.
 
@@ -947,7 +1040,7 @@ Per completezza, la Figura~\ref{fig:state-mission} riporta il ciclo di vita dell
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|}
 \hline
-\rowcolor{sqlight}\textbf{Dato (al 12 dicembre 2026)} & \textbf{Valore}\\ \hline
+\textbf{Dato (al 12 dicembre 2026)} & \textbf{Valore}\\ \hline
 Commit totali su \code{main} & 98\\ \hline
 Contributori & 1\\ \hline
 Rami di attività uniti con \code{--no-ff} & 16\\ \hline
@@ -966,9 +1059,9 @@ Periodo & 8--12 dicembre 2026\\ \hline
 \small\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|l|L{4.50cm}|L{6.56cm}|}
 \hline
-\rowcolor{sqlight}\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
+\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
 \endfirsthead
-\hline\rowcolor{sqlight}\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
+\hline\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
 \endhead
 9 dic & \codebr{feat/exploration-r19-r20} & pacchetto E: percorsi e missioni vicine\\ \hline
 9 dic & \code{docs/\allowbreak handoff}, \code{docs/\allowbreak fase-1-correzioni} & documentazione di progetto\\ \hline
@@ -994,7 +1087,7 @@ Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
-\rowcolor{sqlight}\textbf{Metrica} & \textbf{Valore}\\ \hline
+\textbf{Metrica} & \textbf{Valore}\\ \hline
 Quality gate & superato (anche sul codice nuovo: copertura 89,4\,\%, duplicazioni 1,8\,\%)\\ \hline
 Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0 (rating A)\\ \hline
 Code smell & 0 (manutenibilità A)\\ \hline
@@ -1016,6 +1109,7 @@ Complessità cognitiva totale & 286\\ \hline
 
 \paragraph{Osservazioni.} I rami non coperti (16,7\,\%) sono soprattutto controlli difensivi (argomenti nulli, errori di I/O sul disco) e alcuni rami dei testi delle notifiche. Nessun metodo supera la soglia di complessità cognitiva: le regole più articolate, come \codebr{Participation.applyDeadline} e \code{AcceptancePolicy.\allowbreak check}, sono divise in passi brevi. L'1\,\% di duplicazioni è tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: estrarre una superclasse avrebbe significato modificare una classe stabile del nucleo per un'esigenza del solo pacchetto E, contro il principio con cui il pacchetto è stato aggiunto. È una duplicazione accettata consapevolmente.
 
+\newpage
 % =====================================================================
 \section{Testing e valutazione}\label{sec:testing}
 % =====================================================================
@@ -1028,7 +1122,7 @@ SideQuest è verificato su quattro livelli. I test di unità coprono le regole d
 \small\renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{|l|L{3.94cm}|r|X|}
 \hline
-\rowcolor{sqlight}\textbf{Livello} & \textbf{Strumento} & \textbf{Test} & \textbf{Cosa copre}\\ \hline
+\textbf{Livello} & \textbf{Strumento} & \textbf{Test} & \textbf{Cosa copre}\\ \hline
 Unità & JUnit 5, test parametrizzati, AssertJ & 212 & timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini, percorsi, distanze\\ \hline
 Integrazione & Spring Boot Test, MockMvc, Testcontainers & 74 & API REST, sicurezza, persistenza e vincoli, concorrenza, notifiche e SSE\\ \hline
 Front-end & Vitest & 47 & gestione errori, sessione, pagine di partecipazione e notifiche, validazioni, geolocalizzazione\\ \hline
@@ -1068,9 +1162,9 @@ Ultima esecuzione completa: 12 dicembre 2026, tutti i test superati.
 \small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|l|L{5.06cm}|l|L{5.06cm}|}
 \hline
-\rowcolor{sqlight}\textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
+\textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
 \endfirsthead
-\hline\rowcolor{sqlight}\textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
+\hline\textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
 \endhead
 TP-01 & Combinazioni ammesse e non ammesse di stato, proprietà, tentativi e modalità: eccezione con il codice previsto. & F1 & Unità: \codebr{AcceptancePolicyTest} (20 casi)\\ \hline
 TP-02 & Tempo residuo ai bordi dell'intervallo e oltre; limite non positivo e istante precedente rifiutati. & F2, F4 & Unità: \codebr{TimerCalculatorTest} (15 casi)\\ \hline
@@ -1091,19 +1185,18 @@ TP-12 & Dopo il ricaricamento il conto alla rovescia continua dal valore del ser
 
 \subsection{Test di unità automatici}\label{sec:unit}
 
-La traccia chiede test xUnit per quattro metodi non banali con almeno due parametri. Ne sono documentati quattro, più un quinto metodo usato dalla verifica automatica delle prove. Tutti i test sono \emph{parametrizzati} (\code{@ParameterizedTest} con \code{@CsvSource}, \code{@ValueSource} o \code{@EnumSource}): ogni riga della tabella è un caso di test eseguito e riportato separatamente.
+Sono stati testati con JUnit 5 quattro metodi non banali con almeno due parametri. Tutti i test sono \emph{parametrizzati} (\code{@ParameterizedTest} con \code{@CsvSource}, \code{@ValueSource} o \code{@EnumSource}): ogni riga della tabella è un caso di test eseguito e riportato separatamente.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|X|c|c|}
 \hline
-\rowcolor{sqlight}\textbf{N.} & \textbf{Metodo} & \textbf{Parametri} & \textbf{Casi}\\ \hline
+\textbf{N.} & \textbf{Metodo} & \textbf{Parametri} & \textbf{Casi}\\ \hline
 1 & \code{AcceptancePolicy.\allowbreak check(Mission, Long, Collection<ParticipationStatus>)} & 3 & 20\\ \hline
 2 & \code{TimerCalculator.\allowbreak remaining(Instant, Duration, Instant)} con \code{isExpired} e \code{deadline} & 3 & 15\\ \hline
 3 & \code{ScoreCalculator.\allowbreak score(List<Objective>, Set<Objective>)} con \codebr{allMandatoryVerified} & 2 & 9\\ \hline
 4 & \code{GeoDistance.\allowbreak haversineKm(double, double, double, double)} con \code{boundingBox} & 4 & 21\\ \hline
-5 & \code{AutoTextVerifier.\allowbreak matches(String, String)} & 2 & 10\\ \hline
-\multicolumn{3}{|r|}{\textbf{Totale}} & \textbf{75}\\ \hline
+\multicolumn{3}{|r|}{\textbf{Totale}} & \textbf{65}\\ \hline
 \end{tabularx}
 \end{center}
 
@@ -1117,7 +1210,7 @@ La traccia chiede test xUnit per quattro metodi non banali con almeno due parame
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|L{3.00cm}|X|l|}
 \hline
-\rowcolor{sqlight}\textbf{ID} & \textbf{Dimensione} & \textbf{Classe} & \textbf{Tipo}\\ \hline
+\textbf{ID} & \textbf{Dimensione} & \textbf{Classe} & \textbf{Tipo}\\ \hline
 CE1 & stato missione & PUBLISHED & valida\\ \hline
 CE2 & stato missione & DRAFT & non valida\\ \hline
 CE3 & stato missione & ARCHIVED & non valida\\ \hline
@@ -1138,9 +1231,9 @@ CE11 & modalità & segreta (con tentativi non vuoti diventa non valida) & valida
 \footnotesize\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|l|L{2.35cm}|l|L{3.0cm}|L{3.2cm}|L{1.4cm}|}
 \hline
-\rowcolor{sqlight}\textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
+\textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
 \endfirsthead
-\hline\rowcolor{sqlight}\textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
+\hline\textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
 \endhead
 1 & PUBLISHED, ord. & altro & -- & ammessa & 1,4,6,10\\ \hline
 2 & PUBLISHED, segr. & altro & -- & ammessa & 1,4,6,11\\ \hline
@@ -1168,7 +1261,7 @@ I casi 15--20 verificano anche l'\emph{ordine} delle regole: con una missione ar
 \small\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|l|l|l|l|X|}
 \hline
-\rowcolor{sqlight}\textbf{TC} & \textbf{Trascorsi} & \textbf{Residuo atteso} & \textbf{Scaduta} & \textbf{Motivo}\\ \hline
+\textbf{TC} & \textbf{Trascorsi} & \textbf{Residuo atteso} & \textbf{Scaduta} & \textbf{Motivo}\\ \hline
 1 & 0 s & 1800 s & no & estremo inferiore\\ \hline
 2 & 1 s & 1799 s & no & estremo inferiore + 1\\ \hline
 3 & 900 s & 900 s & no & valore interno\\ \hline
@@ -1178,11 +1271,11 @@ I casi 15--20 verificano anche l'\emph{ordine} delle regole: con una missione ar
 7 & 86400 s & 0 s & sì & molto oltre: il residuo non è mai negativo\\ \hline
 8--9 & $-1$ s, $-3600$ s & eccezione & -- & istante precedente all'accettazione\\ \hline
 10--12 & durata 0, $-1$, $-60$ s & eccezione & -- & durata non positiva (vale anche per \code{deadline})\\ \hline
-13--15 & durata 1, 30, 1440 min & scadenza attesa & -- & \code{deadline}: minimo, tipico, massimo di RD-04\\ \hline
+13--15 & durata 1, 30, 1440 min & scadenza attesa & -- & \code{deadline}: minimo, tipico, massimo di RD-4\\ \hline
 \end{tabularx}
 \end{center}
 
-Il caso 5 fissa una scelta del dominio (D15): \emph{allo scoccare esatto} della scadenza la missione è già scaduta. Un confronto stretto al posto di quello largo lascerebbe un istante di margine dopo la scadenza: è esattamente il tipo di errore che i casi 4, 5 e 6 intercettano. Il test, nella forma in cui è scritto:
+Il caso 5 fissa una scelta del dominio: \emph{allo scoccare esatto} della scadenza la missione è già scaduta. Un confronto stretto al posto di quello largo lascerebbe un istante di margine dopo la scadenza: è esattamente il tipo di errore che i casi 4, 5 e 6 intercettano. Il test, nella forma in cui è scritto:
 
 \begin{lstlisting}[language=Java]
 @ParameterizedTest(name = "dopo {0}s restano {1}s, scaduta={2}")
@@ -1212,7 +1305,7 @@ void remainingIsClampedBetweenZeroAndLimit(long elapsedSeconds, long expectedSec
 \small\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|l|l|r|l|X|}
 \hline
-\rowcolor{sqlight}\textbf{TC} & \textbf{Verificati} & \textbf{Punti} & \textbf{Obbl. completi} & \textbf{Motivo}\\ \hline
+\textbf{TC} & \textbf{Verificati} & \textbf{Punti} & \textbf{Obbl. completi} & \textbf{Motivo}\\ \hline
 1 & nessuno & 0 & no & insieme vuoto\\ \hline
 2 & o0 & 10 & no & un solo obbligatorio\\ \hline
 3 & o0, o1 & 10 & sì & tutti gli obbligatori; l'ultimo vale 0 punti\\ \hline
@@ -1237,7 +1330,7 @@ Il caso 3 distingue ``completabile'' da ``ha punti'': un obbligatorio da zero pu
 \small\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|l|X|L{4.6cm}|}
 \hline
-\rowcolor{sqlight}\textbf{TC} & \textbf{Ingresso} & \textbf{Atteso}\\ \hline
+\textbf{TC} & \textbf{Ingresso} & \textbf{Atteso}\\ \hline
 1--7 & stesso punto; Napoli--Roma; 1° di latitudine; antimeridiano; polo--polo; antipodi; circa 1 km & distanza nota $\pm$ tolleranza, simmetrica\\ \hline
 8--13 & latitudine $\pm 90{,}0001$; longitudine $\pm 180{,}0001$; \code{NaN} in latitudine o longitudine & \codebr{IllegalArgumentException} (sia sul primo sia sul secondo punto)\\ \hline
 14 & rettangolo di 5 km intorno a Napoli & i quattro punti cardinali a 5 km sono dentro\\ \hline
@@ -1248,15 +1341,11 @@ Il caso 3 distingue ``completabile'' da ``ha punti'': un obbligatorio da zero pu
 
 I casi 15--20 sono nati da un difetto reale: la prima versione calcolava la larghezza in longitudine con un semplice rapporto e, ad alte latitudini, il rettangolo tagliava una parte del cerchio. Il test percorre il bordo del rettangolo e controlla che nessun punto escluso sia dentro il raggio.
 
-\subsubsection{Metodo 5: \code{AutoTextVerifier.matches}}
-
-Confronta risposta attesa e risposta data ignorando maiuscole, minuscole e spazi ai bordi (D5). Classi: uguali; diverse solo per maiuscole; solo per spazi ai bordi; spazi \emph{interni} diversi (non valida: ``castel\ \ nuovo''); testo diverso; troncato (``Napol''); stringa vuota; \code{null} in uno dei due parametri. Dieci casi, uno per classe, con i due \code{null} trattati separatamente.
-
 \subsection{Strategie e criteri di copertura}
 
 \paragraph{Black box: classi di equivalenza e valori limite.} I casi sono derivati dalla specifica, non dal codice. Per i metodi con più dimensioni (\code{check}, \code{remaining}) si è usata la copertura \emph{weak} delle classi valide più un caso per ogni classe non valida, con le altre dimensioni fissate su valori validi; i valori limite sono presi a $\pm 1$ unità (secondo, grado decimale, punto) dagli estremi.
 
-\paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei cinque metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 94,9\,\% delle righe e dell'83,3\,\% dei rami.
+\paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei quattro metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 94,9\,\% delle righe e dell'83,3\,\% dei rami.
 
 \paragraph{Isolamento.} I metodi scelti sono funzioni pure: non servono mock, il tempo è un parametro e gli oggetti di dominio si costruiscono con le factory di test (\code{Fixtures}). In tutta la suite non si usano mock: per ciò che tocca il database si è preferito un PostgreSQL reale, che dà risultati più affidabili di un repository simulato, e il tempo si controlla con un \codebr{MutableClock} al posto dell'orologio di sistema.
 
@@ -1265,41 +1354,5 @@ Confronta risposta attesa e risposta data ignorando maiuscole, minuscole e spazi
 \subsection{Usabilità}
 
 La valutazione dell'usabilità è stata fatta con una revisione euristica su tutte le rotte, da anonimo e con ciascun ruolo, a 1280 e a 375 pixel di larghezza, confrontando le pagine con gli scenari dei casi d'uso. I problemi trovati e corretti sono stati concreti: il menu che si apriva al passaggio del mouse (inutilizzabile al tatto), le conferme con \code{window.\allowbreak confirm()} chiuse in automatico da alcuni browser integrati, parole lunghe tagliate su mobile, messaggi con i nomi interni degli stati, singolari sbagliati (``1 missioni''), il luogo che si poteva inserire solo cliccando sulla mappa. Lo scenario mobile è anche coperto da un test E2E a 375 pixel.
-
-% =====================================================================
-\section{Design rationale e retrospettiva}
-% =====================================================================
-
-\subsection{Decisioni principali e alternative considerate}
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{3.19cm}|L{3.38cm}|L{6.94cm}|}
-\hline
-\rowcolor{sqlight}\textbf{Decisione} & \textbf{Alternativa} & \textbf{Perché}\\ \hline
-\endfirsthead
-\hline\rowcolor{sqlight}\textbf{Decisione} & \textbf{Alternativa} & \textbf{Perché}\\ \hline
-\endhead
-Scadenza salvata e calcolata dal server & timer nel browser & è l'unico modo di rispettare R04: il client non deve poter allungare il tempo né ricevere gli obiettivi prima.\\ \hline
-Chiusura alla lettura + job ogni 30 s & solo job, oppure solo alla lettura & la lettura garantisce che l'utente non veda mai uno stato superato; il job chiude anche le partecipazioni abbandonate nel browser.\\ \hline
-Indice unico parziale & controllo solo nel codice & due richieste simultanee superano entrambe un controllo applicativo; il database no.\\ \hline
-SSE per le notifiche & WebSocket, polling & serve un solo verso; SSE usa HTTP normale, il cookie e la riconnessione automatica.\\ \hline
-JWT in cookie HttpOnly & token in \codebr{localStorage} & un eventuale XSS non può leggere il token.\\ \hline
-Strategy per la verifica & \code{switch} in \codebr{Participation} & nuovi tipi di verifica senza toccare l'aggregato.\\ \hline
-Progresso dei percorsi calcolato & tabella dei progressi & una sola fonte di verità; niente dati da riallineare quando una missione cambia stato.\\ \hline
-Duplicazione \code{Mission}/\code{Path} accettata & superclasse comune & non modificare il nucleo per un'esigenza del solo pacchetto opzionale.\\ \hline
-Nessun ruolo MODERATOR & tre ruoli & senza il pacchetto C un moderatore non avrebbe permessi propri: era complessità senza funzione.\\ \hline
-\end{longtable}
-\end{center}
-
-\subsection{Retrospettiva}
-
-\paragraph{Cosa ha funzionato.} Scrivere prima le regole di dominio come funzioni pure, con test parametrizzati, ha reso semplice tutto il resto: quando le API e l'interfaccia sono arrivate, le regole erano già stabili. Anche la scelta di testare la concorrenza su un PostgreSQL reale ha pagato: alcuni problemi (la missione che restava aperta approvando insieme le ultime due prove, gli errori 409 leggendo da più schede allo scadere del tempo) non si sarebbero visti con un database in memoria.
-
-\paragraph{Difficoltà.} La parte più difficile è stata il confine esatto del tempo: l'istante in cui una prova è ``in tempo'', le letture concorrenti nello stesso millisecondo, la differenza di precisione tra gli istanti Java (nanosecondi) e PostgreSQL (microsecondi), risolta fissando l'orologio del server al millisecondo (D25). Una seconda difficoltà è stata l'ambiente: senza JDK locale e con una versione di Node troppo vecchia per Angular 22, build e test sono stati eseguiti in container; ha rallentato l'inizio ma ha reso l'avvio della demo identico su qualsiasi macchina.
-
-\paragraph{Modifiche in corso d'opera.} Il ruolo MODERATOR, previsto all'inizio, è stato tolto. La ricerca del luogo per indirizzo è stata aggiunta dopo la prima revisione, perché inserire un punto solo cliccando sulla mappa era scomodo. Le conferme sono passate da \code{window.\allowbreak confirm()} a finestre dell'applicazione. Le cinque revisioni complete dell'applicazione hanno prodotto la maggior parte dei rami \code{fix/}.
-
-\paragraph{Cosa farei diversamente.} Userei i rami di attività fin dal primo giorno, anche lavorando da solo, per avere una storia più leggibile della prima fase. Introdurrei prima i test end-to-end, che hanno trovato problemi di integrazione tra front-end e back-end che i test dei singoli componenti non potevano vedere. Infine prevederei fin dall'inizio un limite ai tentativi di accesso, oggi tra i rischi residui accettati.
 
 \end{document}

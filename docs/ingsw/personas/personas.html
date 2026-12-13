@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>SideQuest - Personas</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #ccc; }
+  .card { width: 1050px; background: #464b54; padding: 24px; display: grid; gap: 10px;
+          grid-template-columns: 330px 330px 330px; margin: 20px auto; }
+  .box { background: #fff; padding: 22px 26px; color: #444; font-size: 13.5px; line-height: 1.55; }
+  .box h2 { margin: 0 0 14px; font-size: 19px; font-weight: 600; color: #111; }
+  .box ul { margin: 0; padding: 0; list-style: none; }
+  .box li::before { content: "- "; }
+  .photo { padding: 0; display: flex; align-items: center; justify-content: center; height: 320px; }
+  .photo svg { width: 100%; height: 100%; }
+  .wide2 { grid-column: span 2; }
+  .tall { grid-row: span 3; }
+  .pink { background: #f8dcd8; }
+  .mint { background: #e3f6f2; }
+  .skill { margin-bottom: 18px; }
+  .skill .name { font-size: 15px; color: #555; margin-bottom: 8px; }
+  .bar { position: relative; height: 4px; background: #ddd; border-radius: 2px; }
+  .bar i { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px;
+           background: linear-gradient(90deg, #6fcbbd, #a58bd9); }
+  .bar b { position: absolute; top: -5px; width: 13px; height: 13px; border-radius: 50%;
+           background: #fff; border: 1px solid #bbb; }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 8px; }
+  .demo div { border-bottom: 1px solid #bbb; padding: 6px 0; margin: 0 0 10px 18px; font-size: 14.5px; color: #555; }
+</style>
+</head>
+<body>
+
+<!-- Ogni scheda: foto, background, competenze, aspettative, contesto, obiettivi, frustrazioni, dati, motivazioni, sfide -->
+<template id="tpl">
+  <div class="card">
+    <div class="box photo"><svg viewBox="0 0 330 320"><rect width="330" height="320" fill="BG"/>
+      <path d="HAIR" fill="HAIRC"/><circle cx="165" cy="132" r="56" fill="SKIN"/><path d="M108 126 C 106 52, 224 52, 222 126 C 200 102, 130 102, 108 126 Z" fill="HAIRC"/>
+      <path d="M55 320 C 60 230, 110 200, 165 200 C 220 200, 270 230, 275 320 Z" fill="SHIRT"/></svg></div>
+    <div class="box wide2"><h2>Background</h2>BACKGROUND</div>
+    <div class="box tall"><h2>Competenze e Attitudini</h2>SKILLS</div>
+    <div class="box"><h2>Aspettative</h2>ASPETTATIVE</div>
+    <div class="box"><h2>Contesto</h2>CONTESTO</div>
+    <div class="box wide2"><h2>Obiettivi</h2><ul>OBIETTIVI</ul></div>
+    <div class="box wide2 pink"><h2>Frustrazioni</h2><ul>FRUSTRAZIONI</ul></div>
+    <div class="box demo"><h2>Dati Demografici</h2>DEMO</div>
+    <div class="box mint"><h2>Motivazioni</h2><ul>MOTIVAZIONI</ul></div>
+    <div class="box"><h2>Sfide</h2><ul>SFIDE</ul></div>
+  </div>
+</template>
+<div id="out"></div>
+<script>
+const people = [
+ { id: "chiara", BG: "#cfe3e8", SKIN: "#f1c7a5", HAIRC: "#3b2a20", SHIRT: "#c65b3a",
+   HAIR: "M105 135 C 100 60, 230 55, 228 135 C 228 175, 240 200, 245 215 L 212 205 C 215 150, 210 110, 165 100 C 120 110, 116 150, 118 205 L 88 215 C 95 195, 105 170, 105 135 Z",
+   BACKGROUND: "Chiara Lombardi ha 23 anni e vive a Napoli, dove studia Lettere all'università. Si è trasferita da poco in un quartiere che conosce ancora male e cerca occasioni per scoprire la città nel tempo libero. Usa quasi solo lo smartphone, spesso sui mezzi pubblici e con una connessione che va e viene. Le piacciono le sfide brevi da fare da sola o con gli amici e tiene molto a vedere i propri progressi.",
+   SKILLS: [["Uso dello smartphone","Base","Esperta",92],["Familiarità con le mappe","Bassa","Alta",70],["Pazienza con interfacce lente","Poca","Molta",25],["Spirito di sfida","Tranquilla","Competitiva",85]],
+   ASPETTATIVE: "Si aspetta di trovare in pochi secondi qualcosa da fare vicino a dove si trova, senza dover leggere istruzioni. Vuole che l'applicazione funzioni bene da telefono e che il tempo delle missioni a tempo sia giusto per tutti.",
+   CONTESTO: "Usa SideQuest nei ritagli di tempo: tra una lezione e l'altra, nel fine settimana, in giro con gli amici. Spesso ha poca batteria e poca rete, quindi ogni passaggio in più è un problema.",
+   OBIETTIVI: ["Trovare missioni vicine alla sua posizione","Mettersi alla prova con le missioni segrete a tempo","Inviare le prove direttamente dal telefono","Vedere punti e missioni completate nell'area personale"],
+   FRUSTRAZIONI: ["Applicazioni che chiedono la posizione appena aperte","Perdere i progressi se la pagina si ricarica","Timer che sembrano poter essere aggirati","Pagine che su smartphone si leggono male"],
+   DEMO: ["Donna","23 anni","Napoli, Italia","Studentessa di Lettere"],
+   MOTIVAZIONI: ["Conoscere meglio la propria città","Divertirsi con sfide brevi","Accumulare punti","Condividere le esperienze con gli amici"],
+   SFIDE: ["Connessione instabile in movimento","Poco tempo a disposizione","Capire subito cosa chiede una missione"] },
+ { id: "davide", BG: "#e6e0d2", SKIN: "#e5b08c", HAIRC: "#2b2b2b", SHIRT: "#2f5d7c",
+   HAIR: "M0 0",
+   BACKGROUND: "Davide Greco ha 38 anni ed è guida turistica e animatore culturale a Napoli. Organizza passeggiate a tema nel centro storico e vorrebbe proporre le sue esperienze anche a chi non partecipa ai tour. Conosce bene i luoghi e le loro storie e ama costruire piccoli enigmi. Usa il computer per preparare i contenuti e lo smartphone per seguire chi partecipa.",
+   SKILLS: [["Conoscenza del territorio","Bassa","Ottima",95],["Competenze informatiche","Base","Avanzate",55],["Cura dei contenuti","Approssimativa","Meticolosa",88],["Disponibilità a rispondere","Poca","Molta",75]],
+   ASPETTATIVE: "Si aspetta di creare una missione in un'unica pagina, indicando il luogo con un indirizzo e non con le coordinate. Vuole che le risposte degli enigmi restino segrete e di poter valutare lui le prove fotografiche.",
+   CONTESTO: "Prepara le missioni la sera dal computer e le collega in itinerari tematici. Durante il giorno controlla dal telefono chi ha accettato le sue missioni e quali prove aspettano la sua revisione.",
+   OBIETTIVI: ["Creare missioni curate con enigmi e prove fotografiche","Collegare più missioni in un percorso","Revisionare rapidamente le prove ricevute","Sapere quando qualcuno accetta una sua missione"],
+   FRUSTRAZIONI: ["Inserire a mano coordinate geografiche","Risposte sbagliate accettate come giuste","Non sapere chi sta giocando le sue missioni","Dover rifare una missione per una piccola correzione"],
+   DEMO: ["Uomo","38 anni","Napoli, Italia","Guida turistica"],
+   MOTIVAZIONI: ["Far conoscere la storia dei luoghi","Raggiungere un pubblico nuovo","Creare esperienze originali","Ricevere riscontri da chi partecipa"],
+   SFIDE: ["Scrivere obiettivi chiari e verificabili","Gestire molte prove da revisionare","Tenere aggiornati i percorsi"] },
+ { id: "roberta", BG: "#dfe3ee", SKIN: "#efc2a0", HAIRC: "#8a5a2b", SHIRT: "#5b6b4a",
+   HAIR: "M100 140 C 95 60, 235 55, 230 140 C 230 160, 236 175, 232 185 L 215 175 C 220 130, 205 100, 165 96 C 125 100, 110 130, 115 175 L 98 185 C 95 170, 100 160, 100 140 Z",
+   BACKGROUND: "Roberta Marino ha 46 anni e coordina l'associazione culturale che gestisce SideQuest in città. Non è una tecnica, ma usa il computer tutti i giorni per lavoro. Il suo compito è mantenere il catalogo adatto a tutti e gestire i collaboratori che la aiutano ad amministrare la piattaforma.",
+   SKILLS: [["Competenze informatiche","Base","Avanzate",50],["Capacità organizzativa","Bassa","Alta",90],["Tempo dedicato alla piattaforma","Poco","Molto",40],["Prudenza nelle decisioni","Impulsiva","Prudente",85]],
+   ASPETTATIVE: "Si aspetta un pannello semplice, con l'elenco degli utenti e pochi comandi chiari. Vuole poter togliere una missione dal catalogo senza cancellare la storia di chi l'ha già svolta.",
+   CONTESTO: "Accede soprattutto dal computer dell'associazione, qualche volta alla settimana o quando riceve una segnalazione. Lavora insieme ad altri volontari che devono poter amministrare a loro volta.",
+   OBIETTIVI: ["Togliere velocemente dal catalogo una missione inadatta","Dare o togliere i permessi di amministrazione","Bloccare un account che crea problemi","Mantenere il catalogo ordinato"],
+   FRUSTRAZIONI: ["Pannelli di amministrazione complicati","Il rischio di togliersi da sola i permessi","Azioni che cancellano dati senza possibilità di recupero"],
+   DEMO: ["Donna","46 anni","Napoli, Italia","Coordinatrice di associazione"],
+   MOTIVAZIONI: ["Offrire un servizio utile alla comunità","Garantire contenuti adatti a tutti","Coinvolgere nuovi volontari"],
+   SFIDE: ["Poco tempo da dedicare alla gestione","Prendere decisioni senza competenze tecniche","Coordinare più amministratori"] }
+];
+const tpl = document.getElementById("tpl").innerHTML;
+const li = a => a.map(x => `<li>${x}</li>`).join("");
+const out = document.getElementById("out");
+for (const p of people) {
+  const skills = p.SKILLS.map(([n, a, b, v]) =>
+    `<div class="skill"><div class="name">${n}</div><div class="bar"><i style="width:${v}%"></i><b style="left:calc(${v}% - 6px)"></b></div><div class="ends"><span>${a}</span><span>${b}</span></div></div>`).join("");
+  let html = tpl;
+  for (const k of ["BG","SKIN","HAIRC","SHIRT","HAIR","BACKGROUND","ASPETTATIVE","CONTESTO"]) html = html.replaceAll(k, p[k]);
+  html = html.replace("SKILLS", skills).replace("OBIETTIVI", li(p.OBIETTIVI)).replace("FRUSTRAZIONI", li(p.FRUSTRAZIONI))
+             .replace("MOTIVAZIONI", li(p.MOTIVAZIONI)).replace("SFIDE", li(p.SFIDE))
+             .replace("DEMO", p.DEMO.map(x => `<div>${x}</div>`).join(""));
+  const wrap = document.createElement("div"); wrap.id = "p-" + p.id; wrap.innerHTML = html; out.appendChild(wrap);
+}
+</script>
+</body>
+</html>

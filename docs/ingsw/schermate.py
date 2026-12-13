@@ -1,4 +1,4 @@
-"""Cattura le schermate dell'applicazione usate nella documentazione INGSW (casi d'uso UC-1..UC-4).
+"""Cattura le schermate dell'applicazione usate nella documentazione INGSW (casi d'uso UC-1..UC-3).
 
 Va eseguito contro uno stack con i dati demo, meglio se separato da quello della demo,
 perche' accetta una missione e ne modifica lo stato:
@@ -17,7 +17,6 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8083"
 OUT = Path(__file__).resolve().parent / "img"
 PASSWORD = "SideQuest!2026"
-NAPOLI = {"latitude": 40.8395, "longitude": 14.2520}
 DESKTOP = {"width": 1280, "height": 860}
 
 
@@ -92,27 +91,6 @@ with sync_playwright() as p:
     page.get_by_test_id("countdown").wait_for()
     page.get_by_test_id("proof-text-0").fill("Santa Chiara")
     shot(page, "app-uc3-partecipazione", full_page=True)
-    participation_url = page.url
-    ctx.close()
-
-    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="it-IT",
-                              is_mobile=True, has_touch=True)
-    page = ctx.new_page()
-    login(page, "anna.romano@sidequest.test")
-    page.goto(participation_url)
-    page.get_by_test_id("countdown").wait_for()
-    shot(page, "app-uc3-mobile")
-    ctx.close()
-
-    # UC-4: missioni vicine con la posizione del dispositivo (visitatore)
-    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=1.25, locale="it-IT",
-                              permissions=["geolocation"], geolocation=NAPOLI)
-    page = ctx.new_page()
-    page.goto(f"{BASE}/nearby")
-    page.get_by_test_id("nearby-locate").click()
-    page.get_by_test_id("nearby-status").wait_for()
-    page.wait_for_timeout(2500)
-    shot(page, "app-uc4-vicine")
     ctx.close()
 
     browser.close()
