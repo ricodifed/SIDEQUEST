@@ -190,11 +190,11 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
 
 ## 7. Cosa resta da fare, in ordine
 
-> **I punti 3, 4 e 5 sono sospesi:** non vanno iniziati finché l'utente non dice esplicitamente di farlo. Qui sotto restano solo come contesto.
+> **I punti 4 e 5 sono sospesi:** non vanno iniziati finché l'utente non dice esplicitamente di farlo. Qui sotto restano solo come contesto.
 
 1. **Scheda:** inserire in `docs/SCHEDA.md` nome, cognome, matricola ed email istituzionale (li fornisce l'utente).
 2. **Fatto:** report SonarQube rieseguito dopo il pacchetto E (quality gate superato, 0 problemi, copertura 91,8 %, 250 test, duplicazioni 1,0 % tra `Mission` e `Path`) e frase A1 di ASSUNZIONI aggiornata. L'istanza locale di SonarQube è stata poi eliminata: al prossimo avvio riparte da `admin` / `admin`.
-3. **[Sospeso] Documentazione INGSW → `SWE_2627_024.pdf`** (Appendice C.6), con capitoli distinti:
+3. **Fatto (13 dicembre 2026): documentazione INGSW → `docs/ingsw/SWE_2627_024.pdf`** (67 pagine), sorgente `docs/ingsw/SWE_2627_024.tex`; diagrammi UML in TikZ in `docs/ingsw/diagrammi/` (`build.sh` li ricompila). Al posto dei mock-up ci sono schermate reali dell'app in `docs/ingsw/img/`, rigenerabili con `docs/ingsw/schermate.py` su uno stack separato (istruzioni nello script). Il report SonarQube citato e' quello del 9 dicembre. Contenuto:
    1. **Specifica dei requisiti:**
       - glossario;
       - use case diagram;

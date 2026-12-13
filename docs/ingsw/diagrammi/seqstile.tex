@@ -1,0 +1,33 @@
+% Macro per i diagrammi di sequenza (dopo \input{stile}).
+\tikzset{
+  msg/.style={font=\scriptsize,inner sep=1pt,align=center,fill=white},
+  lifebox/.style={box,fill=uhead,minimum height=9mm,text width=#1},
+  lifebox/.default=23mm,
+  fragbox/.style={draw=ugray,thick},
+  fragtag/.style={draw=ugray,fill=white,font=\scriptsize\bfseries,inner sep=2pt,anchor=north west},
+  guard/.style={font=\scriptsize\itshape,inner sep=1pt,anchor=north west},
+}
+% \obj{id}{x}{testo}
+\newcommand{\obj}[3]{\node[lifebox] (#1) at (#2,0) {#3};}
+% \objw{id}{x}{larghezza}{testo}
+\newcommand{\objw}[4]{\node[lifebox=#3] (#1) at (#2,0) {#4};}
+% \actorobj{id}{x}{nome}
+\newcommand{\actorobj}[3]{\pic at (#2,0.25) {actor}; \node[font=\scriptsize,align=center] (#1) at (#2,-0.45) {#3};}
+% \call{da}{a}{y}{etichetta}
+\newcommand{\call}[4]{\draw[uline,thick,->] (#1 |- 0,#3) -- node[msg,above] {#4} (#2 |- 0,#3);}
+% \ret{da}{a}{y}{etichetta}
+\newcommand{\ret}[4]{\draw[uline,dashed,->] (#1 |- 0,#3) -- node[msg,above] {#4} (#2 |- 0,#3);}
+% \self{chi}{y}{etichetta}
+\newcommand{\self}[3]{\draw[uline,thick,->] (#1 |- 0,#2) -- ++(0.5,0) -- ++(0,-0.3) -- ++(-0.5,0);
+  \node[msg,anchor=west,align=left] at ($(#1 |- 0,#2)+(0.6,-0.15)$) {#3};}
+% \create{da}{a-x}{y}{etichetta}: messaggio di creazione verso un'istanza
+\newcommand{\create}[4]{\draw[uline,dashed,->] (#1 |- 0,#3) -- node[msg,above] {#4} (#2,#3);}
+% \frag{xsinistra}{xdestra}{ytop}{ybottom}{tipo}{guardia}
+\newcommand{\frag}[6]{\draw[fragbox] (#1,#3) rectangle (#2,#4);
+  \node[fragtag] at (#1,#3) {#5}; \node[guard] at ($(#1,#3)+(1.0,-0.02)$) {#6};}
+% \fragelse{xsinistra}{xdestra}{y}{guardia}
+\newcommand{\fragelse}[4]{\draw[ugray,thick,dashed] (#1,#3) -- (#2,#3); \node[guard] at ($(#1,#3)+(0.1,-0.02)$) {#4};}
+% \lifelines{ymin}{lista id}
+\newcommand{\lifelines}[2]{\begin{scope}[on background layer]\foreach \o in {#2} \draw[ugray,dashed] (\o.south) -- (\o |- 0,#1);\end{scope}}
+% \snote{x}{y}{larghezza}{testo}
+\newcommand{\snote}[4]{\node[note,text width=#3,anchor=north west] at (#1,#2) {#4};}
