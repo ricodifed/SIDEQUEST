@@ -114,39 +114,46 @@
 % ---------------------------------------------------------------------
 \begin{titlepage}
 \centering
-{\Large\bfseries UNIVERSITÀ DEGLI STUDI DI NAPOLI FEDERICO II}\\[0.3cm]
-{\large Scuola Politecnica e delle Scienze di Base}\\[0.15cm]
-{\large Dipartimento di Ingegneria Elettrica e delle Tecnologie dell'Informazione}\\[1.6cm]
-{\Large\bfseries Corso di Laurea in Informatica}\\[0.3cm]
-{\large Insegnamento di Ingegneria del Software}\\[0.15cm]
-{\large Anno Accademico 2026/2027}\\[2.6cm]
-{\color{sqblue}\rule{\linewidth}{1pt}}\\[0.4cm]
-{\Huge\bfseries SideQuest}\\[0.4cm]
-{\Large Piattaforma per creare e partecipare a missioni esplorative}\\[0.3cm]
-{\large Documentazione del progetto: requisiti, design, processo e testing}\\[0.4cm]
-{\color{sqblue}\rule{\linewidth}{1pt}}\\[2.6cm]
+{\LARGE \textbf{UNIVERSITÀ DEGLI STUDI DI NAPOLI FEDERICO II}}\\[0.2cm]
+
+{\large SCUOLA POLITECNICA E DELLE SCIENZE DI BASE}\\[0.2cm]
+{\large DIPARTIMENTO DI INGEGNERIA ELETTRICA E TECNOLOGIE DELL'INFORMAZIONE}\\[0.8cm]
+\includegraphics[width=0.3\textwidth]{img/logo-federicoII.png}\\[0.8cm]
+
+{\Large \textbf{CORSO DI LAUREA IN INFORMATICA}}\\[0.3cm]
+{\large INSEGNAMENTO DI INGEGNERIA DEL SOFTWARE}\\
+{\large Anno Accademico 2026/2027}\\[0.8cm]
+
+{\Large \textbf{Progetto: SideQuest}}\\[0.5cm]
+{\large Piattaforma per creare e partecipare a missioni esplorative}\\[1cm]
+
 \begin{flushleft}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}ll}
-\textbf{Autore:} & Federico Caiazzo\\
-\textbf{Matricola:} & N86004990\\
-\textbf{Gruppo:} & 2627\_024 (lavoro individuale, progetto integrato)\\
-\textbf{Requisiti:} & nucleo R01--R06 e pacchetto E (R19, R20)\\
-\textbf{Docenti:} & Prof. Sergio Di Martino, Prof. Luigi Libero Lucio Starace\\
-\end{tabular}
+\textbf{Autore:}\\
+\textbf{Federico Caiazzo}\\
+\textbf{Matricola}: N86004990\\
+\textbf{Gruppo}: 2627\_024\\[0.5cm]
 \end{flushleft}
-\vfill
-{\small Consegna ordinaria -- dicembre 2026}
+
 \end{titlepage}
 
 \tableofcontents
 \newpage
 
 % =====================================================================
-\section{Introduzione}
+\section{Introduzione al sistema SideQuest}
 % =====================================================================
 
 SideQuest è un'applicazione web per inventare, scoprire e portare a termine piccole missioni sul territorio: esplorare un luogo, risolvere un enigma, scattare una fotografia, completare una sfida creativa. Chi crea una missione ne stabilisce gli obiettivi e il modo in cui verranno verificati; chi la accetta invia le prove e accumula punti. Le missioni \emph{segrete a tempo} aggiungono un vincolo: prima di accettarle si vede soltanto una presentazione, e dal momento dell'accettazione parte un conto alla rovescia che il server controlla in modo autorevole.
+
+Le funzionalità principali del sistema SideQuest includono:
+\begin{itemize}
+    \item \textbf{Account e profilo:} registrazione, accesso e uscita; profilo con nickname e dati personali modificabili; ruoli \texttt{USER} e \texttt{ADMIN}, con funzioni di amministrazione degli utenti.
+    \item \textbf{Creazione e pubblicazione di missioni:} titolo, presentazione, categoria, obiettivi con verifica automatica o dell'autore, luogo facoltativo, modalità ordinaria o segreta a tempo.
+    \item \textbf{Esplorazione e ricerca:} catalogo e mappa delle missioni pubblicate, ricerca per parole chiave e filtri, anche senza accesso.
+    \item \textbf{Partecipazione con timer:} accettazione delle missioni, conto alla rovescia calcolato dal server, invio delle prove, punteggio ed esito.
+    \item \textbf{Area personale e notifiche:} missioni create e partecipazioni con il loro stato, notifiche che compaiono senza ricaricare la pagina.
+    \item \textbf{Esplorazione avanzata:} percorsi di missioni con tappe da sbloccare e ricerca delle missioni vicine a una posizione.
+\end{itemize}
 
 Questo documento raccoglie gli artefatti di Ingegneria del Software richiesti dall'Appendice C della traccia, nell'ordine in cui la traccia li elenca: specifica dei requisiti (Sezione~\ref{sec:requisiti}), design del sistema (Sezione~\ref{sec:design-sistema}), design del software con la documentazione del processo di sviluppo (Sezione~\ref{sec:design-software}) e attività di testing (Sezione~\ref{sec:testing}). L'ultima sezione riassume le motivazioni delle scelte principali e una breve retrospettiva.
 
