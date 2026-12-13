@@ -177,7 +177,7 @@ R20 & Missioni vicine & missioni ordinate e filtrate per distanza da una posizio
 
 \subsection{Convenzioni}
 
-La traccia lascia volutamente aperti molti dettagli. Ogni decisione presa per chiuderli ha un codice (D per il dominio, S per la sicurezza, A per l'architettura, U per l'interfaccia, E per il pacchetto E, X per i dati dimostrativi) ed è descritta, con la sua motivazione, nel file \code{docs/ASSUNZIONI.md} del repository. In questo documento i codici compaiono tra parentesi, ad esempio (D15), per collegare un requisito o un diagramma alla decisione da cui deriva. I nomi delle classi e dei metodi sono quelli del codice consegnato.
+La traccia lascia volutamente aperti molti dettagli. Ogni decisione presa per chiuderli ha un codice (D per il dominio, S per la sicurezza, A per l'architettura, U per l'interfaccia, E per il pacchetto E, X per i dati dimostrativi) ed è descritta, con la sua motivazione, nel file \code{docs/ASSUNZIONI.md} del repository. In questo documento i codici compaiono tra parentesi, ad esempio (D15), per collegare un requisito o un diagramma alla decisione da cui deriva. I nomi delle classi e dei metodi sono quelli del codice consegnato. I diagrammi UML sono scritti come codice TikZ (cartella \code{docs/ingsw/diagrammi}) e versionati insieme al progetto, così restano allineati al codice a ogni modifica.
 
 % =====================================================================
 \section{Specifica dei requisiti}\label{sec:requisiti}
@@ -291,7 +291,7 @@ Ogni requisito non funzionale riporta come viene soddisfatto e come si verifica.
 \endfirsthead
 \hline\rowcolor{sqlight}\textbf{ID} & \textbf{Qualità} & \textbf{Requisito} & \textbf{Verifica}\\ \hline
 \endhead
-RNF-01 & Sicurezza: credenziali & Le password sono salvate solo come hash BCrypt; regole: 8--72 caratteri con almeno una lettera e una cifra (S6). La sessione è un JWT firmato in un cookie \code{HttpOnly} e \code{SameSite=Strict}, mai accessibile a JavaScript (S1). & Test di integrazione su registrazione e accesso; il cookie non compare in \code{document.cookie}.\\ \hline
+RNF-01 & Sicurezza: credenziali & Le password sono salvate solo come hash BCrypt; regole: 8--72 caratteri con almeno una lettera e una cifra (S6). La sessione è un JWT firmato in un cookie \code{HttpOnly} e \code{SameSite=Strict}, mai accessibile a JavaScript (S1). & \codebr{registrationOpensAnHttpOnlyStrictSessionCookie} verifica le opzioni \code{HttpOnly} e \code{SameSite=Strict} del cookie.\\ \hline
 RNF-02 & Sicurezza: autorizzazioni & Tutte le autorizzazioni sono verificate dal back-end, due volte: per URL nella configurazione di sicurezza e di nuovo nei service (S12). 401 per chi non ha fatto l'accesso, 403 per chi non ha il permesso (S5). & Test E2E 12, 13, 14, 16 e test di integrazione sui permessi.\\ \hline
 RNF-03 & Sicurezza: riservatezza & Gli obiettivi delle missioni segrete e le risposte attese non arrivano mai al client prima del momento consentito; nessun DTO pubblico li contiene (D22). & Test E2E 2 controlla la risposta HTTP grezza.\\ \hline
 RNF-04 & Integrità del timer & Il tempo residuo è calcolato solo dal server; nessun endpoint accetta istanti o durate dal client (D23). Ricaricare, cambiare dispositivo o spostare l'orologio locale non allunga il tempo. & Test di unità su \code{TimerCalculator}, test di integrazione \codebr{theClientCannotExtendTheTimer}, E2E 8.\\ \hline
@@ -300,7 +300,7 @@ RNF-06 & Gestione degli errori & Ogni errore delle API è un Problem Details con
 RNF-07 & Usabilità & Le etichette delle pagine coincidono con le voci di menu; le azioni irreversibili chiedono conferma in una finestra dell'app (U6); creare una missione semplice richiede una sola pagina. & Revisione manuale di tutte le rotte; E2E 6.\\ \hline
 RNF-08 & Responsività & Tutti i flussi sono utilizzabili da 375 pixel di larghezza in su; controlli toccabili di almeno 44 pixel (U1). & E2E 15 su viewport mobile.\\ \hline
 RNF-09 & Tempo reale & Le nuove notifiche compaiono entro pochi secondi dall'evento senza ricaricare la pagina; dopo una disconnessione il client si riconnette e riallinea il conteggio (D35). & \codebr{NotificationIntegrationTest}; E2E 10 e 11.\\ \hline
-RNF-10 & Prestazioni & Su un portatile di sviluppo con i dati dimostrativi, le pagine principali rispondono in meno di un secondo; il catalogo è paginato e le query usano indici dedicati (stato, autore, categoria, scadenza). & Indici nello schema Flyway; prova manuale con lo stack Docker.\\ \hline
+RNF-10 & Prestazioni & Su un portatile di sviluppo con i dati dimostrativi, le pagine principali devono rispondere senza attese percepibili; il catalogo è paginato e le query usano indici dedicati (stato, autore, categoria, scadenza). & Indici nello schema Flyway; prova manuale con lo stack Docker (nessun test di carico).\\ \hline
 RNF-11 & Portabilità e avvio & L'intero sistema si avvia con un solo comando (\code{docker compose up}) su qualsiasi macchina con Docker, senza installare runtime. & Avvio da zero misurato in 4 minuti e 47 secondi con le immagini base già presenti.\\ \hline
 RNF-12 & Manutenibilità & Package per funzionalità con dipendenze in un solo verso (A1, A2); il pacchetto E non è referenziato dal nucleo; quality gate SonarQube superato. & Report SonarQube (Sezione~\ref{sec:sonar}).\\ \hline
 RNF-13 & Testabilità & Le regole di dominio sono funzioni pure o metodi degli aggregati, senza dipendenze da framework; l'istante corrente arriva da un \code{Clock} iniettabile. & 212 test di unità; orologio controllabile nei test (\code{MutableClock}).\\ \hline
@@ -394,7 +394,7 @@ Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifin
 9 & Compila gli obiettivi: titolo, punti, obbligatorietà, tipo di verifica e, per quelli automatici, la risposta attesa. & \\ \hline
 10 & Preme ``Salva e pubblica''. & \\ \hline
 11 & & Valida i campi nel browser, poi il back-end ricontrolla tutte le regole (RD-02, RD-03, RD-04).\\ \hline
-12 & & Salva la missione come bozza e la pubblica; la mostra nel catalogo e sulla mappa con un messaggio di conferma.\\ \hline
+12 & & Salva la missione come bozza, la pubblica e porta a ``Le mie missioni'', dove compare come ``Pubblicata''; da quel momento è nel catalogo e, se ha un luogo, sulla mappa.\\ \hline
 \end{passi}
 
 \begin{passi}{Estensioni}
@@ -818,6 +818,7 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{ObjectiveProgress}{entity}{Conservare l'ultima prova di un obiettivo, il numero di tentativi, l'esito e l'eventuale nota di revisione. Rifiutare un nuovo invio se la prova è in revisione o già verificata.}{Participation, Objective, Proof, ProgressStatus}
 \crc{Proof}{record}{Rappresentare una prova (testo e/o nome dell'immagine) e rifiutare prove vuote o troppo lunghe.}{--}
 \crc{ParticipationStatus}{enumeration}{Definire gli stati della partecipazione e la tabella delle transizioni ammesse; dire quali stati sono attivi, finali e quali accettano prove.}{--}
+\crc{MissionStatus / PathStatus}{enumeration}{Definire gli stati DRAFT, PUBLISHED e ARCHIVED e la tabella delle transizioni ammesse (\code{allowedNext}, \code{canTransitionTo}).}{--}
 \crc{AcceptancePolicy}{utility}{Decidere se un utente può accettare una missione, controllando nell'ordine disponibilità, proprietà, partecipazione attiva, completamento e tentativi su missioni segrete; produrre il codice d'errore corretto.}{Mission, ParticipationStatus}
 \crc{TimerCalculator}{utility}{Calcolare scadenza, tempo residuo (mai negativo) e stato di scadenza a partire da istanti del server; rifiutare limiti non positivi e istanti precedenti l'accettazione.}{--}
 \crc{ScoreCalculator}{utility}{Calcolare il punteggio come somma dei punti degli obiettivi verificati della missione; dire se tutti gli obbligatori, o tutti gli obiettivi, sono verificati.}{Objective}
@@ -832,6 +833,7 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{ParticipationAccess}{Component}{Caricare una partecipazione controllando chi la chiede: visibile a partecipante e autore, modificabile dal partecipante, revisionabile dall'autore; 404 o 403 negli altri casi.}{ParticipationRepository}
 \crc{ParticipationDeadlines}{Component}{Applicare la scadenza a una partecipazione in una transazione separata e con la riga bloccata, così che più richieste allo scadere del tempo la chiudano una sola volta.}{ParticipationRepository, Participation}
 \crc{DeadlineJob}{Component}{Ogni 30 secondi cercare le partecipazioni scadute ancora aperte e chiuderle.}{ParticipationRepository, ParticipationDeadlines, Clock}
+\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: se una missione ha già partecipanti (per bloccarne la modifica, D10).}{ParticipationMissionUsage (implementazione)}
 \crc{ParticipationMissionUsage}{Component}{Rispondere al package \code{mission} se una missione ha già partecipanti.}{ParticipationRepository, MissionUsage}
 \crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \code{AutoTextVerifier} confronta la risposta normalizzata, \code{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
 \crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute; caricare con blocco pessimistico.}{Participation}
@@ -1092,7 +1094,7 @@ TP-03 & Accettando una segreta la risposta contiene \code{deadline} = accettazio
 TP-04 & Campi aggiuntivi nella richiesta (istanti, durate) non cambiano la scadenza. & F2 & Integrazione: \codebr{theClientCannotExtendTheTimer}\\ \hline
 TP-05 & Spostato l'orologio oltre la scadenza, la lettura restituisce lo stato chiuso e lo salva. & F4 & Integrazione: \codebr{expiryIsAppliedWhenTheParticipationIsRead}\\ \hline
 TP-06 & Una partecipazione scaduta che nessuno apre viene chiusa dal job. & F4 & Integrazione: \codebr{scheduledJobClosesExpiredParticipationsThatNobodyReads}\\ \hline
-TP-07 & Accettazione della propria missione, di una bozza, doppia accettazione; visibilità della partecipazione ad altri utenti. & F1 & Integrazione: \codebr{acceptanceAndVisibilityRules}\\ \hline
+TP-07 & Accettazione della propria missione (409), senza accesso (401), di una missione inesistente (404); partecipazione visibile all'autore ma non ad altri utenti (403), abbandono vietato all'autore. & F1 & Integrazione: \codebr{acceptanceAndVisibilityRules}\\ \hline
 TP-08 & Dopo l'abbandono di una missione ordinaria si può riprovare. & F1 & Integrazione: \codebr{abandoningAnOrdinaryMissionAllowsANewAttempt}\\ \hline
 TP-09 & Molte letture simultanee allo scadere: tutte rispondono 200 e la chiusura avviene una sola volta. & F5 & Integrazione: \codebr{DeadlineConcurrencyIntegrationTest}\\ \hline
 TP-10 & Un'accettazione durante il salvataggio di una modifica aspetta la fine della modifica. & F5 & Integrazione: \codebr{AcceptWhileEditingIntegrationTest}\\ \hline
