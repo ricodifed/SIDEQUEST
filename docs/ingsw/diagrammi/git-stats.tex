@@ -1,0 +1,28 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{sqblue}{HTML}{1F3A5F}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[ybar, width=8cm, height=5.4cm, bar width=14pt, ymin=0, ymax=45,
+  symbolic x coords={8 dic,9 dic,10 dic,11 dic,12 dic}, xtick=data, nodes near coords,
+  ylabel={commit}, title={Commit per giorno}, title style={font=\small\bfseries},
+  every axis plot/.append style={fill=sqblue!70,draw=sqblue}, tick label style={font=\small},
+  enlarge x limits=0.15]
+\addplot[fill=sqblue!70,draw=sqblue] coordinates {(8 dic,35) (9 dic,38) (10 dic,14) (11 dic,2) (12 dic,9)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[xbar, width=8cm, height=5.4cm, bar width=8pt, xmin=0, xmax=38,
+  symbolic y coords={altri,test,refactor,merge,fix,docs,feat}, ytick=data, nodes near coords,
+  xlabel={commit}, title={Commit per tipo}, title style={font=\small\bfseries},
+  every axis plot/.append style={fill=sqblue!70,draw=sqblue}, tick label style={font=\small},
+  enlarge y limits=0.1]
+\addplot[fill=sqblue!70,draw=sqblue] coordinates {(32,feat) (23,docs) (15,fix) (16,merge) (4,refactor) (3,test) (5,altri)};
+\end{axis}
+\end{tikzpicture}
+\end{document}

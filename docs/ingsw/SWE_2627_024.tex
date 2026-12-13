@@ -26,11 +26,8 @@
 \usepackage{enumitem}
 \usepackage{listings}
 \usepackage{pdflscape}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepackage[most]{tcolorbox}
+\usepackage{tcolorbox}
 \usepackage{amssymb}
-\usepackage[htt]{hyphenat}
 \usepackage[hidelinks]{hyperref}
 
 \setstretch{1.25}
@@ -68,7 +65,6 @@
 \newcommand{\codebr}[1]{\texttt{\seqsplit{#1}}}
 \newcommand{\req}[1]{\textbf{#1}}
 \definecolor{sqwarm}{HTML}{B5562F}
-\newcommand{\circled}[1]{\tikz[baseline=(c.base)]\node[circle,fill=sqwarm,text=white,inner sep=1.2pt,font=\scriptsize\bfseries](c){#1};}
 
 % Tabella Cockburn: intestazione
 \newenvironment{cockburn}[1]{%
@@ -96,20 +92,19 @@
 }{\end{longtable}}
 \newcommand{\estensione}[1]{\multicolumn{3}{|p{14.55cm}|}{\cellcolor{sqlight!50}\textbf{#1}}\\ \hline}
 
-% Scheda CRC
+% Scheda CRC: tabella a due colonne (piu' veloce da compilare di un riquadro tcolorbox)
 \newcommand{\crc}[4]{% nome, tipo, responsabilita', collaboratori
-  \begin{tcolorbox}[enhanced,breakable,colback=white,colframe=sqblue,boxrule=0.6pt,arc=1mm,
-    left=3pt,right=3pt,top=2pt,bottom=2pt,title={\textbf{#1}\hfill{\small\itshape #2}},
-    fonttitle=\small,colbacktitle=sqblue,sidebyside,lefthand ratio=0.6,
-    sidebyside gap=6pt,segmentation style={solid,sqgray}]
-  \footnotesize\textbf{Responsabilità}\par\vspace{1pt}\raggedright #3
-  \tcblower
-  \footnotesize\textbf{Collaboratori}\par\vspace{1pt}\raggedright #4
-  \end{tcolorbox}}
+  \par\noindent{\footnotesize\renewcommand{\arraystretch}{1.15}%
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.34\linewidth}|}
+  \hline
+  \rowcolor{sqblue}\multicolumn{2}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth}|}{\color{white}\small\textbf{#1}\hfill\itshape #2}\\ \hline
+  \rowcolor{sqlight}\textbf{Responsabilità} & \textbf{Collaboratori}\\ \hline
+  #3 & #4\\ \hline
+  \end{tabularx}}\par\vspace{5pt}}
 
 % Persona
 \newenvironment{persona}[2]{%
-  \begin{tcolorbox}[enhanced,colback=sqlight!35,colframe=sqblue,boxrule=0.7pt,arc=1.5mm,
+  \begin{tcolorbox}[colback=sqlight!35,colframe=sqblue,boxrule=0.7pt,arc=1.5mm,
     title={\textbf{#1}\hfill #2},fonttitle=\normalsize,colbacktitle=sqblue]\small}{\end{tcolorbox}}
 
 \begin{document}
@@ -420,7 +415,7 @@ Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifin
 
 \begin{figure}[H]
   \centering
-  \includegraphics[height=0.86\textheight]{img/app-uc1-editor.png}
+  \includegraphics[height=0.86\textheight]{img/app-uc1-editor.jpg}
   \caption{UC-1, pagina ``Nuova missione'' con una missione segreta in compilazione.}
   \label{fig:app-uc1}
 \end{figure}
@@ -480,13 +475,13 @@ Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifin
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/app-uc2-dettaglio.png}
+  \includegraphics[width=\textwidth]{img/app-uc2-dettaglio.jpg}
   \caption{UC-2, dettaglio di una missione segreta prima dell'accettazione.}
   \label{fig:app-uc2}
 \end{figure}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/app-uc2-conferma.png}
+  \includegraphics[width=\textwidth]{img/app-uc2-conferma.jpg}
   \caption{UC-2, finestra di conferma dell'accettazione.}
   \label{fig:app-uc2-conferma}
 \end{figure}
@@ -547,7 +542,7 @@ Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifin
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/app-uc3-partecipazione.png}
+  \includegraphics[width=\textwidth]{img/app-uc3-partecipazione.jpg}
   \caption{UC-3, pagina della partecipazione subito dopo l'accettazione di una missione segreta.}
   \label{fig:app-uc3}
 \end{figure}
@@ -559,7 +554,7 @@ Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifin
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.36\textwidth]{img/app-uc3-mobile.png}
+  \includegraphics[width=0.36\textwidth]{img/app-uc3-mobile.jpg}
   \caption{UC-3 su smartphone (390 pixel): il menu si chiude in un pulsante e il cronometro passa sopra gli obiettivi.}
   \label{fig:app-uc3m}
 \end{figure}
@@ -608,7 +603,7 @@ Il prototipo dell'interfaccia è stato costruito direttamente in Angular e rifin
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/app-uc4-vicine.png}
+  \includegraphics[width=\textwidth]{img/app-uc4-vicine.jpg}
   \caption{UC-4, pagina ``Vicino a me'' dopo aver usato la posizione del dispositivo (visitatore senza accesso).}
   \label{fig:app-uc4}
 \end{figure}
@@ -637,7 +632,7 @@ Il browser scarica la SPA da nginx, che fa anche da reverse proxy: tutte le chia
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{3.3cm}|L{7.2cm}|L{4.2cm}|}
+\begin{longtable}{|L{3.3cm}|L{7.1cm}|L{4.2cm}|}
 \hline
 \rowcolor{sqlight}\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
 \endfirsthead
@@ -661,7 +656,7 @@ Storage immagini & Immagini delle prove fuori dalla cartella pubblica, lette sol
 
 \begin{itemize}
 \item \textbf{Il server decide, il client mostra.} Tutto ciò che ha valore (scadenze, punteggi, esiti, permessi, visibilità degli obiettivi) è calcolato dal back-end. Il front-end replica alcune validazioni solo per dare un riscontro immediato.
-\item \textbf{Dominio ricco e testabile.} Le regole stanno negli aggregati (\code{Mission}, \code{Participation}, \code{Path}) e in classi di funzioni pure (\code{TimerCalculator}, \code{ScoreCalculator}, \code{AcceptancePolicy}, \code{GeoDistance}). I service restano sottili: caricano, chiamano il dominio, salvano.
+\item \textbf{Dominio ricco e testabile.} Le regole stanno negli aggregati (\code{Mission}, \code{Participation}, \code{Path}) e in classi di funzioni pure (\codebr{TimerCalculator}, \codebr{ScoreCalculator}, \codebr{AcceptancePolicy}, \code{GeoDistance}). I service restano sottili: caricano, chiamano il dominio, salvano.
 \item \textbf{Moduli per funzionalità.} Il codice è diviso per area (\code{mission}, \code{participation}, \code{notification}\ldots) e non per tipo tecnico; dentro ogni area le sottocartelle \code{api}, \code{service}, \code{domain}, \code{repository} separano i livelli (A1).
 \item \textbf{Dipendenze in un solo verso.} \code{participation} dipende da \code{mission} e non il contrario; quando \code{mission} deve sapere se una missione ha partecipanti usa una porta, l'interfaccia \code{MissionUsage} (A2). Il pacchetto E vive in \code{exploration} e il nucleo non lo conosce.
 \item \textbf{Errori espliciti e uniformi.} Ogni violazione ha un codice stabile; tutte le risposte di errore sono Problem Details (S15).
@@ -932,7 +927,7 @@ Per completezza, la Figura~\ref{fig:state-mission} riporta il ciclo di vita dell
 
 \paragraph{Estensibilità del pacchetto E.} Il pacchetto E è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \code{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni (E3), così non c'è stato duplicato da tenere allineato.
 
-\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \code{ParticipationAccess}, scadenze in \code{ParticipationDeadlines}, regole di contenuto in \code{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei pacchetti. \emph{Liskov}: le due strategie sono intercambiabili per \code{Participation}. \emph{Interface segregation}: \code{MissionUsage} espone un solo metodo. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \code{participation}.
+\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \code{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei pacchetti. \emph{Liskov}: le due strategie sono intercambiabili per \code{Participation}. \emph{Interface segregation}: \code{MissionUsage} espone un solo metodo. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \code{participation}.
 
 \subsection{Processo di sviluppo e versioning}
 
@@ -956,24 +951,7 @@ Periodo & 8--12 dicembre 2026\\ \hline
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}
-\begin{axis}[ybar, width=0.48\textwidth, height=5.4cm, bar width=14pt, ymin=0, ymax=45,
-  symbolic x coords={8 dic,9 dic,10 dic,11 dic,12 dic}, xtick=data, nodes near coords,
-  ylabel={commit}, title={Commit per giorno}, title style={font=\small\bfseries},
-  every axis plot/.append style={fill=sqblue!70,draw=sqblue}, tick label style={font=\small},
-  enlarge x limits=0.15]
-\addplot coordinates {(8 dic,35) (9 dic,38) (10 dic,14) (11 dic,2) (12 dic,9)};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[xbar, width=0.48\textwidth, height=5.4cm, bar width=8pt, xmin=0, xmax=38,
-  symbolic y coords={altri,test,refactor,merge,fix,docs,feat}, ytick=data, nodes near coords,
-  xlabel={commit}, title={Commit per tipo}, title style={font=\small\bfseries},
-  every axis plot/.append style={fill=sqblue!70,draw=sqblue}, tick label style={font=\small},
-  enlarge y limits=0.1]
-\addplot coordinates {(32,feat) (23,docs) (15,fix) (16,merge) (4,refactor) (3,test) (5,altri)};
-\end{axis}
-\end{tikzpicture}
+\includegraphics[width=\textwidth]{diagrammi/git-stats.pdf}
 \caption{Statistiche del repository: commit per giorno e per tipo (``altri'': \code{chore}, \code{style}, \code{build}).}
 \label{fig:git}
 \end{figure}
@@ -1152,7 +1130,7 @@ CE11 & modalità & segreta (con tentativi non vuoti diventa non valida) & valida
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|l|L{2.4cm}|l|L{3.6cm}|L{3.6cm}|L{1.8cm}|}
+\begin{longtable}{|l|L{2.3cm}|l|L{3.5cm}|L{3.8cm}|L{1.6cm}|}
 \hline
 \rowcolor{sqlight}\textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
 \endfirsthead
@@ -1164,8 +1142,8 @@ CE11 & modalità & segreta (con tentativi non vuoti diventa non valida) & valida
 4 & PUBLISHED, ord. & altro & ABANDONED; EXPIRED & ammessa & 7\\ \hline
 5--6 & PUBLISHED, ord./segr. & autore & -- & OWN\_MISSION & 5\\ \hline
 7--9 & PUBLISHED & altro & ACCEPTED / IN\_PROGRESS / AWAITING\_REVIEW & ALREADY\_ACTIVE & 8\\ \hline
-10 & PUBLISHED, ord. & altro & COMPLETED & ALREADY\_COMPLETED & 9\\ \hline
-11 & PUBLISHED, ord. & altro & ABANDONED; COMPLETED & ALREADY\_COMPLETED & 9 (lista mista)\\ \hline
+10 & PUBLISHED, ord. & altro & COMPLETED & ALREADY\_\allowbreak COMPLETED & 9\\ \hline
+11 & PUBLISHED, ord. & altro & ABANDONED; COMPLETED & ALREADY\_\allowbreak COMPLETED & 9 (lista mista)\\ \hline
 12--13 & PUBLISHED, segr. & altro & ABANDONED / EXPIRED & SECRET\_ALREADY\_ ATTEMPTED & 7 + 11\\ \hline
 14 & DRAFT & altro & -- & MISSION\_NOT\_ AVAILABLE & 2\\ \hline
 15--20 & ARCHIVED & altro & uno qualsiasi dei 6 stati & MISSION\_NOT\_ AVAILABLE & 3 (vince sulle altre)\\ \hline

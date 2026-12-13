@@ -42,7 +42,8 @@ def shot(page, name, full_page=False):
                 break
             page.wait_for_timeout(500)
     page.wait_for_timeout(1500)  # animazioni
-    page.screenshot(path=str(OUT / f"{name}.png"))
+    # JPEG: pdfLaTeX lo incorpora senza ricomprimerlo (compilazione rapida anche su Overleaf).
+    page.screenshot(path=str(OUT / f"{name}.jpg"), type="jpeg", quality=85)
     print("ok", name)
 
 
@@ -59,7 +60,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     # UC-1: editor della missione (Giulia)
-    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=2, locale="it-IT")
+    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=1.25, locale="it-IT")
     page = ctx.new_page()
     login(page, "giulia.esposito@sidequest.test")
     page.goto(f"{BASE}/missions/new")
@@ -76,7 +77,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # UC-2 e UC-3: Anna accetta una missione segreta di Marco
-    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=2, locale="it-IT")
+    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=1.25, locale="it-IT")
     page = ctx.new_page()
     login(page, "anna.romano@sidequest.test")
     mission_id = secret_mission_for(page, "marco.russo")
@@ -104,7 +105,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # UC-4: missioni vicine con la posizione del dispositivo (visitatore)
-    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=2, locale="it-IT",
+    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=1.25, locale="it-IT",
                               permissions=["geolocation"], geolocation=NAPOLI)
     page = ctx.new_page()
     page.goto(f"{BASE}/nearby")
