@@ -1,0 +1,50 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c/.style={cls=#1,anchor=north}, c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  \node[c2=58mm] (sec) at (0,0) {\centering\st{Configuration}\textbf{SecurityConfig}
+    \nodepart{second}
+    + securityFilterChain(http, jwt, users, \ldots)\\
+    + passwordEncoder() : PasswordEncoder  \{BCrypt\}};
+  \node[c2=58mm] (geh) at (0,-3.0) {\centering\st{RestControllerAdvice}\textbf{GlobalExceptionHandler}
+    \nodepart{second}
+    \textasciitilde{} handleApi(ApiException) : ProblemDetail\\
+    \textasciitilde{} handleDomainRule(DomainRuleException)\\
+    \textasciitilde{} handleValidation(\ldots), handleIntegrity(\ldots)\\
+    \textasciitilde{} handleUnexpected(Exception) : ProblemDetail};
+  \node[c2=58mm] (api) at (7.4,0) {\centering\st{exception}\textbf{ApiException}
+    \nodepart{second}
+    + \underline{notFound(message), forbidden(message)}\\
+    + \underline{conflict(code, message)}\\
+    + getStatus() : HttpStatus, getCode() : String};
+  \node[c2=58mm] (dre) at (7.4,-3.0) {\centering\st{exception}\textbf{DomainRuleException}
+    \nodepart{second}
+    + getCode() : String};
+  \node[c2=58mm] (img) at (0,-6.4) {\centering\st{Component}\textbf{ImageStorage}
+    \nodepart{second}
+    + store(file) : String  \{nome UUID\}\\
+    + resolve(storedName) : Path\\
+    + read(storedName) : byte[]\\
+    + deleteQuietly(storedName)};
+  \node[c2=58mm] (it) at (7.4,-6.4) {\centering\st{enumeration}\textbf{ImageType}
+    \nodepart{second}
+    JPEG, PNG, WEBP\\
+    + \underline{detect(header, declaredType) : Optional}\\
+    + mediaType(), extension() : String};
+  \node[c2=58mm] (pe) at (0,-10.0) {\centering\st{interface}\textbf{PublicEndpoints}
+    \nodepart{second}
+    + publicGetPatterns() : List$<$String$>$};
+  \node[c2=58mm] (pg) at (7.4,-10.0) {\centering\st{record}\textbf{PageResponse$<$T$>$}
+    \nodepart{second}
+    items, page, size, totalItems, totalPages\\
+    + \underline{of(page) : PageResponse$<$T$>$}};
+  \node[ref=40mm] (flt) at (0,-13.2) {\textit{auth}\\\textbf{JwtCookieAuthenticationFilter}};
+  \pkgframe{(sec)(pg)(pe)}{common}
+  \draw[dep] (geh.north east) -- node[stereo,sloped,above] {«traduce»} (api.south west);
+  \draw[dep] (geh.east) -- (dre.west);
+  \draw[dep] (img) -- node[stereo,above] {«use»} (it);
+  \draw[navig] (sec.west) -- ++(-0.5,0) |- node[stereo,pos=.8,above] {«registra»} (flt.west);
+  \draw[navig] ($(sec.west)+(0,-0.3)$) -- ++(-0.25,0) |- (pe.west);
+\end{tikzpicture}
+\end{document}

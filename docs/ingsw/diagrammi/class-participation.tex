@@ -2,9 +2,8 @@
 \input{stile}
 \newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
 \begin{document}
-\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, b/.style={box,anchor=north,text width=#1}]
+\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
   % layer API
-  \node[font=\footnotesize\bfseries,anchor=west,ugray] at (-3.4,0.6) {api};
   \node[c2=66mm] (pc) at (0,0) {\centering\st{RestController}\textbf{ParticipationController}
     \nodepart{second}
     + accept(actor, missionId) : ParticipationView\\
@@ -28,7 +27,6 @@
     + \underline{of(participation, now)}};
 
   % layer service
-  \node[font=\footnotesize\bfseries,anchor=west,ugray] at (-3.4,-4.1) {service};
   \node[c2=66mm] (ps) at (0,-4.6) {\centering\st{Service}\textbf{ParticipationService}
     \nodepart{second}
     + accept(actor, missionId) : ParticipationView\\
@@ -43,11 +41,7 @@
     + complete(actor, participationId)\\
     + pendingReviews(actor) : List$<$PendingReview$>$\\
     + image(actor, participationId, objectiveId) : StoredImage};
-  \node[c2=44mm] (img) at (14.3,-4.6) {\centering\st{Component}\textbf{ImageStorage}
-    \nodepart{second}
-    + store(file) : String\\
-    + resolve(storedName) : Path\\
-    + deleteQuietly(storedName)};
+  \node[ref=30mm] (img) at (14.3,-4.6) {\textit{common}\\\textbf{ImageStorage}};
 
   \node[c2=52mm] (acc) at (0,-9.4) {\centering\st{Component}\textbf{ParticipationAccess}
     \nodepart{second}
@@ -63,47 +57,19 @@
   \node[c2=50mm] (pmu) at (14.3,-9.4) {\centering\st{Component}\textbf{ParticipationMissionUsage}
     \nodepart{second}
     + participantsCount(missionId) : long};
-  \node[c2=48mm] (mu) at (14.3,-12) {\centering\st{interface}\textbf{MissionUsage}
-    \nodepart{second}
-    \textit{(package mission)}\\
-    + participantsCount(missionId) : long\\
-    + hasParticipants(missionId) : boolean};
+  \node[ref=30mm] (mu) at (14.3,-12.2) {\textit{mission}\\\textbf{MissionUsage}};
 
-  % layer domain / strategy
-  \node[font=\footnotesize\bfseries,anchor=west,ugray] at (-3.4,-14.4) {domain};
-  \node[c2=40mm] (part) at (0,-14.9) {\centering\st{aggregate root}\textbf{Participation}
-    \nodepart{second}
-    + submitProof(objective, proof,\\\quad verifiers, now)\\
-    + review(...), complete(...),\\\quad abandon(...), applyDeadline(...)};
-  \node[c2=46mm] (pv) at (7.6,-14.9) {\centering\st{registry}\textbf{ProofVerifiers}
-    \nodepart{second}
-    + forType(type) : ProofVerifier\\
-    + \underline{defaults() : ProofVerifiers}};
-  \node[c2=50mm] (ver) at (14.3,-14.9) {\centering\st{interface, strategy}\textbf{ProofVerifier}
-    \nodepart{second}
-    + supports() : VerificationType\\
-    + verify(objective, proof) : ProgressStatus};
-  \node[c2=44mm] (auto) at (10.2,-18.2) {\centering\textbf{AutoTextVerifier}
-    \nodepart{second}
-    + \underline{matches(expected, given) : boolean}};
-  \node[c2=36mm] (rev) at (15.4,-18.2) {\centering\textbf{ReviewVerifier}
-    \nodepart{second}
-    verify(...) = PENDING\_REVIEW};
-
+  % riferimenti al dominio del modulo
+  \node[ref=34mm] (part) at (0,-14.9) {\textit{participation.domain}\\\textbf{Participation}};
+  \node[ref=34mm] (pv) at (7.6,-14.9) {\textit{participation.domain}\\\textbf{ProofVerifiers}};
   % repository
-  \node[c2=62mm] (repo) at (0,-18.4) {\centering\st{interface, JpaRepository}\textbf{ParticipationRepository}
+  \node[c2=62mm] (repo) at (0,-17.2) {\centering\st{interface, JpaRepository}\textbf{ParticipationRepository}
     \nodepart{second}
     + findStatusesByMissionAndParticipant(missionId, userId)\\
     + findByIdForUpdate(id) : Optional  \{PESSIMISTIC\_WRITE\}\\
     + findDueIds(now, statuses) : List$<$Long$>$\\
     + findDueIdsOfMission(missionId, now, statuses)\\
     + findByMissionIdOrderByAcceptedAtDescIdDesc(missionId)};
-
-  % notifiche
-  \node[c2=48mm] (nl) at (13.4,-21.4) {\centering\st{Component}\textbf{NotificationListener}
-    \nodepart{second}
-    + on(ParticipationEvent)  \{after commit\}\\
-    + on(MissionEvent)};
 
   % dipendenze
   \draw[navig] (pc) -- (ps);
@@ -116,13 +82,10 @@
   \draw[navig] ($(prs.south)+(-3.4,0)$) -- (acc.north east);
   \draw[navig] (job) -- (dl);
   \draw[realize] (pmu.south) -- (mu.north);
-  \draw[navig] ($(prs.south)+(3.3,0)$) -- ($(prs.south)+(3.3,0)$ |- 0,-14.4) -| ($(pv.north)+(1.6,0)$);
-  \draw[aggregation] (pv) -- node[mult,pos=.85,above] {2} (ver);
-  \draw[realize] (auto.north) -- ($(ver.south)+(-1.2,0)$);
-  \draw[realize] (rev.north) -- ($(ver.south)+(1.2,0)$);
-  \draw[dep] (part) -- node[stereo,above] {«use»} (pv);
+  \draw[navig] ($(prs.south)+(3.3,0)$) -- ($(prs.south)+(3.3,0)$ |- 0,-14.4) -| ($(pv.north)+(1.2,0)$);
   \draw[navig] (acc.west) -- ++(-0.5,0) |- ($(repo.west)+(0,0.3)$);
+  \draw[navig] ($(pmu.south west)+(0.4,0)$) |- ($(repo.east)+(0,-0.3)$);
+  \pkgframe{(pc)(view)(repo)(mu)}{participation}
   \draw[dep] (repo.north) -- node[stereo,right] {«persist»} (part.south);
-  \draw[dep] (nl.west) -- node[stereo,above] {ParticipationEvent (dopo il commit)} (-4.1,0 |- nl.west) |- ($(part.west)+(0,-0.3)$);
 \end{tikzpicture}
 \end{document}

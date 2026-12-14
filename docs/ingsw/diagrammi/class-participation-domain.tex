@@ -1,0 +1,89 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c/.style={cls=#1,anchor=north}, c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  \node[c=60mm] (part) at (7,0) {\centering\st{aggregate root}\textbf{Participation}
+    \nodepart{second}
+    - mission : Mission\\
+    - participant : User\\
+    - status : ParticipationStatus\\
+    - acceptedAt : Instant\\
+    - deadline : Instant\\
+    - closedAt : Instant\\
+    - score : int
+    \nodepart{third}
+    + \underline{accept(mission, participant,}\\\quad\underline{previousAttempts, now) : Participation}\\
+    + remaining(now) : Optional$<$Duration$>$\\
+    + isPastDeadline(now) : boolean\\
+    + applyDeadline(now) : boolean\\
+    + submitProof(objective, proof, verifiers,\\\quad now) : ObjectiveProgress\\
+    + review(objective, approved, note, now)\\
+    + complete(now)\\
+    + abandon(now)\\
+    + isOwnedBy(userId) : boolean};
+  \node[c=50mm] (prog) at (14.2,0) {\centering\st{entity}\textbf{ObjectiveProgress}
+    \nodepart{second}
+    - objective : Objective\\
+    - status : ProgressStatus\\
+    \quad \{PENDING\_REVIEW, VERIFIED, REJECTED\}\\
+    - proofText, proofImage : String\\
+    - attempts : int\\
+    - submittedAt, reviewedAt : Instant\\
+    - reviewNote : String
+    \nodepart{third}
+    \textasciitilde{} recordSubmission(proof, outcome, now)\\
+    \textasciitilde{} recordReview(approved, note, now)};
+  \node[c2=42mm] (pstatus) at (0,0) {\centering\st{enumeration}\textbf{ParticipationStatus}
+    \nodepart{second}
+    ACCEPTED, IN\_PROGRESS,\\
+    AWAITING\_REVIEW, COMPLETED,\\
+    ABANDONED, EXPIRED\\[2pt]
+    + allowedNext() : Set\\
+    + canTransitionTo(t) : boolean\\
+    + isActive(), isFinal() : boolean\\
+    + acceptsSubmissions() : boolean};
+  \node[c2=50mm] (acc) at (0,-8.4) {\centering\st{utility}\textbf{AcceptancePolicy}
+    \nodepart{second}
+    + \underline{check(mission, userId, previousAttempts)}};
+  \node[c2=54mm] (timer) at (7,-8.4) {\centering\st{utility}\textbf{TimerCalculator}
+    \nodepart{second}
+    + \underline{deadline(acceptedAt, limit) : Instant}\\
+    + \underline{remaining(acceptedAt, limit, now) : Duration}\\
+    + \underline{isExpired(acceptedAt, limit, now) : boolean}};
+  \node[c2=56mm] (score) at (14.2,-8.4) {\centering\st{utility}\textbf{ScoreCalculator}
+    \nodepart{second}
+    + \underline{score(objectives, verified) : int}\\
+    + \underline{allMandatoryVerified(objectives, verified)}\\
+    + \underline{allVerified(objectives, verified) : boolean}};
+  \node[c=36mm] (proof) at (0,-11.4) {\centering\st{record}\textbf{Proof}
+    \nodepart{second}
+    text : String  [0..1000]\\
+    imageName : String
+    \nodepart{third}
+    + hasText() : boolean};
+  \node[c2=46mm] (pv) at (7,-11.4) {\centering\st{registry}\textbf{ProofVerifiers}
+    \nodepart{second}
+    + forType(type) : ProofVerifier\\
+    + \underline{defaults() : ProofVerifiers}};
+  \node[c2=50mm] (ver) at (14.2,-11.4) {\centering\st{interface, strategy}\textbf{ProofVerifier}
+    \nodepart{second}
+    + supports() : VerificationType\\
+    + verify(objective, proof) : ProgressStatus};
+  \node[c2=44mm] (auto) at (11.8,-14.0) {\centering\textbf{AutoTextVerifier}
+    \nodepart{second}
+    + \underline{matches(expected, given) : boolean}};
+  \node[c2=36mm] (rev) at (16.6,-14.0) {\centering\textbf{ReviewVerifier}
+    \nodepart{second}
+    verify(...) = PENDING\_REVIEW};
+  \pkgframe{(pstatus)(part)(prog)(auto)(rev)(proof)}{participation.domain}
+  \draw[composition] ($(part.east)+(0,2.2)$) coordinate (c) -- node[mult,pos=.15,above] {1} node[mult,pos=.85,above] {*} node[stereo,below] {progress} (c -| prog.west);
+  \draw[dep] ($(part.south)+(-2,0)$) -- node[stereo,sloped,above] {«use»} (acc.north east);
+  \draw[dep] (part.south) -- node[stereo,right] {«use»} (timer.north);
+  \draw[dep] ($(part.south)+(2,0)$) -- node[stereo,sloped,above] {«use»} (score.north west);
+  \draw[dep] ($(part.west)+(0,-2.4)$) -- (3.5,0 |- {$(part.west)+(0,-2.4)$}) |- node[stereo,pos=.8,above] {«use»} (pv.west);
+  \draw[aggregation] (pv) -- node[mult,pos=.85,above] {2} (ver);
+  \draw[realize] (auto.north) -- ($(ver.south)+(-1.2,0)$);
+  \draw[realize] (rev.north) -- ($(ver.south)+(1.2,0)$);
+\end{tikzpicture}
+\end{document}

@@ -723,105 +723,68 @@ La Figura \ref{fig:mockup_uc3} mostra la pagina della partecipazione di UC-3, co
 
 \subsection{Architettura del sistema}
 
-Il sistema adotta una struttura client-server composta da un front-end Angular e un back-end Spring Boot, che comunicano esclusivamente tramite API REST. Il terzo componente è il database PostgreSQL, accessibile solo dal back-end. I tre servizi sono containerizzati con Docker e avviati insieme da Docker Compose.
-
-Il browser scarica la Single Page Application da nginx, che fa anche da reverse proxy: le chiamate a \code{/\allowbreak api} vengono inoltrate al back-end sulla rete interna dei container. Front-end e API stanno così sulla stessa origine e il cookie di sessione viaggia senza configurare CORS. Le uniche risorse esterne sono le tile di OpenStreetMap, caricate dal browser, e il servizio Nominatim, interrogato solo dal back-end.
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{3.09cm}|L{10.6cm}|}
-\hline
-\textbf{Componente} & \textbf{Responsabilità}\\ \hline
-\endfirsthead
-\hline\textbf{Componente} & \textbf{Responsabilità}\\ \hline
-\endhead
-Front-end & Interfaccia responsive, navigazione, validazione immediata dei moduli, mappa, conto alla rovescia, ricezione delle notifiche. Non prende decisioni di dominio.\\ \hline
-nginx & Distribuzione dei file statici, inoltro delle chiamate \code{/\allowbreak api}, intestazioni di sicurezza.\\ \hline
-Back-end & API REST, autenticazione e autorizzazione, regole di dominio, transazioni, invio delle notifiche, chiusura periodica delle partecipazioni scadute.\\ \hline
-Database & Persistenza di account, missioni, partecipazioni, progressi, notifiche e percorsi; vincoli di integrità.\\ \hline
-Storage immagini & Immagini delle prove, fuori dalla cartella pubblica e lette solo tramite API autorizzate.\\ \hline
-\end{longtable}
-\end{center}
+Il sistema adotta una struttura client-server composta da un front-end Angular e un back-end Spring Boot, che comunicano esclusivamente tramite API REST con JSON; le notifiche arrivano al browser con i Server-Sent Events. Il back-end custodisce dati, regole e autorizzazioni ed è l'unico ad accedere al database PostgreSQL. Il front-end è servito da nginx, che inoltra al back-end le chiamate \code{/\allowbreak api}: front-end e API stanno così sulla stessa origine. Le uniche risorse esterne sono le tile di OpenStreetMap, caricate dal browser, e il servizio Nominatim, interrogato dal back-end. Tutti i componenti sono containerizzati con Docker.
 
 \subsection{Criteri di design adottati}
 
 \begin{itemize}
 \item \textbf{Il server decide, il client mostra}: scadenze, punteggi, esiti, permessi e visibilità degli obiettivi sono calcolati dal back-end; il front-end ripete alcune validazioni solo per dare un riscontro immediato.
 \item \textbf{Separazione delle responsabilità}: controller, service, dominio e repository sono livelli distinti; le regole stanno nel dominio e i controller non contengono logica.
-\item \textbf{Moduli per funzionalità}: il codice è diviso per area funzionale e non per tipo tecnico, così ogni requisito si ritrova in un solo posto.
-\item \textbf{Alta coesione e basso accoppiamento}: le dipendenze tra moduli vanno in un solo verso e il modulo di esplorazione avanzata si aggiunge al nucleo senza modificarlo.
+\item \textbf{Alta coesione e basso accoppiamento}: il codice è diviso per area funzionale e le dipendenze tra moduli vanno in un solo verso.
 \item \textbf{Comunicazione tramite rete}: il front-end comunica con il back-end solo via HTTP e non accede mai al database.
-\item \textbf{Sicurezza by design}: password con BCrypt, sessione in cookie \code{HttpOnly}, autorizzazioni controllate sul server, Content Security Policy, nessun segreto nel repository.
+\item \textbf{Sicurezza by design}: password con BCrypt, sessione in cookie \code{HttpOnly}, autorizzazioni controllate sul server, nessun segreto nel repository.
 \item \textbf{Portabilità}: con Docker l'ambiente di esecuzione è lo stesso su ogni macchina e un solo comando avvia il sistema con i dati dimostrativi.
 \end{itemize}
 
 \subsection{Scelte tecnologiche adottate}
 
-\subsubsection{Back-end: Java con Spring Boot}
+\subsubsection{Database: PostgreSQL}
+Il sistema usa \textbf{PostgreSQL 17} perché i dati sono fortemente relazionali e alcune regole si esprimono meglio come vincoli del database:
+\begin{itemize}
+\item transazioni ACID e blocchi di riga, usati quando più richieste modificano la stessa missione o partecipazione;
+\item vincoli di integrità referenziale e \code{CHECK} che rifiutano combinazioni impossibili;
+\item indici unici \emph{parziali}, che impediscono due partecipazioni attive alla stessa missione anche con richieste simultanee.
+\end{itemize}
+Lo schema è versionato con \textbf{Flyway}. Il back-end gestisce direttamente la persistenza, senza servizi esterni di tipo BaaS.
 
-Il back-end usa \textbf{Java 21} con \textbf{Spring Boot 3.5}. Java è un linguaggio orientato agli oggetti con tipizzazione statica, \emph{record} per i DTO e \emph{switch} esaustivi sugli enum, utili per le tabelle di transizione degli stati. Spring Boot fornisce in un'unica piattaforma tutto ciò che serve a SideQuest:
+\subsubsection{Back-end: Java con Spring Boot}
+Il back-end usa \textbf{Java 21} con \textbf{Spring Boot 3.5}, nel rispetto del vincolo di un linguaggio orientato agli oggetti. Spring Boot fornisce:
 \begin{itemize}
 \item \textbf{Spring Web}: API REST con validazione dei parametri e documentazione OpenAPI;
-\item \textbf{Spring Data JPA} con Hibernate: repository dichiarativi e blocchi di riga dove serve;
-\item \textbf{Spring Security}: autenticazione con JWT in cookie e autorizzazione per ruolo;
+\item \textbf{Spring Data JPA} con Hibernate: repository dichiarativi e mapping oggetti-relazionale;
+\item \textbf{Spring Security}: autenticazione con JWT in cookie \code{HttpOnly} e autorizzazione per ruolo;
 \item \textbf{eventi transazionali e scheduling}: notifiche inviate solo dopo il commit e job periodico per le scadenze.
 \end{itemize}
-L'alternativa considerata era Node.js con NestJS; è stata scartata perché la parte più delicata del progetto (transazioni, concorrenza, test su database reale) è più semplice e meglio documentata con Spring e JPA.
-
-\subsubsection{Database: PostgreSQL}
-
-I dati sono fortemente relazionali e alcune regole si esprimono meglio come vincoli del database: l'indice unico \emph{parziale} sulle partecipazioni attive impedisce due partecipazioni attive alla stessa missione anche con richieste simultanee, i \code{CHECK} rifiutano combinazioni impossibili, l'indice su \code{lower(nickname)} rende il nickname univoco senza distinzione di maiuscole. \textbf{PostgreSQL 17} supporta tutto questo; lo schema è versionato con \textbf{Flyway}. Il back-end gestisce direttamente la persistenza, senza servizi esterni di tipo BaaS.
 
 \subsubsection{Front-end: Angular}
-
 La scelta di \textbf{Angular 22} con TypeScript è guidata da modularità e tipizzazione:
 \begin{itemize}
 \item \textbf{componenti standalone}: pagine e controlli riutilizzabili, caricati solo quando servono;
-\item \textbf{signals}: l'interfaccia si aggiorna quando arriva una notifica o scorre il timer, senza Zone.js;
-\item \textbf{form e client HTTP integrati}: validazione dei moduli e intercettori per gli errori del server;
+\item \textbf{signals}: l'interfaccia si aggiorna quando arriva una notifica o scorre il timer;
 \item \textbf{Leaflet con OpenStreetMap}: mappa leggera che non richiede chiavi d'accesso.
 \end{itemize}
 
-\subsubsection{Comunicazione tra i componenti}
-
-Front-end e back-end comunicano con \textbf{REST e JSON}: ogni caso d'uso corrisponde a una o due chiamate (per esempio \code{POST /\allowbreak api/\allowbreak missions/\allowbreak \{id\}\allowbreak /participations} per accettare una missione). Le API sono documentate con OpenAPI e consultabili con Swagger UI. Per le notifiche serve solo il verso server $\rightarrow$ client, quindi si usano i \textbf{Server-Sent Events}: sono più semplici di WebSocket, passano dal proxy come una normale risposta HTTP e il browser si riconnette da solo. La sessione è un \textbf{JWT in un cookie \code{HttpOnly}}: il back-end resta stateless e il token non è leggibile da script nella pagina.
-
 \subsubsection{Containerizzazione: Docker e Docker Compose}
-
-Docker Compose definisce tre servizi: \code{postgres}, \code{backend} e \code{frontend}. Il back-end è costruito con una build multi-stadio (compilazione in un'immagine JDK, solo il JRE nell'immagine finale); il front-end è servito da nginx. I vantaggi principali sono la \textbf{portabilità} (basta Docker, nessun runtime da installare), l'\textbf{isolamento} dal sistema ospite e un \textbf{avvio con un solo comando}.
+Docker Compose avvia tre container: \code{postgres}, \code{backend} e \code{frontend} (nginx). I vantaggi principali sono la \textbf{portabilità} (basta Docker, nessun runtime da installare), l'\textbf{isolamento} dal sistema ospite e un \textbf{avvio con un solo comando}.
 
 \subsection{Back-end}
-
-Il back-end adotta un'architettura \textbf{a livelli} dentro \textbf{moduli per funzionalità}. Ogni modulo contiene i livelli che gli servono, tra questi quattro:
+Il back-end adotta un'architettura \textbf{a livelli} (Layered Architecture):
 \begin{itemize}
-\item \textbf{api}: controller REST e DTO; ricevono la richiesta e chiamano un solo metodo di service;
+\item \textbf{api}: controller REST e DTO; ricevono la richiesta e chiamano il service;
 \item \textbf{service}: un metodo per caso d'uso, con transazione e controllo dei permessi;
-\item \textbf{domain}: entità, aggregati e funzioni pure con le regole del dominio;
+\item \textbf{domain}: entità e regole del dominio;
 \item \textbf{repository}: interfacce Spring Data per l'accesso ai dati.
 \end{itemize}
-
-I moduli sono \code{user} e \code{auth} (account e sessione, R01), \code{mission} e \code{place} (missioni e ricerca del luogo, R02), \code{explore} (catalogo, R03), \code{participation} (accettazione e prove, R04--R05), \code{notification} (R06) ed \code{exploration} (percorsi e missioni vicine, R19--R20). \code{common} raccoglie configurazione, gestione degli errori e storage delle immagini. Le dipendenze vanno in un solo verso: \code{participation} usa \code{mission} e non il contrario, e nessun modulo del nucleo dipende da \code{exploration}.
+Il codice è organizzato in package per area funzionale: \code{auth} e \code{user} (account, R01), \code{mission} e \code{place} (missioni, R02), \code{explore} (catalogo, R03), \code{participation} (R04--R05), \code{notification} (R06), \code{exploration} (percorsi e missioni vicine, R19--R20) e \code{common} (configurazione, errori, immagini).
 
 \subsection{Front-end}
-
-Il front-end segue un'architettura \textbf{a componenti}. Il codice è organizzato in tre cartelle:
+Il front-end segue un'architettura \textbf{a componenti}, organizzata in tre cartelle:
 \begin{itemize}
-\item \textbf{core}: servizi condivisi (sessione, notifiche), modelli dei dati, guardie delle rotte e gestione degli errori;
-\item \textbf{features}: una cartella per area funzionale (missioni, partecipazioni, notifiche, esplorazione, amministrazione\ldots), con le relative pagine;
-\item \textbf{shared}: componenti riutilizzati da più pagine, come la mappa, il conto alla rovescia, il modulo delle prove e la finestra di conferma.
+\item \textbf{core}: servizi condivisi (sessione, notifiche), modelli dei dati e guardie delle rotte;
+\item \textbf{features}: una cartella per area funzionale, con le relative pagine;
+\item \textbf{shared}: componenti riutilizzati, come la mappa, il conto alla rovescia e la finestra di conferma.
 \end{itemize}
-
-\subsection{Design delle interfacce utente}
-
-L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'uso; i mock-up della Sezione~\ref{sec:requisiti} ne mostrano il risultato. Le scelte principali:
-
-\begin{itemize}
-\item \textbf{Navigazione stabile}: barra in alto con Missioni, Vicino a me, Percorsi e Area personale; ``Crea missione'' è sempre a portata per chi ha fatto l'accesso.
-\item \textbf{Responsive}: due soglie (640 e 860 pixel) e controlli di almeno 44 pixel, così l'app si usa anche da telefono durante una missione.
-\item \textbf{Stato sempre leggibile}: badge per lo stato di missioni, partecipazioni e obiettivi; le missioni segrete hanno una superficie scura e il cronometro ben visibile.
-\item \textbf{Errori comprensibili}: messaggi accanto ai campi, avviso quando il browser è offline, testo specifico per ogni errore del server.
-\item \textbf{Conferme nell'app}: le azioni irreversibili, come accettare una missione segreta, chiedono conferma con una finestra dell'app.
-\end{itemize}
+Le scelte principali per l'interfaccia, prototipata in Angular a partire dai casi d'uso, sono una navigazione stabile con barra in alto, un layout responsive utilizzabile anche da telefono, stati sempre visibili tramite badge, messaggi d'errore accanto ai campi e finestre di conferma per le azioni irreversibili.
 
 \newpage
 % =====================================================================
@@ -830,139 +793,115 @@ L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'u
 
 \subsection{Schema per la persistenza dei dati}
 
-Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.\allowbreak sql}, ed è normalizzato: ogni fatto si registra in un solo posto. Il diagramma Entità-Relazione della Figura~\ref{fig:er} riporta le otto entità, una per tabella, con le relazioni e le cardinalità (minima, massima); il pallino pieno indica l'identificatore. Ogni relazione con cardinalità (1,1) è realizzata da una chiave esterna nella tabella dell'entità corrispondente. Per leggibilità sono omesse le colonne tecniche comuni a più tabelle: date di creazione, modifica, pubblicazione e archiviazione e la colonna \code{version}.
+Il sistema utilizza PostgreSQL per la persistenza dei dati, con uno schema relazionale normalizzato definito nella migrazione Flyway \code{V1\_\_create\_schema.\allowbreak sql} e mostrato in Figura~\ref{fig:er}. Le cardinalità sono indicate come (minima, massima) accanto a ogni entità; il pallino pieno indica l'identificatore. Per leggibilità il diagramma omette le colonne tecniche presenti in quasi tutte le tabelle: \code{created\_at}, \code{updated\_at}, \code{published\_at}, \code{archived\_at} e \code{version}.
 
-\begin{figure}[H]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{diagrammi/er.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=17cm,height=0.9\textheight,keepaspectratio]{diagrammi/er.pdf}}
   \caption{Diagramma Entità-Relazione del database.}
   \label{fig:er}
 \end{figure}
 
-\paragraph{Entità principali.}
+Lo schema è composto dalle seguenti tabelle.
+
+\paragraph{Tabella users}
+Memorizza gli account. L'email è salvata in minuscolo ed è univoca; il nickname è univoco senza distinzione tra maiuscole e minuscole.
 \begin{itemize}
-\item \code{users}: account. L'email è univoca e salvata in minuscolo; il nickname è univoco tramite l'indice \code{uq\_users\_nickname\_ci} su \code{lower(nickname)}; il ruolo è vincolato a USER o ADMIN.
-\item \code{missions} e \code{objectives}: una missione possiede i suoi obiettivi (cancellazione a cascata) ordinati per \code{position}. La colonna \code{expected\_answer} esiste solo per gli obiettivi AUTO.
-\item \codebr{participations} e \code{objective\_progress}: una partecipazione registra l'esito per ciascun obiettivo tentato (al più una riga per coppia partecipazione--obiettivo). Le immagini sono sul volume \code{uploads}; nel database c'è solo il nome generato.
-\item \codebr{notifications}: messaggi per destinatario, con riferimenti facoltativi alla missione e alla partecipazione per costruire il link.
-\item \code{paths} e \code{path\_steps}: tabelle del modulo di esplorazione avanzata, separate da quelle del nucleo.
+\item \textbf{id} (BIGSERIAL, PK); \textbf{email} (VARCHAR(254), UNIQUE); \textbf{nickname} (VARCHAR(30));
+\item \textbf{password\_hash} (VARCHAR(100)): hash BCrypt della password;
+\item \textbf{role} (VARCHAR(20)): USER o ADMIN; \textbf{enabled} (BOOLEAN): account abilitato;
+\item \textbf{first\_name}, \textbf{last\_name} (VARCHAR(60)) e \textbf{bio} (VARCHAR(500)), facoltativi.
 \end{itemize}
 
-\paragraph{Vincoli che codificano regole di dominio.}
+\paragraph{Tabella missions}
+Contiene le missioni, collegate all'autore tramite \code{author\_id}.
 \begin{itemize}
-\item \code{ck\_missions\_duration}: durata tra 1 e 1440 minuti per le segrete, assente per le ordinarie (RD-4).
-\item \code{ck\_missions\_location}: entrambe le coordinate o nessuna, dentro gli intervalli WGS84.
-\item \code{ck\_objectives\_points} e \code{ck\_objectives\_verification}: punti tra 0 e 1000; risposta attesa presente se e solo se la verifica è AUTO (RD-3).
-\item \code{uq\_participations\_active}: indice unico \emph{parziale} su \code{(mission\_id, participant\_id)} limitato agli stati ACCEPTED, IN\_PROGRESS e AWAITING\_REVIEW. Due accettazioni simultanee della stessa missione non possono creare due partecipazioni attive.
-\item \code{ck\_participations\_deadline}: la scadenza, se c'è, segue l'accettazione.
-\item \code{ck\_progress\_proof}: ogni prova ha almeno un testo o un'immagine.
+\item \textbf{id} (BIGSERIAL, PK); \textbf{author\_id} (BIGINT, FK $\rightarrow$ users);
+\item \textbf{title} (VARCHAR(100)), \textbf{summary} (VARCHAR(500)), \textbf{category} (VARCHAR(20));
+\item \textbf{mode} (VARCHAR(20)): ORDINARY o TIMED\_SECRET; \textbf{duration\_minutes} (INTEGER): solo per le segrete;
+\item \textbf{latitude}, \textbf{longitude} (DOUBLE PRECISION) e \textbf{place\_name} (VARCHAR(120)): luogo facoltativo;
+\item \textbf{conditions} (VARCHAR(1000)): condizioni di partecipazione, facoltative;
+\item \textbf{status} (VARCHAR(20)): DRAFT, PUBLISHED o ARCHIVED.
 \end{itemize}
 
-\paragraph{Concorrenza.} Le tabelle che possono essere modificate da più richieste hanno una colonna \code{version} per il \emph{locking} ottimistico di JPA. Dove l'ordine conta (accettazione contro modifica della missione, revisioni simultanee, chiusura alla scadenza) i repository usano un blocco pessimistico (\codebr{findByIdForUpdate}, \code{PESSIMISTIC\_WRITE}).
-
-\paragraph{Indici.} Oltre alle chiavi, lo schema indicizza ciò che le query usano davvero: stato, autore e categoria delle missioni; il partecipante delle partecipazioni; le scadenze aperte (indice parziale usato dal job); le notifiche per destinatario e data; le tappe per percorso e per missione.
-
-\subsection{Diagrammi delle classi di design}
-
-Il design delle classi è descritto da sei diagrammi, uno per area: il modello di dominio (Figura~\ref{fig:class-domain}); le classi del modulo \codebr{participation} che realizzano R04 e R05 (Figura~\ref{fig:class-participation}); il modulo di esplorazione avanzata, R19 e R20 (Figura~\ref{fig:class-exploration}); account, sicurezza e classi comuni, R01 (Figura~\ref{fig:class-account}); creazione delle missioni, ricerca del luogo e catalogo, R02 e R03 (Figura~\ref{fig:class-missions}); notifiche, R06 (Figura~\ref{fig:class-notifications}). Nei diagrammi i riquadri con la linguetta sono i package; le classi di altri package compaiono come semplici rettangoli con il nome del package. I metodi sottolineati sono statici; getter, costruttori protetti per JPA e metodi privati sono omessi.
-
-\paragraph{Lettura dei diagrammi.}
+\paragraph{Tabella objectives}
+Contiene gli obiettivi di una missione, ordinati per \code{position}.
 \begin{itemize}
-\item \code{Mission}, \codebr{Participation} e \code{Path} sono \emph{aggregate root}: si modificano solo attraverso i loro metodi, che controllano le transizioni di stato. Gli oggetti interni (\code{Objective}, \codebr{ObjectiveProgress}, \code{PathStep}) non hanno metodi pubblici di modifica.
-\item \code{Mission} e \codebr{Participation} estendono \codebr{AbstractAggregateRoot} di Spring Data per registrare eventi di dominio (\codebr{MissionEvent}, \codebr{ParticipationEvent}), pubblicati quando il repository salva l'aggregato.
-\item \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{ScoreCalculator} e \code{GeoDistance} sono classi finali con soli metodi statici e nessuno stato: le regole più delicate sono funzioni pure, testabili con tabelle di casi.
-\item \codebr{ProofVerifier} è l'interfaccia della strategia di verifica; \codebr{ProofVerifiers} è il registro che associa a ogni \codebr{VerificationType} la sua strategia e fallisce all'avvio se ne manca una.
-\item \codebr{ParticipationMissionUsage} implementa la porta \codebr{MissionUsage} dichiarata dal package \code{mission}: è il punto in cui si inverte la dipendenza.
-\item Ogni richiesta attraversa \codebr{JwtCookieAuthenticationFilter}, registrato da \code{SecurityConfig}; le eccezioni di tutti i moduli arrivano a \codebr{GlobalExceptionHandler}, che le traduce in risposte Problem Details.
+\item \textbf{id} (BIGSERIAL, PK); \textbf{mission\_id} (BIGINT, FK $\rightarrow$ missions); \textbf{position} (INTEGER);
+\item \textbf{title} (VARCHAR(100)), \textbf{description} (VARCHAR(1000)); \textbf{points} (INTEGER, 0--1000); \textbf{mandatory} (BOOLEAN);
+\item \textbf{verification\_type} (VARCHAR(10)): AUTO o REVIEW; \textbf{expected\_answer} (VARCHAR(200)): solo per AUTO.
 \end{itemize}
 
-\begin{figure}[p]
+\paragraph{Tabella participations}
+Registra ogni tentativo di un utente di completare una missione.
+\begin{itemize}
+\item \textbf{id} (BIGSERIAL, PK); \textbf{mission\_id} (FK $\rightarrow$ missions); \textbf{participant\_id} (FK $\rightarrow$ users);
+\item \textbf{status} (VARCHAR(20)): uno dei sei stati della partecipazione;
+\item \textbf{accepted\_at}, \textbf{deadline}, \textbf{closed\_at} (TIMESTAMPTZ): la scadenza esiste solo per le missioni segrete;
+\item \textbf{score} (INTEGER): punteggio ottenuto.
+\end{itemize}
+
+\paragraph{Tabella objective\_progress}
+Registra, per ogni obiettivo tentato, l'ultima prova inviata e il suo esito. Le immagini sono salvate su disco; nella tabella c'è solo il nome del file.
+\begin{itemize}
+\item \textbf{id} (BIGSERIAL, PK); \textbf{participation\_id} (FK $\rightarrow$ participations); \textbf{objective\_id} (FK $\rightarrow$ objectives);
+\item \textbf{status} (VARCHAR(20)): PENDING\_REVIEW, VERIFIED o REJECTED; \textbf{attempts} (INTEGER);
+\item \textbf{proof\_text} (VARCHAR(1000)), \textbf{proof\_image} (VARCHAR(100));
+\item \textbf{submitted\_at}, \textbf{reviewed\_at} (TIMESTAMPTZ), \textbf{review\_note} (VARCHAR(500)).
+\end{itemize}
+
+\paragraph{Tabella notifications}
+Contiene i messaggi per ogni destinatario, con riferimenti facoltativi alla missione e alla partecipazione per costruire il link.
+\begin{itemize}
+\item \textbf{id} (BIGSERIAL, PK); \textbf{recipient\_id} (FK $\rightarrow$ users); \textbf{type} (VARCHAR(40)); \textbf{message} (VARCHAR(300));
+\item \textbf{mission\_id}, \textbf{participation\_id} (BIGINT), facoltativi; \textbf{created\_at}, \textbf{read\_at} (TIMESTAMPTZ).
+\end{itemize}
+
+\paragraph{Tabelle paths e path\_steps}
+Contengono i percorsi del modulo di esplorazione avanzata e le loro tappe, separate dalle tabelle del nucleo.
+\begin{itemize}
+\item \textbf{paths}: \textbf{id} (PK), \textbf{author\_id} (FK $\rightarrow$ users), \textbf{title}, \textbf{summary}, \textbf{status} (DRAFT, PUBLISHED o ARCHIVED);
+\item \textbf{path\_steps}: \textbf{id} (PK), \textbf{path\_id} (FK $\rightarrow$ paths), \textbf{position}, \textbf{mission\_id} (FK $\rightarrow$ missions).
+\end{itemize}
+
+\paragraph{Relazioni e vincoli di integrità}
+\begin{itemize}
+\item \textbf{users $\rightarrow$ missions} (1:N), \textbf{users $\rightarrow$ participations} (1:N), \textbf{missions $\rightarrow$ participations} (1:N), \textbf{users $\rightarrow$ notifications} (1:N), \textbf{users $\rightarrow$ paths} (1:N).
+\item \textbf{missions $\rightarrow$ objectives} (1:N, da 1 a 20): \code{ON DELETE CASCADE}.
+\item \textbf{participations $\rightarrow$ objective\_progress} (1:N): \code{ON DELETE CASCADE}; al più una riga per coppia partecipazione--obiettivo.
+\item \textbf{paths $\rightarrow$ path\_steps} (1:N, da 2 a 10): \code{ON DELETE CASCADE}.
+\item \textbf{Vincoli \code{CHECK}}: durata tra 1 e 1440 minuti solo per le missioni segrete; coordinate entrambe presenti o entrambe assenti; punti tra 0 e 1000; risposta attesa presente se e solo se la verifica è AUTO; scadenza successiva all'accettazione; ogni prova ha almeno un testo o un'immagine.
+\item \textbf{Indice unico parziale} \code{uq\_participations\_active}: un utente ha al più una partecipazione attiva per missione, anche con richieste simultanee.
+\end{itemize}
+
+\paragraph{Note implementative}
+\begin{itemize}
+\item \textbf{Concorrenza}: le tabelle modificate da più richieste hanno una colonna \code{version} per il locking ottimistico; dove l'ordine conta (accettazione contro modifica della missione, revisioni simultanee, scadenza) si usa un blocco pessimistico della riga.
+\item \textbf{Indici}: oltre alle chiavi sono indicizzati stato, autore e categoria delle missioni, le scadenze ancora aperte e le notifiche per destinatario e data.
+\item \textbf{Immagini}: i file delle prove stanno nel volume Docker \code{uploads}, fuori dalla cartella pubblica, e si leggono solo tramite API autorizzate.
+\end{itemize}
+
+\subsection{Diagrammi delle classi di design e CRC cards}
+
+Il design delle classi è presentato in due livelli. Il diagramma dei package (Figura~\ref{fig:class-packages}) mostra i moduli del back-end e le dipendenze tra loro; seguono i diagrammi di dettaglio, uno per modulo, ciascuno con le CRC cards delle sue classi. Nei diagrammi di dettaglio il riquadro con la linguetta è il package del modulo; le classi di altri moduli compaiono come semplici rettangoli con il nome del package, così ogni classe è disegnata una sola volta. I metodi sottolineati sono statici; getter, costruttori per JPA e metodi privati sono omessi.
+
+\begin{figure}[H]
   \centering
-  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-domain.pdf}}
-  \caption{Modello di dominio: entità JPA, oggetti valore, enumerazioni e classi di funzioni pure.}
-  \label{fig:class-domain}
+  \includegraphics[width=0.95\textwidth]{diagrammi/class-packages.pdf}
+  \caption{Package del back-end e dipendenze tra i moduli funzionali.}
+  \label{fig:class-packages}
 \end{figure}
-\begin{figure}[p]
-  \centering
-  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-participation.pdf}}
-  \caption{Classi di design del modulo \code{participation}: livelli API, service, dominio e repository, strategia di verifica e ascoltatore delle notifiche.}
-  \label{fig:class-participation}
-\end{figure}
-\begin{figure}[p]
-  \centering
-  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-exploration.pdf}}
-  \caption{Classi del modulo di esplorazione avanzata: percorsi (R19) e missioni vicine (R20).}
-  \label{fig:class-exploration}
-\end{figure}
-\begin{figure}[p]
+
+Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a quelli che le forniscono: \code{mission} non conosce \code{participation} (quando deve sapere se una missione ha partecipanti usa l'interfaccia \code{MissionUsage}) e nessun modulo del nucleo dipende da \code{exploration}.
+
+\subsubsection{Account e sessione (auth, user)}
+
+\begin{figure}[H]
   \centering
   \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-account.pdf}}
-  \caption{Classi di account, sessione e amministrazione (R01) e classi comuni a tutti i moduli.}
+  \caption{Classi del modulo account: sessione, autenticazione, profilo e amministrazione (R01).}
   \label{fig:class-account}
 \end{figure}
-\begin{figure}[p]
-  \centering
-  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-missions.pdf}}
-  \caption{Classi per la creazione delle missioni (R02), la ricerca del luogo e il catalogo (R03).}
-  \label{fig:class-missions}
-\end{figure}
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=0.95\textwidth]{diagrammi/class-notifications.pdf}
-  \caption{Classi del modulo delle notifiche (R06).}
-  \label{fig:class-notifications}
-\end{figure}
-
-\clearpage
-\subsection{CRC cards}
-
-Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata la scheda Classe--Responsabilità--Collaboratori. I DTO e gli enum privi di comportamento significativo sono raggruppati nell'ultima scheda di ciascun gruppo.
-
-\subsubsection{Dominio}
-
-\crc{User}{entity}{Rappresentare un account. Normalizzare l'email. Aggiornare nickname, nome, cognome e presentazione con le relative regole. Cambiare ruolo e abilitazione.}{Role}
-\crc{Mission}{aggregate root}{Nascere come bozza da un contenuto valido. Applicare modifiche solo se nessuno l'ha accettata. Gestire il ciclo DRAFT--PUBLISHED--ARCHIVED. Dire se è segreta, se è accettabile, qual è il suo limite di tempo e il punteggio massimo. Registrare l'evento di archiviazione.}{MissionContent, Objective, GeoPoint, MissionStatus, User}
-\crc{MissionContent}{record}{Raccogliere e validare il contenuto di una missione: numero di obiettivi, almeno un obbligatorio, durata solo per le segrete, coerenza del luogo.}{ObjectiveSpec, GeoPoint}
-\crc{Objective}{entity}{Descrivere un compito della missione con punti, obbligatorietà, tipo di verifica e risposta attesa. Identità basata sull'id.}{Mission, VerificationType}
-\crc{GeoPoint}{embeddable}{Rappresentare una coppia di coordinate e rifiutare valori fuori da WGS84.}{--}
-\crc{Participation}{aggregate root}{Nascere solo se \codebr{AcceptancePolicy} lo consente, con la scadenza calcolata. Calcolare il tempo residuo. Applicare la scadenza con l'esito corretto. Ricevere prove, delegarne la verifica e registrare le revisioni. Completare, abbandonare. Rifiutare transizioni non ammesse. Calcolare il punteggio finale. Registrare gli eventi per le notifiche.}{Mission, User, ObjectiveProgress, ProofVerifiers, AcceptancePolicy, TimerCalculator, ScoreCalculator, ParticipationStatus}
-\crc{ObjectiveProgress}{entity}{Conservare l'ultima prova di un obiettivo, il numero di tentativi, l'esito e l'eventuale nota di revisione. Rifiutare un nuovo invio se la prova è in revisione o già verificata.}{Participation, Objective, Proof, ProgressStatus}
-\crc{Proof}{record}{Rappresentare una prova (testo e/o nome dell'immagine) e rifiutare prove vuote o troppo lunghe.}{--}
-\crc{ParticipationStatus}{enumeration}{Definire gli stati della partecipazione e la tabella delle transizioni ammesse; dire quali stati sono attivi, finali e quali accettano prove.}{--}
-\crc{MissionStatus / PathStatus}{enumeration}{Definire gli stati DRAFT, PUBLISHED e ARCHIVED e la tabella delle transizioni ammesse (\code{allowedNext}, \codebr{canTransitionTo}).}{--}
-\crc{AcceptancePolicy}{utility}{Decidere se un utente può accettare una missione, controllando nell'ordine disponibilità, proprietà, partecipazione attiva, completamento e tentativi su missioni segrete; produrre il codice d'errore corretto.}{Mission, ParticipationStatus}
-\crc{TimerCalculator}{utility}{Calcolare scadenza, tempo residuo (mai negativo) e stato di scadenza a partire da istanti del server; rifiutare limiti non positivi e istanti precedenti l'accettazione.}{--}
-\crc{ScoreCalculator}{utility}{Calcolare il punteggio come somma dei punti degli obiettivi verificati della missione; dire se tutti gli obbligatori, o tutti gli obiettivi, sono verificati.}{Objective}
-\crc{Notification}{entity}{Rappresentare un messaggio per un destinatario; segnarsi come letta; dire a chi è indirizzata.}{User, NotificationType}
-
-\subsubsection{Modulo participation}
-
-\crc{ParticipationController}{RestController}{Esporre accettazione, lettura, abbandono ed elenco personale delle partecipazioni e, per l'autore, l'elenco dei partecipanti di una missione; ricavare l'utente della sessione; restituire 201 all'accettazione.}{ParticipationService, SessionUser}
-\crc{ProofController}{RestController}{Esporre invio delle prove (multipart), revisione, conclusione, lettura delle immagini e coda delle revisioni; impostare \code{nosniff} sulle immagini.}{ProofService, SessionUser}
-\crc{ParticipationService}{Service}{Coordinare i casi d'uso del partecipante: bloccare la missione, raccogliere i tentativi precedenti, creare e salvare la partecipazione, tradurre il conflitto sull'indice unico in 409; applicare la scadenza prima di ogni lettura; mostrare all'autore, e solo a lui, i partecipanti della sua missione con stato e punteggio.}{ParticipationRepository, MissionRepository, UserRepository, ParticipationAccess, ParticipationDeadlines, Clock, Participation}
-\crc{ProofService}{Service}{Coordinare invio e revisione delle prove: salvare l'immagine, verificare la proprietà, delegare all'aggregato, cancellare immagini sostituite o rimaste orfane in caso di errore; elencare le prove in attesa per l'autore.}{ParticipationAccess, ParticipationDeadlines, ProofVerifiers, ImageStorage, ParticipationRepository, ObjectiveProgressRepository, Clock}
-\crc{ParticipationAccess}{Component}{Caricare una partecipazione controllando chi la chiede: visibile a partecipante e autore, modificabile dal partecipante, revisionabile dall'autore; 404 o 403 negli altri casi.}{ParticipationRepository}
-\crc{ParticipationDeadlines}{Component}{Applicare la scadenza a una partecipazione in una transazione separata e con la riga bloccata, così che più richieste allo scadere del tempo la chiudano una sola volta.}{ParticipationRepository, Participation}
-\crc{DeadlineJob}{Component}{Ogni 30 secondi cercare le partecipazioni scadute ancora aperte e chiuderle.}{ParticipationRepository, ParticipationDeadlines, Clock}
-\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: quante ne ha una missione e quindi se ha già partecipanti (per bloccarne la modifica e mostrarne il numero all'autore).}{ParticipationMissionUsage (implementazione)}
-\crc{ParticipationMissionUsage}{Component}{Contare per il package \code{mission} le partecipazioni di una missione.}{ParticipationRepository, MissionUsage}
-\crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \codebr{AutoTextVerifier} confronta la risposta normalizzata, \codebr{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
-\crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute, anche di una sola missione; elencare le partecipazioni di una missione; caricare con blocco pessimistico.}{Participation}
-\crc{ImageStorage}{Component}{Riconoscere il formato reale dell'immagine, salvarla con un nome UUID fuori dalla cartella pubblica, risolverne il percorso e cancellarla senza propagare errori.}{ImageType}
-\crc{NotificationListener}{Component}{Ascoltare gli eventi di partecipazione e di missione dopo il commit e decidere chi avvisare e con quale messaggio.}{NotificationService, ParticipationRepository}
-\crc{ParticipationView e DTO}{record}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese.}{Participation}
-
-\subsubsection{Modulo di esplorazione avanzata}
-
-\crc{Path}{aggregate root}{Nascere come bozza con 2--10 missioni distinte e pubblicate; modificarsi solo in bozza; pubblicarsi e archiviarsi.}{PathStep, Mission, User, PathStatus}
-\crc{PathStep}{entity}{Legare una missione a una posizione del percorso.}{Path, Mission}
-\crc{PathProgress}{record}{Calcolare dallo stato delle missioni lo stato di ogni tappa, il numero di tappe completate e contabili, la prossima tappa e la percentuale.}{StepInput, StepState}
-\crc{GeoDistance}{utility}{Calcolare la distanza Haversine tra due punti e il rettangolo che contiene il cerchio di ricerca, gestendo poli e antimeridiano.}{GeoPoint}
-\crc{PathService}{Service}{Comporre, modificare, pubblicare e archiviare percorsi con i controlli di proprietà; costruire il dettaglio con il progresso di chi guarda.}{PathRepository, MissionRepository, ParticipationRepository, UserRepository, PathProgress, Clock}
-\crc{NearbyService}{Service}{Cercare le missioni pubblicate nel rettangolo, filtrare e ordinare per distanza, limitare a 50 risultati e arricchire con lo stato di disponibilità.}{MissionRepository, GeoDistance, ExploreService}
-\crc{PathController / NearbyController}{RestController}{Esporre le API dei percorsi e delle missioni vicine; validare pagina, coordinate e raggio.}{PathService, NearbyService}
-
-\subsubsection{Account, sessione e classi comuni}
 
 \crc{AuthController}{RestController}{Esporre registrazione, accesso, uscita, controllo del nickname e lettura della sessione; dopo l'accesso emettere il token e scriverlo nel cookie.}{AuthService, JwtService, SessionCookies, UserService, UserRepository}
 \crc{AuthService}{Service}{Registrare un account controllando email e nickname già usati; autenticare confrontando l'hash BCrypt, con tempi uguali anche per email inesistenti; rifiutare account disabilitati.}{UserRepository, PasswordEncoder, Clock}
@@ -973,27 +912,136 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{UserService}{Service}{Restituire e aggiornare il profilo dell'utente corrente; dire se un nickname è disponibile.}{UserRepository, Clock}
 \crc{AdminUserService}{Service}{Riservare agli amministratori la ricerca degli utenti, il cambio di ruolo e l'abilitazione; impedire a un amministratore di modificare il proprio account.}{UserRepository, Clock}
 \crc{UserRepository}{JpaRepository}{Cercare utenti per email, controllare email e nickname già usati, cercare per testo con paginazione.}{User}
-\crc{SecurityConfig}{Configuration}{Definire le regole di accesso per URL, registrare il filtro JWT e il codificatore BCrypt delle password.}{JwtCookieAuthenticationFilter, PublicEndpoints}
-\crc{GlobalExceptionHandler}{RestControllerAdvice}{Tradurre ogni eccezione in una risposta Problem Details con stato e codice corretti: regole di dominio, validazione, accesso negato, conflitti di concorrenza e di integrità, file troppo grandi.}{ApiException, DomainRuleException}
-\crc{ApiException / DomainRuleException}{exception}{Portare un codice d'errore stabile: la prima con lo stato HTTP (404, 403, 409\ldots), la seconda per le regole di dominio violate.}{--}
+\crc{User}{entity}{Rappresentare un account. Normalizzare l'email. Aggiornare nickname, nome, cognome e presentazione con le relative regole. Cambiare ruolo e abilitazione.}{Role}
 
-\subsubsection{Missioni, luoghi e catalogo}
+\subsubsection{Missioni (mission)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-missions.pdf}}
+  \caption{Classi del modulo missioni: creazione, modifica, pubblicazione e archiviazione (R02).}
+  \label{fig:class-missions}
+\end{figure}
 
 \crc{MissionAuthoringController}{RestController}{Esporre creazione, modifica, pubblicazione, archiviazione e gestione delle missioni dell'autore.}{MissionAuthoringService}
 \crc{MissionAuthoringService}{Service}{Per ogni operazione dell'autore caricare la missione, verificare che sia sua (o che l'utente sia amministratore per l'archiviazione), chiamare il metodo dell'aggregato e salvarla; bloccare la riga durante la modifica.}{MissionRepository, MissionUsage, UserRepository, Clock}
 \crc{MissionRepository}{JpaRepository}{Leggere le missioni di un autore, caricare una missione con blocco pessimistico, eseguire le ricerche composte con le \emph{Specification}.}{Mission}
-\crc{ExploreController}{RestController}{Esporre elenco con filtri, punti per la mappa e dettaglio delle missioni.}{ExploreService}
-\crc{ExploreService}{Service}{Cercare le missioni pubblicate con filtri e paginazione; costruire schede e dettaglio indicando a chi guarda se può accettare; per le missioni segrete non includere mai gli obiettivi.}{MissionRepository, MissionSpecifications, ParticipationRepository}
-\crc{MissionSpecifications}{utility}{Fornire i filtri componibili del catalogo: pubblicate, testo, categoria, con luogo, accettabili da un utente.}{Mission}
+\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: quante ne ha una missione e quindi se ha già partecipanti (per bloccarne la modifica e mostrarne il numero all'autore).}{ParticipationMissionUsage (implementazione)}
+\crc{Mission}{aggregate root}{Nascere come bozza da un contenuto valido. Applicare modifiche solo se nessuno l'ha accettata. Gestire il ciclo DRAFT--PUBLISHED--ARCHIVED. Dire se è segreta, se è accettabile, qual è il suo limite di tempo e il punteggio massimo. Registrare l'evento di archiviazione.}{MissionContent, Objective, GeoPoint, MissionStatus, User}
+\crc{MissionContent}{record}{Raccogliere e validare il contenuto di una missione: numero di obiettivi, almeno un obbligatorio, durata solo per le segrete, coerenza del luogo.}{ObjectiveSpec, GeoPoint}
+\crc{Objective}{entity}{Descrivere un compito della missione con punti, obbligatorietà, tipo di verifica e risposta attesa. Identità basata sull'id.}{Mission, VerificationType}
+\crc{GeoPoint}{embeddable}{Rappresentare una coppia di coordinate e rifiutare valori fuori da WGS84.}{--}
+\crc{MissionStatus / PathStatus}{enumeration}{Definire gli stati DRAFT, PUBLISHED e ARCHIVED e la tabella delle transizioni ammesse (\code{allowedNext}, \codebr{canTransitionTo}).}{--}
+
+\subsubsection{Ricerca del luogo (place)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.6\textheight,keepaspectratio]{diagrammi/class-place.pdf}}
+  \caption{Classi del modulo per la ricerca del luogo (R02).}
+  \label{fig:class-place}
+\end{figure}
+
 \crc{PlaceController}{RestController}{Esporre la ricerca di un luogo per indirizzo, validando la lunghezza del testo.}{PlaceSearch}
 \crc{PlaceSearch}{Component}{Interrogare Nominatim rispettandone la policy (al più una richiesta al secondo, identificazione dell'applicazione), tenere in cache i risultati e segnalare il servizio non disponibile.}{Nominatim (esterno)}
 
-\subsubsection{Notifiche}
+\subsubsection{Catalogo (explore)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.6\textheight,keepaspectratio]{diagrammi/class-explore.pdf}}
+  \caption{Classi del modulo catalogo (R03).}
+  \label{fig:class-explore}
+\end{figure}
+
+\crc{ExploreController}{RestController}{Esporre elenco con filtri, punti per la mappa e dettaglio delle missioni.}{ExploreService}
+\crc{ExploreService}{Service}{Cercare le missioni pubblicate con filtri e paginazione; costruire schede e dettaglio indicando a chi guarda se può accettare; per le missioni segrete non includere mai gli obiettivi.}{MissionRepository, MissionSpecifications, ParticipationRepository}
+\crc{MissionSpecifications}{utility}{Fornire i filtri componibili del catalogo: pubblicate, testo, categoria, con luogo, accettabili da un utente.}{Mission}
+
+\subsubsection{Partecipazioni e prove (participation)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-participation.pdf}}
+  \caption{Classi del modulo partecipazioni: controller, service, componenti e repository (R04--R05).}
+  \label{fig:class-participation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-participation-domain.pdf}}
+  \caption{Classi di dominio del modulo partecipazioni: aggregato, regole di accettazione, timer, punteggio e strategie di verifica.}
+  \label{fig:class-participation-domain}
+\end{figure}
+
+\crc{ParticipationController}{RestController}{Esporre accettazione, lettura, abbandono ed elenco personale delle partecipazioni e, per l'autore, l'elenco dei partecipanti di una missione; ricavare l'utente della sessione; restituire 201 all'accettazione.}{ParticipationService, SessionUser}
+\crc{ProofController}{RestController}{Esporre invio delle prove (multipart), revisione, conclusione, lettura delle immagini e coda delle revisioni; impostare \code{nosniff} sulle immagini.}{ProofService, SessionUser}
+\crc{ParticipationService}{Service}{Coordinare i casi d'uso del partecipante: bloccare la missione, raccogliere i tentativi precedenti, creare e salvare la partecipazione, tradurre il conflitto sull'indice unico in 409; applicare la scadenza prima di ogni lettura; mostrare all'autore, e solo a lui, i partecipanti della sua missione con stato e punteggio.}{ParticipationRepository, MissionRepository, UserRepository, ParticipationAccess, ParticipationDeadlines, Clock, Participation}
+\crc{ProofService}{Service}{Coordinare invio e revisione delle prove: salvare l'immagine, verificare la proprietà, delegare all'aggregato, cancellare immagini sostituite o rimaste orfane in caso di errore; elencare le prove in attesa per l'autore.}{ParticipationAccess, ParticipationDeadlines, ProofVerifiers, ImageStorage, ParticipationRepository, ObjectiveProgressRepository, Clock}
+\crc{ParticipationAccess}{Component}{Caricare una partecipazione controllando chi la chiede: visibile a partecipante e autore, modificabile dal partecipante, revisionabile dall'autore; 404 o 403 negli altri casi.}{ParticipationRepository}
+\crc{ParticipationDeadlines}{Component}{Applicare la scadenza a una partecipazione in una transazione separata e con la riga bloccata, così che più richieste allo scadere del tempo la chiudano una sola volta.}{ParticipationRepository, Participation}
+\crc{DeadlineJob}{Component}{Ogni 30 secondi cercare le partecipazioni scadute ancora aperte e chiuderle.}{ParticipationRepository, ParticipationDeadlines, Clock}
+\crc{ParticipationMissionUsage}{Component}{Contare per il package \code{mission} le partecipazioni di una missione.}{ParticipationRepository, MissionUsage}
+\crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute, anche di una sola missione; elencare le partecipazioni di una missione; caricare con blocco pessimistico.}{Participation}
+\crc{ParticipationView e DTO}{record}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese.}{Participation}
+\crc{Participation}{aggregate root}{Nascere solo se \codebr{AcceptancePolicy} lo consente, con la scadenza calcolata. Calcolare il tempo residuo. Applicare la scadenza con l'esito corretto. Ricevere prove, delegarne la verifica e registrare le revisioni. Completare, abbandonare. Rifiutare transizioni non ammesse. Calcolare il punteggio finale. Registrare gli eventi per le notifiche.}{Mission, User, ObjectiveProgress, ProofVerifiers, AcceptancePolicy, TimerCalculator, ScoreCalculator, ParticipationStatus}
+\crc{ObjectiveProgress}{entity}{Conservare l'ultima prova di un obiettivo, il numero di tentativi, l'esito e l'eventuale nota di revisione. Rifiutare un nuovo invio se la prova è in revisione o già verificata.}{Participation, Objective, Proof, ProgressStatus}
+\crc{Proof}{record}{Rappresentare una prova (testo e/o nome dell'immagine) e rifiutare prove vuote o troppo lunghe.}{--}
+\crc{ParticipationStatus}{enumeration}{Definire gli stati della partecipazione e la tabella delle transizioni ammesse; dire quali stati sono attivi, finali e quali accettano prove.}{--}
+\crc{AcceptancePolicy}{utility}{Decidere se un utente può accettare una missione, controllando nell'ordine disponibilità, proprietà, partecipazione attiva, completamento e tentativi su missioni segrete; produrre il codice d'errore corretto.}{Mission, ParticipationStatus}
+\crc{TimerCalculator}{utility}{Calcolare scadenza, tempo residuo (mai negativo) e stato di scadenza a partire da istanti del server; rifiutare limiti non positivi e istanti precedenti l'accettazione.}{--}
+\crc{ScoreCalculator}{utility}{Calcolare il punteggio come somma dei punti degli obiettivi verificati della missione; dire se tutti gli obbligatori, o tutti gli obiettivi, sono verificati.}{Objective}
+\crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \codebr{AutoTextVerifier} confronta la risposta normalizzata, \codebr{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
+
+\subsubsection{Notifiche (notification)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-notifications.pdf}}
+  \caption{Classi del modulo notifiche (R06).}
+  \label{fig:class-notifications}
+\end{figure}
 
 \crc{NotificationController}{RestController}{Esporre il flusso SSE, l'elenco, il conteggio delle non lette e la lettura delle notifiche.}{NotificationService, SseHub}
 \crc{NotificationService}{Service}{Salvare una notifica e, dopo il commit, inviarla al destinatario; elencare, contare e segnare come lette le notifiche dell'utente.}{NotificationRepository, UserRepository, SseHub, Clock}
 \crc{SseHub}{Component}{Tenere le connessioni SSE aperte di ogni utente, inviare i messaggi, mandare un heartbeat ogni 25 secondi e chiudere le connessioni interrotte.}{--}
 \crc{NotificationRepository}{JpaRepository}{Leggere le notifiche di un destinatario dalla più recente e contare quelle non lette.}{Notification}
+\crc{NotificationListener}{Component}{Ascoltare gli eventi di partecipazione e di missione dopo il commit e decidere chi avvisare e con quale messaggio.}{NotificationService, ParticipationRepository}
+\crc{Notification}{entity}{Rappresentare un messaggio per un destinatario; segnarsi come letta; dire a chi è indirizzata.}{User, NotificationType}
+
+\subsubsection{Esplorazione avanzata (exploration)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-exploration.pdf}}
+  \caption{Classi del modulo di esplorazione avanzata: percorsi (R19) e missioni vicine (R20).}
+  \label{fig:class-exploration}
+\end{figure}
+
+\crc{PathController / NearbyController}{RestController}{Esporre le API dei percorsi e delle missioni vicine; validare pagina, coordinate e raggio.}{PathService, NearbyService}
+\crc{PathService}{Service}{Comporre, modificare, pubblicare e archiviare percorsi con i controlli di proprietà; costruire il dettaglio con il progresso di chi guarda.}{PathRepository, MissionRepository, ParticipationRepository, UserRepository, PathProgress, Clock}
+\crc{NearbyService}{Service}{Cercare le missioni pubblicate nel rettangolo, filtrare e ordinare per distanza, limitare a 50 risultati e arricchire con lo stato di disponibilità.}{MissionRepository, GeoDistance, ExploreService}
+\crc{Path}{aggregate root}{Nascere come bozza con 2--10 missioni distinte e pubblicate; modificarsi solo in bozza; pubblicarsi e archiviarsi.}{PathStep, Mission, User, PathStatus}
+\crc{PathStep}{entity}{Legare una missione a una posizione del percorso.}{Path, Mission}
+\crc{PathProgress}{record}{Calcolare dallo stato delle missioni lo stato di ogni tappa, il numero di tappe completate e contabili, la prossima tappa e la percentuale.}{StepInput, StepState}
+\crc{GeoDistance}{utility}{Calcolare la distanza Haversine tra due punti e il rettangolo che contiene il cerchio di ricerca, gestendo poli e antimeridiano.}{GeoPoint}
+
+\subsubsection{Classi comuni (common)}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-common.pdf}}
+  \caption{Classi comuni a tutti i moduli: sicurezza, errori, immagini e paginazione.}
+  \label{fig:class-common}
+\end{figure}
+
+\crc{SecurityConfig}{Configuration}{Definire le regole di accesso per URL, registrare il filtro JWT e il codificatore BCrypt delle password.}{JwtCookieAuthenticationFilter, PublicEndpoints}
+\crc{GlobalExceptionHandler}{RestControllerAdvice}{Tradurre ogni eccezione in una risposta Problem Details con stato e codice corretti: regole di dominio, validazione, accesso negato, conflitti di concorrenza e di integrità, file troppo grandi.}{ApiException, DomainRuleException}
+\crc{ApiException / DomainRuleException}{exception}{Portare un codice d'errore stabile: la prima con lo stato HTTP (404, 403, 409\ldots), la seconda per le regole di dominio violate.}{--}
+\crc{ImageStorage}{Component}{Riconoscere il formato reale dell'immagine, salvarla con un nome UUID fuori dalla cartella pubblica, risolverne il percorso e cancellarla senza propagare errori.}{ImageType}
+\crc{ImageType}{enumeration}{Riconoscere il formato reale di un'immagine dai primi byte e fornire tipo MIME ed estensione dei formati ammessi.}{--}
+\crc{PageResponse}{record}{Rappresentare una pagina di risultati con elementi, numero di pagina e totali, uguale per tutte le API paginate.}{--}
+\crc{PublicEndpoints}{interface}{Permettere ai moduli aggiuntivi di dichiarare le proprie rotte pubbliche senza modificare la configurazione di sicurezza.}{--}
 
 \subsection{Diagrammi di sequenza}\label{sec:sequenza}
 
@@ -1041,58 +1089,53 @@ Lettura del diagramma:
 
 \subsection{Scelte di software design}
 
-\paragraph{Architettura a livelli dentro moduli per funzionalità.} Ogni modulo ha controller, service, dominio e repository. I controller non contengono logica: validano l'input e chiamano un solo metodo di service. I service gestiscono transazioni e permessi. Il dominio non conosce né HTTP né Spring (a parte le annotazioni di mapping JPA). Questa separazione è ciò che ha permesso di scrivere 212 test di unità che non avviano Spring.
+La tabella riassume le soluzioni adottate per favorire modularità, estensibilità e riutilizzo, indicando dove sono applicate nel codice.
 
-\paragraph{Domain Model e aggregati.} Le regole stanno vicino ai dati che proteggono. \codebr{Participation.submitProof} controlla scadenza, stato e tipo di risposta, delega la verifica, aggiorna i progressi e decide la transizione: chi la chiama non può dimenticare un passaggio. Le collezioni interne sono esposte solo come liste non modificabili.
-
-\paragraph{Strategy per la verifica delle prove.} \codebr{ProofVerifier} ha due implementazioni. Aggiungere un nuovo tipo di verifica (per esempio un controllo sulla posizione) richiede una nuova classe e un valore dell'enum, senza toccare \codebr{Participation} (principio aperto/chiuso). \codebr{ProofVerifiers} controlla all'avvio che ci sia esattamente una strategia per tipo.
-
-\paragraph{Repository.} Spring Data genera l'implementazione delle interfacce; le query complesse del catalogo e delle missioni vicine sono \emph{Specification} componibili (\codebr{MissionSpecifications}, \code{NearbyService.\allowbreak inBox}). I service dipendono dalle interfacce e nei test di unità del dominio non servono affatto.
-
-\paragraph{Dependency Injection e inversione delle dipendenze.} Tutte le collaborazioni arrivano dal costruttore. L'istante corrente è un \code{Clock} iniettato: in produzione è quello di sistema, nei test è un \codebr{MutableClock} che si sposta a piacere, ed è così che si verifica la scadenza senza attese reali. La porta \codebr{MissionUsage} evita il ciclo tra \code{mission} e \codebr{participation}.
-
-\paragraph{Eventi di dominio (Observer).} Gli aggregati registrano eventi; \codebr{NotificationListener} li ascolta \emph{dopo il commit}. Il nucleo non conosce il modulo notifiche e, se un'operazione fallisce e viene annullata, nessuna notifica parte. Future estensioni (classifiche, badge) potrebbero ascoltare gli stessi eventi senza modificare il nucleo.
-
-\paragraph{DTO come confine di sicurezza.} Nessuna entità esce dalle API: ogni risposta è un \emph{record} costruito apposta. È il modo più semplice per garantire che le risposte attese e gli obiettivi segreti non finiscano mai in una risposta per errore: i DTO pubblici semplicemente non hanno quei campi.
-
-\paragraph{Gestione centralizzata degli errori.} \codebr{GlobalExceptionHandler} traduce le eccezioni in Problem Details: \codebr{DomainRuleException} diventa 409 con il suo codice, \codebr{IllegalArgumentException} 400, \codebr{ApiException} lo stato che porta con sé; anche gli errori che Spring genera prima dei controller hanno uno stato 4xx corretto.
-
-\paragraph{Estensibilità del modulo di esplorazione avanzata.} Il modulo di esplorazione avanzata è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \codebr{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni, così non c'è stato duplicato da tenere allineato.
-
-\paragraph{Riutilizzo del codice.} Le soluzioni comuni sono scritte una volta e usate da tutti i moduli. \code{Mission} e \codebr{Participation} riusano \codebr{AbstractAggregateRoot} di Spring Data per gli eventi di dominio. Le funzioni pure (\codebr{TimerCalculator}, \codebr{ScoreCalculator}, \code{GeoDistance}) sono usate sia dal dominio sia dai service e dai test. Le eccezioni con codice stabile, \codebr{GlobalExceptionHandler}, \code{PageResponse} e \code{ImageStorage} stanno nel package \code{common} e servono a ogni modulo; le \emph{Specification} del catalogo sono combinate in modi diversi da elenco e mappa, e le missioni vicine riusano le schede costruite da \codebr{ExploreService}. Nel front-end i componenti della cartella \code{shared} (mappa, conto alla rovescia, modulo delle prove, finestra di conferma) sono riusati da più pagine.
-
-\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \codebr{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei moduli aggiuntivi. \emph{Liskov}: le due strategie sono intercambiabili per \codebr{Participation}. \emph{Interface segregation}: \codebr{MissionUsage} ha un solo metodo da implementare. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \codebr{participation}.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|L{3.3cm}|L{5.15cm}|L{5.15cm}|}
+\hline
+\textbf{Soluzione} & \textbf{Dove} & \textbf{Effetto}\\ \hline
+\endfirsthead
+\hline\textbf{Soluzione} & \textbf{Dove} & \textbf{Effetto}\\ \hline
+\endhead
+Livelli dentro moduli per funzionalità & Ogni modulo ha \code{api}, \code{service}, \code{domain} e \code{repository}; i controller chiamano solo i service & Modularità: il dominio non conosce HTTP né Spring ed è verificato da 212 test di unità che non avviano Spring.\\ \hline
+Aggregati del dominio & \code{Mission}, \codebr{Participation}, \code{Path} & Le transizioni di stato passano solo dai metodi dell'aggregato, che controllano le regole.\\ \hline
+Strategy & \codebr{ProofVerifier} con \codebr{AutoTextVerifier} e \codebr{ReviewVerifier}, scelti da \codebr{ProofVerifiers} & Estensibilità: un nuovo tipo di verifica è una nuova classe, senza modificare \codebr{Participation} (aperto/chiuso).\\ \hline
+Inversione delle dipendenze & Interfaccia \codebr{MissionUsage} di \code{mission}, implementata in \codebr{participation} & \code{mission} non dipende da \codebr{participation}: le dipendenze restano in un solo verso.\\ \hline
+Eventi di dominio (Observer) & \codebr{MissionEvent} e \codebr{ParticipationEvent}, ascoltati da \codebr{NotificationListener} dopo il commit & Il nucleo non conosce le notifiche; un'operazione annullata non genera notifiche.\\ \hline
+Funzioni pure & \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{ScoreCalculator}, \code{GeoDistance} & Regole delicate verificabili con tabelle di casi e riusate da dominio e service.\\ \hline
+Dependency Injection & Collaboratori passati dal costruttore; \code{Clock} iniettato & Le scadenze si verificano nei test spostando l'orologio, senza attese reali.\\ \hline
+DTO come confine & Record nelle cartelle \code{api} di ogni modulo & Nessuna entità esce dalle API: risposte attese e obiettivi segreti non compaiono mai per errore.\\ \hline
+Gestione centralizzata degli errori & \codebr{GlobalExceptionHandler}, \code{ApiException}, \codebr{DomainRuleException} & Tutti i moduli restituiscono errori nello stesso formato, con un codice stabile.\\ \hline
+Estensione senza modifiche & Modulo \code{exploration}: tabelle proprie, rotte pubbliche tramite \codebr{PublicEndpoints} & Il modulo di esplorazione avanzata è stato aggiunto senza modificare le classi del nucleo.\\ \hline
+Riutilizzo & Package \code{common} (\code{ImageStorage}, \code{PageResponse}), \emph{Specification} del catalogo, componenti \code{shared} del front-end & Le soluzioni comuni sono scritte una volta e usate da più moduli o pagine.\\ \hline
+\end{longtable}
+\end{center}
 
 \subsection{Processo di sviluppo e versioning}
 
-\paragraph{Strumenti.} Il codice è versionato con Git in un repository privato su GitHub, in un unico \emph{monorepo} con le cartelle \code{backend/}, \code{frontend/}, \code{e2e/} e \code{docs/}. I messaggi seguono la convenzione \emph{Conventional Commits} (\code{feat}, \code{fix}, \code{docs}, \code{refactor}, \code{test}, \code{chore}\ldots) con l'area tra parentesi, ad esempio \code{feat(frontend): \ldots}.
-
-\paragraph{Processo.} Lo sviluppo è stato incrementale e guidato dai requisiti: prima lo scheletro dei tre componenti con sicurezza, migrazioni e seeder; poi un requisito alla volta, dal dominio con i suoi test di unità fino alle API, ai test di integrazione e all'interfaccia; infine il modulo di esplorazione avanzata e i test end-to-end. Dopo ogni blocco di funzionalità c'è stata una revisione completa dell'applicazione, a cui sono seguiti i rami di correzione.
-
-\paragraph{Strategia di branching.} Nella prima fase, con lo scheletro e il nucleo, i commit sono andati direttamente su \code{main}: lavorando da solo non c'era nulla da integrare. Dal modulo di esplorazione avanzata in poi ogni attività ha avuto un ramo dedicato (\code{feat/\allowbreak \ldots}, \code{fix/\allowbreak \ldots}, \code{refactor/\allowbreak \ldots}, \code{docs/\allowbreak \ldots}, \code{chore/\allowbreak \ldots}), unito in \code{main} con \code{--no-ff} dopo che la suite di test era verde. Il merge esplicito lascia nella storia un commit per ogni attività, facile da ritrovare o annullare. Le pull request non sono state usate perché non c'era nessun altro revisore; la revisione è avvenuta con i test e con i controlli completi dell'applicazione.
-
 \begin{center}
-\small\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|l|r|}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|L{3.3cm}|L{10.6cm}|}
 \hline
-\textbf{Dato (al 14 dicembre 2026)} & \textbf{Valore}\\ \hline
-Commit totali su \code{main} & 120\\ \hline
-Contributori & 1\\ \hline
-Rami di attività uniti con \code{--no-ff} & 20\\ \hline
-Periodo & 8--14 dicembre 2026\\ \hline
-\end{tabular}
+\textbf{Aspetto} & \textbf{Descrizione (al 14 dicembre 2026)}\\ \hline
+\endfirsthead
+\hline\textbf{Aspetto} & \textbf{Descrizione}\\ \hline
+\endhead
+Sistema di versioning & Git, con repository privato su GitHub; un unico \emph{monorepo} con le cartelle \code{backend/}, \code{frontend/}, \code{e2e/} e \code{docs/}.\\ \hline
+Commit & 121 commit dall'8 al 14 dicembre 2026, con messaggi nel formato \emph{Conventional Commits} (\code{feat}, \code{fix}, \code{docs}, \code{refactor}, \code{test}\ldots).\\ \hline
+Contributori & 1.\\ \hline
+Branch & \code{main} più un ramo per ogni attività (\code{feat/\allowbreak \ldots}, \code{fix/\allowbreak \ldots}, \code{refactor/\allowbreak \ldots}, \code{docs/\allowbreak \ldots}); 20 rami uniti in \code{main}.\\ \hline
+Strategia & Scheletro e nucleo direttamente su \code{main}; in seguito ogni attività su un ramo dedicato, unito con \code{--no-ff} solo con tutti i test superati, così ogni attività resta riconoscibile nella storia.\\ \hline
+Pull request & Non usate: con un solo sviluppatore la revisione è avvenuta tramite i test e i controlli completi dell'applicazione.\\ \hline
+Organizzazione del lavoro & Sviluppo incrementale per requisito: dominio e test di unità, poi API e test di integrazione, infine interfaccia e test end-to-end; dopo ogni blocco di funzionalità, una revisione completa dell'applicazione.\\ \hline
+\end{longtable}
 \end{center}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{diagrammi/git-stats.pdf}
-\caption{Statistiche del repository: commit per giorno e per tipo (``altri'': \code{chore}, \code{style}, \code{build}).}
-\label{fig:git}
-\end{figure}
 
 \subsection{Qualità del codice: report SonarQube}\label{sec:sonar}
 
-Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in locale come servizio del profilo Compose \code{quality}, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto da \code{.\allowbreak /\allowbreak mvnw verify}, che esegue sia i test di unità sia quelli di integrazione su PostgreSQL reale. I numeri si riferiscono all'analisi del 14 dicembre 2026 sulla versione finale del codice, con 287 test.
+Il back-end è stato analizzato con SonarQube Community Build 26.12 (regole ``Sonar way'' per Java); la copertura viene dal report JaCoCo dei 287 test di unità e di integrazione. Risultati dell'analisi del 14 dicembre 2026:
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
@@ -1110,24 +1153,23 @@ Complessità cognitiva totale & 301\\ \hline
 \end{tabularx}
 \end{center}
 
-\paragraph{Criticità rilevate e come sono state trattate.} La prima analisi, fatta sul solo nucleo, aveva superato il quality gate ma con rating bassi per sicurezza (E) e affidabilità (C) a causa di sette segnalazioni:
+\paragraph{Criticità rilevate e correzioni.} La prima analisi aveva superato il quality gate, ma con rating bassi per sicurezza (E) e affidabilità (C):
 \begin{itemize}
-\item \textbf{Password nel codice (2 blocker, 1 major).} L'hash fittizio usato per rendere uguali i tempi del login derivava da una stringa fissa: ora deriva da un UUID casuale generato all'avvio. La password degli account dimostrativi è stata spostata in una proprietà (\code{sidequest.\allowbreak demo.\allowbreak password}) usata solo con il profilo \code{demo}.
-\item \textbf{``PASSWORD'' in una costante (2 major).} Falso positivo: sono la regex del formato della password e il suo messaggio d'errore. Soppresso con un commento che lo spiega.
-\item \textbf{CSRF disattivato (critical).} Scelta progettuale: cookie \code{SameSite=Strict} e stessa origine fanno sì che il cookie non parta da richieste di altri siti. Soppresso con il rimando alla decisione; un token CSRF dedicato resta un'evoluzione possibile.
-\item \textbf{Record con un array (major, bug reale).} \codebr{ProofService.StoredImage} confrontava l'array per riferimento: \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
+\item \textbf{Password nel codice (2 blocker, 1 major)}: l'hash fittizio usato nel login derivava da una stringa fissa e ora deriva da un valore casuale generato all'avvio; la password degli account dimostrativi è diventata una proprietà di configurazione.
+\item \textbf{CSRF disattivato (critical)}: scelta progettuale, perché il cookie \code{SameSite=Strict} e la stessa origine impediscono le richieste da altri siti; la segnalazione è stata chiusa con la motivazione.
+\item \textbf{Record con un array (major)}: \codebr{ProofService.StoredImage} confrontava l'array per riferimento; \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
+\item \textbf{``PASSWORD'' in una costante (2 major)}: falso positivo (è la regola di formato della password), chiuso con un commento.
 \end{itemize}
-
-\paragraph{Osservazioni.} I rami non coperti (16,1\,\%) sono soprattutto controlli difensivi (argomenti nulli, errori di I/O sul disco) e alcuni rami dei testi delle notifiche. Nessun metodo supera la soglia di complessità cognitiva: le regole più articolate, come \codebr{Participation.applyDeadline} e \code{AcceptancePolicy.\allowbreak check}, sono divise in passi brevi. Lo 0,9\,\% di duplicazioni è tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: estrarre una superclasse avrebbe significato modificare una classe stabile del nucleo per un'esigenza del solo modulo di esplorazione avanzata, contro il principio con cui il modulo è stato aggiunto. È una duplicazione accettata consapevolmente.
+Le duplicazioni residue (0,9\,\%) sono tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: unificarle avrebbe richiesto di modificare il nucleo per il solo modulo di esplorazione avanzata, quindi sono state accettate.
 
 \newpage
 % =====================================================================
 \section{Testing e valutazione}\label{sec:testing}
 % =====================================================================
 
-\subsection{Panorama dei test}
+\subsection{Livelli di test}
 
-SideQuest è verificato su quattro livelli. I test di unità coprono le regole di dominio senza avviare Spring; quelli di integrazione avviano l'applicazione con un PostgreSQL reale (Testcontainers) e chiamano le API con MockMvc; i test end-to-end usano un browser vero contro lo stack Docker completo, su un database usa e getta.
+SideQuest è verificato su quattro livelli, riassunti nella tabella. I test di integrazione usano un PostgreSQL reale (Testcontainers); i test end-to-end usano un browser vero contro l'applicazione completa, su un database separato.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.25}
@@ -1356,7 +1398,7 @@ I casi 15--20 sono nati da un difetto reale: la prima versione calcolava la larg
 
 \paragraph{Black box: classi di equivalenza e valori limite.} I casi sono derivati dalla specifica, non dal codice. Per i metodi con più dimensioni (\code{check}, \code{remaining}) si è usata la copertura \emph{weak} delle classi valide più un caso per ogni classe non valida, con le altre dimensioni fissate su valori validi; i valori limite sono presi a $\pm 1$ unità (secondo, grado decimale, punto) dagli estremi.
 
-\paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei quattro metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 95,1\,\% delle righe e dell'83,7\,\% dei rami.
+\paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei quattro metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 95,2\,\% delle righe e dell'83,9\,\% dei rami.
 
 \paragraph{Isolamento.} I metodi scelti sono funzioni pure: non servono mock, il tempo è un parametro e gli oggetti di dominio si costruiscono con le factory di test (\code{Fixtures}). In tutta la suite non si usano mock: per ciò che tocca il database si è preferito un PostgreSQL reale, che dà risultati più affidabili di un repository simulato, e il tempo si controlla con un \codebr{MutableClock} al posto dell'orologio di sistema.
 

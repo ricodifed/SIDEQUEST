@@ -2,9 +2,9 @@
 \input{stile}
 % Diagramma Entita'-Relazione (notazione classica: entita', relazioni, attributi e cardinalita' (min,max)).
 \tikzset{
-  ent/.style={rectangle,draw=black,thick,fill=white,minimum width=31mm,minimum height=9mm,font=\small\bfseries},
-  rel/.style={diamond,draw=black,thick,fill=white,aspect=2.2,inner sep=1pt,font=\footnotesize},
-  card/.style={font=\scriptsize,fill=white,inner sep=1pt},
+  ent/.style={rectangle,draw=black,thick,fill=white,minimum width=34mm,minimum height=10mm,font=\normalsize\bfseries},
+  rel/.style={diamond,draw=black,thick,fill=white,aspect=2.2,inner sep=1pt,font=\small},
+  card/.style={font=\footnotesize,fill=white,inner sep=1pt},
   er/.style={black,thick},
 }
 % \attrs{nodo}{angolo iniziale}{passo}{lunghezza}{elenco}: attributi a pallino; "*" davanti al nome = identificatore
@@ -20,10 +20,10 @@
 \def\attrnodeaux#1#2\relax#3{%
   \ifx*#1%
     \node[circle,draw=black,fill=black,minimum size=1.7mm,inner sep=0] at (p) {};
-    \node[anchor=#3,font=\scriptsize,inner sep=1.5pt] at (p) {\underline{#2}};
+    \node[anchor=#3,font=\footnotesize,inner sep=1.5pt] at (p) {\underline{#2}};
   \else
     \node[circle,draw=black,fill=white,minimum size=1.7mm,inner sep=0] at (p) {};
-    \node[anchor=#3,font=\scriptsize,inner sep=1.5pt] at (p) {#1#2};
+    \node[anchor=#3,font=\footnotesize,inner sep=1.5pt] at (p) {#1#2};
   \fi}
 \begin{document}
 \begin{tikzpicture}
@@ -75,11 +75,11 @@
   \attrs{paths}{130}{25}{2.6}{*id,title,summary,status}
   \attrs{steps}{20}{-40}{2.6}{*id,position}
   \attrs{notif}{60}{-20}{2.6}{*id,type,message,mission\_id,participation\_id,created\_at,read\_at}
-  \attrs{users}{112}{17}{2.6}{*id,email,nickname,password\_hash,role,first\_name,last\_name,bio,enabled}
-  \attrs{miss}{75}{-15}{2.8}{*id,title,summary,category,mode,duration\_minutes,place\_name,latitude,longitude,conditions,status}
-  \attrs{part}{125}{22}{2.6}{*id,status,accepted\_at,deadline,closed\_at,score}
-  \attrs{obj}{66}{-19}{2.6}{*id,position,title,description,points,mandatory,verification\_type,expected\_answer}
-  \attrs{prog}{165}{22}{2.6}{*id,status,proof\_text,proof\_image}
-  \attrs{prog}{-80}{22}{2.6}{attempts,submitted\_at,reviewed\_at,review\_note}
+  \attrs{users}{112}{17}{2.9}{*id,email,nickname,password\_hash,role,first\_name,last\_name,bio,enabled}
+  \attrs{miss}{68}{-13.6}{3.4}{*id,title,summary,category,mode,duration\_minutes,place\_name,latitude,longitude,conditions,status}
+  \attrs{part}{125}{22}{2.9}{*id,status,accepted\_at,deadline,closed\_at,score}
+  \attrs{obj}{72}{-19}{3.1}{*id,position,title,description,points,mandatory,verification\_type,expected\_answer}
+  \attrs{prog}{150}{25}{3.0}{*id,status,proof\_text,proof\_image}
+  \attrs{prog}{-62}{21}{3.0}{attempts,submitted\_at,reviewed\_at,review\_note}
 \end{tikzpicture}
 \end{document}

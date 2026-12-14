@@ -1,0 +1,18 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c/.style={cls=#1,anchor=north}, c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  \node[c2=58mm] (plc) at (0,0) {\centering\st{RestController}\textbf{PlaceController}
+    \nodepart{second}
+    + search(q  \{3..200 caratteri\}) : List$<$Place$>$};
+  \node[c2=58mm] (pls) at (0,-2.1) {\centering\st{Component}\textbf{PlaceSearch}
+    \nodepart{second}
+    + search(query) : List$<$Place$>$\\
+    \{al più 1 richiesta/s, cache dei risultati\}};
+  \node[ref=30mm] (nom) at (7.2,-2.3) {\textit{servizio esterno}\\\textbf{Nominatim}};
+  \pkgframe{(plc)(pls)}{place}
+  \draw[navig] (plc) -- (pls);
+  \draw[dep] (pls.east) -- node[stereo,above] {HTTP} (pls.east -| nom.west);
+\end{tikzpicture}
+\end{document}

@@ -2,8 +2,7 @@
 \input{stile}
 \newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
 \begin{document}
-\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
-  % ---------------- mission (R02)
+\begin{tikzpicture}[c/.style={cls=#1,anchor=north}, c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
   \node[c2=58mm] (mac) at (0,0) {\centering\st{RestController}\textbf{MissionAuthoringController}
     \nodepart{second}
     + create(actor, request) : AuthorMissionView\\
@@ -19,61 +18,73 @@
     + publish(actor, missionId)\\
     + archive(actor, missionId)  \{autore o ADMIN\}\\
     + manage(actor, missionId), mine(actor)};
-  \node[c2=58mm] (mu) at (0,-11.9) {\centering\st{interface}\textbf{MissionUsage}
-    \nodepart{second}
-    + participantsCount(missionId) : long\\
-    + hasParticipants(missionId) : boolean  \{default\}};
   \node[c2=58mm] (mr) at (0,-8.4) {\centering\st{interface, JpaRepository}\textbf{MissionRepository}
     \nodepart{second}
     + findByAuthorIdOrderByCreatedAtDescIdDesc(authorId)\\
     + findByIdForUpdate(id) : Optional  \{PESSIMISTIC\_WRITE\}\\
     + findAll(specification, pageable) : Page$<$Mission$>$};
+  \node[c2=58mm] (mu) at (0,-11.9) {\centering\st{interface}\textbf{MissionUsage}
+    \nodepart{second}
+    + participantsCount(missionId) : long\\
+    + hasParticipants(missionId) : boolean  \{default\}};
   \node[ref=30mm] (pmu) at (0,-14.7) {\textit{participation}\\\textbf{ParticipationMissionUsage}};
-
-  % ---------------- explore (R03)
-  \node[c2=58mm] (ec) at (7.4,0) {\centering\st{RestController}\textbf{ExploreController}
+  \node[c=58mm] (mission) at (7.4,0) {\centering\st{aggregate root}\textbf{Mission}
     \nodepart{second}
-    + list(viewer, q, category, \ldots, page) : PageResponse\\
-    + map(viewer, q, category, \ldots) : List$<$MapPoint$>$\\
-    + detail(viewer, id) : MissionDetail};
-  \node[c2=58mm] (es) at (7.4,-3.6) {\centering\st{Service}\textbf{ExploreService}
+    - id : Long\\
+    - author : User\\
+    - title, summary : String\\
+    - category : MissionCategory\\
+    - mode : MissionMode \{ORDINARY, TIMED\_SECRET\}\\
+    - durationMinutes : Integer\\
+    - placeName, conditions : String\\
+    - location : GeoPoint [0..1]\\
+    - status : MissionStatus\\
+    - createdAt, publishedAt, archivedAt : Instant
+    \nodepart{third}
+    + \underline{draft(author, content, now) : Mission}\\
+    + update(content, hasParticipations, now)\\
+    + publish(now)\\
+    + archive(now)\\
+    + isAuthoredBy(userId) : boolean\\
+    + isSecret() : boolean\\
+    + isOpenForAcceptance() : boolean\\
+    + timeLimit() : Optional$<$Duration$>$\\
+    + maxScore() : int};
+  \node[c=58mm] (objective) at (7.4,-8.9) {\centering\st{entity}\textbf{Objective}
     \nodepart{second}
-    + search(viewer, filters, pageable) : PageResponse\\
-    + mapPoints(viewer, filters) : List$<$MapPoint$>$\\
-    + detail(viewer, missionId) : MissionDetail  \{senza obiettivi se segreta\}\\
-    + cards(viewer, missions) : Map$<$Long, MissionCard$>$};
-  \node[c2=58mm] (ms) at (7.4,-7.6) {\centering\st{utility}\textbf{MissionSpecifications}
+    - position : int\\
+    - title, description : String\\
+    - points : int  \{0..1000\}\\
+    - mandatory : boolean\\
+    - verificationType : VerificationType\\
+    \quad \{AUTO, REVIEW\}\\
+    - expectedAnswer : String
+    \nodepart{third}
+    + equals(o), hashCode()};
+  \node[c2=58mm] (content) at (7.4,-12.8) {\centering\st{record}\textbf{MissionContent}
     \nodepart{second}
-    \textasciitilde{} \underline{published(), matches(text)}\\
-    \textasciitilde{} \underline{inCategory(category), hasLocation()}\\
-    \textasciitilde{} \underline{acceptableBy(userId)} : Specification$<$Mission$>$};
-  \node[ref=30mm] (pr) at (7.4,-10.8) {\textit{participation}\\\textbf{ParticipationRepository}};
-
-  % ---------------- place (R02)
-  \node[c2=58mm] (plc) at (7.4,-13.3) {\centering\st{RestController}\textbf{PlaceController}
+    title, summary, category, mode, durationMinutes,\\
+    location : GeoPoint, placeName, conditions,\\
+    objectives : List$<$ObjectiveSpec$>$\\
+    \{il costruttore valida le regole di contenuto\}};
+  \node[c=34mm] (geo) at (5.6,-15.6) {\centering\st{embeddable}\textbf{GeoPoint}
     \nodepart{second}
-    + search(q  \{3..200 caratteri\}) : List$<$Place$>$};
-  \node[c2=58mm] (pls) at (7.4,-15.4) {\centering\st{Component}\textbf{PlaceSearch}
+    - latitude : double\\
+    - longitude : double
+    \nodepart{third}
+    + \underline{requireValid(lat, lng)}};
+  \node[c2=34mm] (mstatus) at (9.3,-15.6) {\centering\st{enumeration}\textbf{MissionStatus}
     \nodepart{second}
-    + search(query) : List$<$Place$>$\\
-    \{al più 1 richiesta/s, cache dei risultati\}};
-  \node[ref=24mm] (nom) at (7.4,-18.0) {\textit{servizio esterno}\\\textbf{Nominatim}};
-
-  \pkgframe{(mac)(pmu)}{mission}
-  \pkgframe{(ec)(pr)}{explore}
-  \pkgframe{(plc)(nom)}{place}
-
-  % ---------------- dipendenze
+    DRAFT, PUBLISHED, ARCHIVED\\[2pt]
+    + allowedNext() : Set\\
+    + canTransitionTo(t) : boolean};
+  \pkgframe{(mac)(pmu)(mission)(geo)(mstatus)}{mission}
   \draw[navig] (mac) -- (mas);
   \draw[navig] (mas) -- (mr);
   \draw[navig] ($(mas.west)+(0,-0.3)$) -- ++(-0.4,0) |- (mu.west);
   \draw[realize] (pmu) -- (mu.south);
-  \draw[navig] (ec) -- (es);
-  \draw[dep] (es) -- node[stereo,right] {«use»} (ms);
-  \draw[navig] ($(es.west)+(0,-0.6)$) -- ++(-0.55,0) |- ($(mr.east)+(0,0.3)$);
-  \draw[navig] (es.east) -- ++(0.35,0) |- (pr.east);
-  \draw[navig] (plc) -- (pls);
-  \draw[dep] (pls) -- node[stereo,right] {HTTP} (nom);
-
+  \draw[dep] ($(mr.north east)+(0,-0.3)$) -- ++(0.45,0) |- node[stereo,pos=.75,above] {«persist»} ($(mission.west)+(0,-2.6)$);
+  \draw[composition] (mission.south) -- node[mult,pos=.15,right] {1} node[mult,pos=.85,right] {1..20} node[stereo,left] {objectives} (objective.north);
+  \draw[dep] ($(mission.east)+(0,-2.5)$) -- ++(0.45,0) |- node[stereo,pos=.25,right] {«use»} (content.east);
 \end{tikzpicture}
 \end{document}

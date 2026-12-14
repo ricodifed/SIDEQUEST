@@ -2,8 +2,7 @@
 \input{stile}
 \newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
 \begin{document}
-\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
-  % ---------------- notification (R06)
+\begin{tikzpicture}[c/.style={cls=#1,anchor=north}, c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
   \node[c2=58mm] (nc) at (0,0) {\centering\st{RestController}\textbf{NotificationController}
     \nodepart{second}
     + stream(actor) : SseEmitter\\
@@ -15,7 +14,7 @@
     + notify(recipientId, type, message,\\\quad missionId, participationId)\\
     + list(actor, pageable), unreadCount(actor)\\
     + markRead(actor, id), markAllRead(actor)};
-  \node[c2=58mm] (hub) at (7.4,-3.8) {\centering\st{Component}\textbf{SseHub}
+  \node[c2=58mm] (hub) at (7.4,-3.6) {\centering\st{Component}\textbf{SseHub}
     \nodepart{second}
     + subscribe(userId) : SseEmitter\\
     + send(userId, payload)\\
@@ -24,15 +23,28 @@
     \nodepart{second}
     + findByRecipientIdOrderByCreatedAtDescIdDesc(id, page)\\
     + countByRecipientIdAndReadAtIsNull(id) : long};
-  \node[ref=30mm] (nl) at (7.4,-7.4) {\textit{notification}\\\textbf{NotificationListener}};
-
-  \pkgframe{(nc)(nr)(hub)(nl)}{notification}
-
-  % ---------------- dipendenze
+  \node[c=58mm] (notif) at (7.4,-7.0) {\centering\st{entity}\textbf{Notification}
+    \nodepart{second}
+    - type : NotificationType\\
+    - message : String\\
+    - missionId, participationId : Long\\
+    - createdAt, readAt : Instant
+    \nodepart{third}
+    + markRead(now)\\
+    + isRead() : boolean\\
+    + isAddressedTo(userId) : boolean};
+  \node[c2=58mm] (nl) at (7.4,0) {\centering\st{Component}\textbf{NotificationListener}
+    \nodepart{second}
+    + on(ParticipationEvent)  \{dopo il commit\}\\
+    + on(MissionEvent)  \{dopo il commit\}};
+  \node[ref=34mm] (prr) at (7.4,-11.2) {\textit{participation}\\\textbf{ParticipationRepository}};
+  \pkgframe{(nc)(nr)(nl)(notif)}{notification}
   \draw[navig] (nc) -- (ns);
-  \draw[navig] (nc.east) -- ++(0.6,0) |- ($(hub.west)+(0,0.4)$);
+  \draw[navig] (nc.east) -- ++(0.35,0) |- ($(hub.west)+(0,0.4)$);
   \draw[navig] (ns) -- (hub);
   \draw[navig] (ns) -- (nr);
-  \draw[navig] (nl.west) -- node[stereo,above] {notify} (3.7,0 |- nl.west) |- ($(ns.east)+(0,-0.8)$);
+  \draw[navig] (nl.west) -- ++(-1.0,0) |- node[stereo,pos=.75,below] {notify} ($(ns.east)+(0,-0.7)$);
+  \draw[dep] (nr.east) -- node[stereo,above] {«persist»} (nr.east -| notif.west);
+  \draw[navig] (nl.east) -- ++(0.4,0) |- (prr.east);
 \end{tikzpicture}
 \end{document}

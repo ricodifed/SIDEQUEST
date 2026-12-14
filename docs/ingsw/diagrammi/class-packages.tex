@@ -1,0 +1,26 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{stile}
+\tikzset{pkg/.style={draw=uline,thick,fill=ufill,minimum width=34mm,minimum height=13mm,align=center,font=\small}}
+\begin{document}
+\begin{tikzpicture}[d/.style={dep,thick}]
+  \umlpackage{expl}{(0,6.6)}{\textbf{exploration}\\\scriptsize percorsi, vicine (R19--R20)}
+  \umlpackage{notif}{(8,6.6)}{\textbf{notification}\\\scriptsize notifiche (R06)}
+  \umlpackage{explore}{(-2,3.3)}{\textbf{explore}\\\scriptsize catalogo (R03)}
+  \umlpackage{part}{(4.5,3.3)}{\textbf{participation}\\\scriptsize partecipazioni, prove (R04--R05)}
+  \umlpackage{miss}{(1.5,0)}{\textbf{mission}\\\scriptsize missioni (R02)}
+  \umlpackage{acc}{(1.5,-3.3)}{\textbf{auth / user}\\\scriptsize account (R01)}
+  \umlpackage{place}{(6,-3.3)}{\textbf{place}\\\scriptsize ricerca luoghi (R02)}
+  \umlpackage{common}{(10.5,-3.3)}{\textbf{common}\\\scriptsize configurazione, errori, immagini}
+
+  \draw[d] (expl) -- (explore);
+  \draw[d] (expl) -- (part);
+  \draw[d] ($(expl.south)+(1.5,0)$) -- ($(miss.north)+(0,0)$);
+  \draw[d] (explore) -- (part);
+  \draw[d] (explore) -- (miss);
+  \draw[d] (part) -- (miss);
+  \draw[d] (notif) -- (part);
+  \draw[d] (notif.south) -- ++(0,-6.6+0.65) -- (miss.east |- 0,0) ;
+  \draw[d] (miss) -- (acc);
+  \node[note,text width=60mm,anchor=north west] at (-3.7,-5.0) {Quasi tutti i package dipendono anche da \texttt{auth}/\texttt{user} (utente della sessione) e da \texttt{common} (eccezioni, configurazione): per chiarezza sono disegnate solo le dipendenze tra moduli funzionali.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,30 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c/.style={cls=#1,anchor=north}, c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  \node[c2=58mm] (ec) at (0,0) {\centering\st{RestController}\textbf{ExploreController}
+    \nodepart{second}
+    + list(viewer, q, category, \ldots, page) : PageResponse\\
+    + map(viewer, q, category, \ldots) : List$<$MapPoint$>$\\
+    + detail(viewer, id) : MissionDetail};
+  \node[c2=58mm] (es) at (0,-3.6) {\centering\st{Service}\textbf{ExploreService}
+    \nodepart{second}
+    + search(viewer, filters, pageable) : PageResponse\\
+    + mapPoints(viewer, filters) : List$<$MapPoint$>$\\
+    + detail(viewer, missionId) : MissionDetail  \{senza obiettivi se segreta\}\\
+    + cards(viewer, missions) : Map$<$Long, MissionCard$>$};
+  \node[c2=58mm] (ms) at (0,-7.6) {\centering\st{utility}\textbf{MissionSpecifications}
+    \nodepart{second}
+    \textasciitilde{} \underline{published(), matches(text)}\\
+    \textasciitilde{} \underline{inCategory(category), hasLocation()}\\
+    \textasciitilde{} \underline{acceptableBy(userId)} : Specification$<$Mission$>$};
+  \node[ref=34mm] (mr) at (7.2,-3.0) {\textit{mission}\\\textbf{MissionRepository}};
+  \node[ref=34mm] (pr) at (7.2,-5.0) {\textit{participation}\\\textbf{ParticipationRepository}};
+  \pkgframe{(ec)(ms)}{explore}
+  \draw[navig] (ec) -- (es);
+  \draw[dep] (es) -- node[stereo,right] {«use»} (ms);
+  \draw[navig] ($(es.east)+(0,0.5)$) -- ++(0.6,0) |- (mr.west);
+  \draw[navig] ($(es.east)+(0,-0.5)$) -- ++(0.6,0) |- (pr.west);
+\end{tikzpicture}
+\end{document}
