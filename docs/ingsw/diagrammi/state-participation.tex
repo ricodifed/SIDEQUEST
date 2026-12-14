@@ -1,39 +1,54 @@
-\documentclass[tikz,border=4pt]{standalone}
+\documentclass[tikz,border=6pt]{standalone}
 \input{stile}
+% Statechart UML della partecipazione: stato composito "Attiva", compartimenti delle attivita' interne,
+% pseudostato di scelta per l'esito della scadenza e della revisione.
+\tikzset{
+  sts/.style={rectangle split,rectangle split parts=2,rounded corners=6pt,draw=uline,thick,
+    rectangle split part fill={ufill,white},align=left,font=\footnotesize,inner sep=3pt,
+    text width=#1},
+  sts/.default=40mm,
+  choice/.style={diamond,draw=uline,thick,fill=white,minimum size=7mm,inner sep=0},
+  lab/.style={tlabel,font=\scriptsize},
+}
 \begin{document}
-\begin{tikzpicture}[st/.append style={minimum width=30mm}]
-  \node[initial] (i) at (5,3) {};
-  \node[st] (acc) at (5,0)     {\textbf{ACCEPTED}\\\scriptsize attiva};
-  \node[st] (inp) at (5,-5.5)  {\textbf{IN\_PROGRESS}\\\scriptsize attiva};
-  \node[st] (com) at (12.5,-5.5) {\textbf{COMPLETED}\\\scriptsize entry / closedAt, score =\\\scriptsize somma punti verificati};
-  \node[st] (awr) at (12.5,-11) {\textbf{AWAITING\_REVIEW}\\\scriptsize attiva, tempo finito:\\\scriptsize decide l'autore};
-  \node[st] (exp) at (5,-15)   {\textbf{EXPIRED}\\\scriptsize entry / closedAt =\\\scriptsize deadline, score = 0};
-  \node[st] (abn) at (-2.5,-2.75) {\textbf{ABANDONED}\\\scriptsize entry / closedAt,\\\scriptsize score = 0};
-  \node[final] (f1) at (12.5,-2.6) {};
-  \node[final] (f2) at (-2.5,-0.2) {};
-  \node[final] (f3) at (1.2,-15) {};
+\begin{tikzpicture}
+  % stato composito
+  \draw[uline,thick,rounded corners=10pt,fill=ufill!35] (-1.2,-1.0) rectangle (10.4,-13.6);
+  \node[anchor=north west,font=\small\bfseries] at (-1.0,-1.1) {Attiva};
+  \draw[uline] (-1.2,-1.75) -- (10.4,-1.75);
 
-  \draw[trans] (i) -- node[tlabel,right,align=left,xshift=2pt] {accept(missione, utente) [AcceptancePolicy rispettata]\\/ deadline = acceptedAt + durata (solo segrete)} (acc);
+  % stati
+  \node[initial] (i) at (2.5,0.4) {};
+  \node[sts] (acc) at (2.5,-3.2) {\centering\textbf{ACCEPTED}\par\nodepart{second}\hyphenpenalty=10000 entry / deadline = acceptedAt + durata (solo missioni segrete)};
+  \node[sts=46mm] (inp) at (2.5,-7.4) {\centering\textbf{IN\_PROGRESS}\par\nodepart{second}\hyphenpenalty=10000 submitProof(o, p) / registra la prova\\review(o, esito) / registra l'esito};
+  \node[choice] (c) at (2.5,-11.0) {};
+  \node[sts=38mm] (awr) at (7.9,-11.0) {\centering\textbf{AWAITING\_REVIEW}\par\nodepart{second}\hyphenpenalty=10000 do / attende la decisione dell'autore};
 
-  \draw[trans] (acc) -- node[tlabel,right,align=left] {submitProof(obiettivo, prova)\\{[now \textless{} deadline]}} (inp);
-  \draw[trans] (inp.south) .. controls +(-0.6,-1.8) and +(-1.8,-0.6) .. node[tlabel,left,align=right,pos=.6] {submitProof / review\\{[restano obiettivi}\\{da verificare]}} (inp.west);
+  \node[sts=38mm] (abn) at (14.6,-3.2) {\centering\textbf{ABANDONED}\par\nodepart{second}\hyphenpenalty=10000 entry / closedAt = now,\\score = 0};
+  \node[sts=38mm] (com) at (14.6,-7.4) {\centering\textbf{COMPLETED}\par\nodepart{second}\hyphenpenalty=10000 entry / closedAt,\\score = somma dei punti\\verificati};
+  \node[sts=38mm] (exp) at (14.6,-15.2) {\centering\textbf{EXPIRED}\par\nodepart{second}\hyphenpenalty=10000 entry / closedAt,\\score = 0};
+  \node[final] (f1) at (14.6,-0.9) {};
+  \node[final] (f2) at (14.6,-10.0) {};
+  \node[final] (f3) at (14.6,-17.5) {};
 
-  \draw[trans] (inp) -- node[tlabel,above,align=center] {submitProof / review\\{[tutti gli obiettivi}\\{verificati]}}
-                       node[tlabel,below,align=center] {complete() [obbligatori\\verificati, now \textless{} deadline]\\\textit{oppure} applyDeadline(now)\\{[scaduta, obbligatori}\\{verificati]}} (com);
+  % transizioni
+  \draw[trans] (i) -- node[lab,right,align=left,pos=.4] {accept(missione, utente)\\{[regole di accettazione rispettate]}} (acc);
+  \draw[trans] (acc) -- node[lab,right] {submitProof(o, p)} (inp);
+  \draw[trans] (acc) -- node[lab,above] {abandon() [now \textless{} deadline]} (abn);
+  \draw[trans] (inp.north east) -- node[lab,sloped,above] {abandon() [now \textless{} deadline]} (abn.south west);
+  \draw[trans] (inp) -- node[lab,above,align=center] {submitProof / review\\{[tutti gli obiettivi verificati]}}
+                        node[lab,below,align=center] {complete()\\{[obbligatori verificati]}} (com);
 
-  \draw[trans] (inp) -- node[tlabel,sloped,above,pos=.5,align=center] {applyDeadline(now) [scaduta,\\un obbligatorio in revisione]} (awr);
-  \draw[trans] (awr) -- node[tlabel,right,align=left,pos=.5] {review(...)\\{[nessun obbligatorio}\\{in revisione,}\\{obbligatori verificati]}} (com);
-  \draw[trans] (awr) -- node[tlabel,sloped,above,align=center] {review(...) [nessun obbligatorio\\in revisione, almeno un\\obbligatorio non verificato]} (exp);
-  \draw[trans] (inp) -- node[tlabel,left,align=right,pos=.45] {applyDeadline(now)\\{[scaduta, altrimenti]}} (exp);
+  \draw[trans] (inp) -- node[lab,right] {when(now $\geq$ deadline)} (c);
+  \draw[trans] (acc.west) -- ++(-1.3,0) |- node[lab,pos=.25,left,align=right] {when(now\\$\geq$ deadline)} (c.west);
 
-  \draw[trans] (acc) -- node[tlabel,sloped,above,align=center] {abandon()\\{[now \textless{} deadline]}} (abn);
-  \draw[trans] (inp.north west) -- node[tlabel,sloped,below,align=center] {abandon()\\{[now \textless{} deadline]}} (abn.south east);
-  \draw[trans] (acc.east) -- (16.4,0) -- node[tlabel,pos=.5,right,align=left] {applyDeadline(now)\\{[scaduta]}} (16.4,-17) -| (exp.south);
+  \draw[trans] (c) -- node[lab,sloped,above,pos=.6] {[obbligatori verificati]} (com.south west);
+  \draw[trans] (c) -- node[lab,above,align=center] {[obbligatorio\\in revisione]} (awr);
+  \draw[trans] (awr.south) .. controls +(0,-1.4) and +(0.4,-1.4) .. node[lab,below] {review(o, esito)} (c.south east);
+  \draw[trans] (c.south) |- node[lab,pos=.75,above] {[altrimenti]} (exp.west);
 
-  \draw[trans] (com) -- (f1);
-  \draw[trans] (abn) -- (f2);
+  \draw[trans] (abn) -- (f1);
+  \draw[trans] (com) -- (f2);
   \draw[trans] (exp) -- (f3);
-
-  \node[note,text width=58mm,anchor=north west] at (-4.2,-16.6) {applyDeadline è invocato a ogni lettura della partecipazione e dal \texttt{DeadlineJob} ogni 30\,s; per le missioni ordinarie \texttt{deadline} è nulla e la scadenza non scatta mai.};
 \end{tikzpicture}
 \end{document}

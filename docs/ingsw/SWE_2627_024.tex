@@ -985,15 +985,17 @@ L'entità con il ciclo di vita meno banale è la \codebr{Participation}: sei sta
 \begin{figure}[H]
   \centering
   \makebox[\textwidth][c]{\includegraphics[width=16cm]{diagrammi/state-participation.pdf}}
-  \caption{Statechart della partecipazione. Gli stati ``attivi'' sono quelli in cui un utente non può accettare di nuovo la stessa missione.}
+  \caption{Statechart della partecipazione.}
   \label{fig:state-participation}
 \end{figure}
 
-Alcune osservazioni:
+Lettura del diagramma:
 \begin{itemize}
-\item Da ACCEPTED non si va mai direttamente a COMPLETED: serve almeno una prova, che porta prima in IN\_PROGRESS. Se la prima prova completa tutto, le due transizioni avvengono nella stessa operazione.
-\item La scadenza produce tre esiti diversi a seconda dei progressi. Il tempo di chiusura registrato è la scadenza stessa, non l'istante in cui il server se ne accorge.
-\item Gli stati finali azzerano o fissano il punteggio; nessuna transizione esce da COMPLETED, ABANDONED o EXPIRED.
+\item Lo stato composito \textbf{Attiva} raggruppa ACCEPTED, IN\_PROGRESS e AWAITING\_REVIEW: finché la partecipazione è in uno di questi stati l'utente non può accettare di nuovo la stessa missione.
+\item Le transizioni sono scritte come \emph{evento [condizione] / azione}; nei compartimenti degli stati, \emph{entry} indica l'azione eseguita all'ingresso e \emph{do} l'attività svolta finché lo stato dura. Le prove e le revisioni che non chiudono la missione sono transizioni interne di IN\_PROGRESS.
+\item \emph{when(now $\geq$ deadline)} è un evento temporale: il back-end lo controlla a ogni lettura della partecipazione e ogni 30 secondi con il \code{DeadlineJob}. Per le missioni ordinarie la scadenza non esiste e l'evento non si verifica mai.
+\item Il rombo è un punto di scelta: dopo la scadenza, o dopo una revisione in AWAITING\_REVIEW, l'esito dipende dagli obiettivi obbligatori. Se sono tutti verificati la partecipazione è completata, se uno è ancora in revisione si aspetta l'autore, altrimenti è scaduta.
+\item Da ACCEPTED non si va mai direttamente a COMPLETED: serve almeno una prova, che porta prima in IN\_PROGRESS. Nessuna transizione esce da COMPLETED, ABANDONED o EXPIRED.
 \end{itemize}
 
 \subsection{Scelte di software design}
