@@ -9,7 +9,7 @@
     + get(viewer, id) : PathDetail\\
     + create / update / publish / archive\\
     + mine(actor) : List$<$PathSummary$>$};
-  \node[c2=60mm] (nearc) at (8.4,0) {\centering\st{RestController}\textbf{NearbyController}
+  \node[c2=60mm] (nearc) at (7.4,0) {\centering\st{RestController}\textbf{NearbyController}
     \nodepart{second}
     + nearby(viewer, lat \{-90..90\}, lng \{-180..180\},\\\quad radiusKm \{0,1..50\}) : NearbyResult};
 
@@ -20,7 +20,7 @@
     + publish(actor, pathId) / archive(actor, pathId)\\
     + published(pageable) / mine(actor)\\
     + get(viewer, pathId) : PathDetail  \{con progresso\}};
-  \node[c2=60mm] (nears) at (8.4,-3.6) {\centering\st{Service}\textbf{NearbyService}
+  \node[c2=60mm] (nears) at (7.4,-3.6) {\centering\st{Service}\textbf{NearbyService}
     \nodepart{second}
     + nearby(viewer, lat, lng, radiusKm) : NearbyResult\\
     - \underline{inBox(box) : Specification$<$Mission$>$}};
@@ -35,10 +35,10 @@
     + update(title, summary, missions, now)\\
     + publish(now) / archive(now)\\
     + isAuthoredBy(userId) : boolean};
-  \node[c2=30mm] (step) at (0,-13.4) {\centering\st{entity}\textbf{PathStep}
+  \node[c2=30mm] (step) at (0,-14.1) {\centering\st{entity}\textbf{PathStep}
     \nodepart{second}
     - position : int};
-  \node[c=62mm] (prog) at (8.4,-8.2) {\centering\st{record}\textbf{PathProgress}
+  \node[c=62mm] (prog) at (7.4,-8.2) {\centering\st{record}\textbf{PathProgress}
     \nodepart{second}
     states : List$<$StepState$>$\\
     completed, countable : int\\
@@ -46,36 +46,36 @@
     \nodepart{third}
     + \underline{evaluate(steps : List$<$StepInput$>$) : PathProgress}\\
     + percent() : int};
-  \node[c2=62mm] (si) at (8.4,-12.6) {\centering\st{record}\textbf{StepInput}
+  \node[c2=62mm] (si) at (7.4,-12.4) {\centering\st{record}\textbf{StepInput}
     \nodepart{second}
     missionAvailable : boolean, ownMission : boolean,\\
     outcome : Outcome \{NOT\_STARTED, IN\_PROGRESS,\\\quad COMPLETED, FAILED\}};
-  \node[c2=50mm] (ss) at (8.4,-15.2) {\centering\st{enumeration}\textbf{StepState}
+  \node[c2=50mm] (ss) at (7.4,-15.5) {\centering\st{enumeration}\textbf{StepState}
     \nodepart{second}
     COMPLETED, IN\_PROGRESS, AVAILABLE,\\
     LOCKED, FAILED, WITHDRAWN, OWN};
-  \node[c2=58mm] (geo) at (16.4,-3.6) {\centering\st{utility}\textbf{GeoDistance}
+  \node[c2=58mm] (geo) at (14,-3.6) {\centering\st{utility}\textbf{GeoDistance}
     \nodepart{second}
     + EARTH\_RADIUS\_KM = 6371,0088\\
     + \underline{haversineKm(lat1, lng1, lat2, lng2) : double}\\
     + \underline{boundingBox(lat, lng, radiusKm) : BoundingBox}};
-  \node[box,anchor=north,text width=26mm] (mission) at (16.4,-16.0) {\textit{mission}\\\textbf{Mission}};
-  \node[box,anchor=north,text width=26mm] (explore) at (16.4,-0.2) {\textit{explore}\\\textbf{ExploreService}};
-  \node[box,anchor=north,text width=34mm] (prepo) at (16.4,-11.4) {\textit{participation}\\\textbf{ParticipationRepository}};
-  \node[box,anchor=north,text width=26mm] (user) at (-6,-8.6) {\textit{user}\\\textbf{User}};
+  \node[box,anchor=north,text width=26mm] (mission) at (14.2,-14.1) {\textit{mission}\\\textbf{Mission}};
+  \node[box,anchor=north,text width=26mm] (explore) at (14,-0.2) {\textit{explore}\\\textbf{ExploreService}};
+  \node[box,anchor=north,text width=34mm] (prepo) at (14,-10.7) {\textit{participation}\\\textbf{ParticipationRepository}};
+  \node[box,anchor=north,text width=26mm] (user) at (0,-17.2) {\textit{user}\\\textbf{User}};
 
   \draw[navig] (pathc) -- (paths);
   \draw[navig] (nearc) -- (nears);
   \draw[navig] (paths) -- (path);
   \draw[dep] (paths.south east) -- node[stereo,sloped,above] {«use»} (prog.north west);
   \draw[composition] (path) -- node[mult,pos=.85,right] {2..10} node[mult,pos=.15,right] {1} node[stereo,left] {steps} (step);
-  \draw[navig] (step.south) -- ++(0,-3.0) -| node[mult,pos=.48,above] {1} node[mult,pos=.04,right] {*} (mission.south);
-  \draw[navig] (path.west) -- node[mult,pos=.85,above] {1} node[stereo,below] {author} (user.east);
+  \draw[navig] (step.east) -- node[mult,pos=.06,above] {*} node[mult,pos=.95,above] {1} (step.east -| mission.west);
+  \draw[navig] (path.west) -- ++(-0.6,0) |- node[mult,pos=.95,above] {1} node[stereo,pos=.25,left] {author} (user.west);
   \draw[composition] (prog) -- (si);
   \draw[dep] (si) -- (ss);
   \draw[navig] (nears.east) -- (geo.west);
   \draw[navig] (nears.north east) -- (explore.west);
-  \draw[dep] (nears.south east) -- node[stereo,sloped,above] {«query»} (mission.north west);
-  \draw[dep] ($(paths.south east)+(0,0.4)$) -- ++(9.9,0) |- node[stereo,pos=.75,above] {«query»} (prepo.west);
+  \draw[dep] ($(nears.south east)+(0,0.3)$) -| (10.85,-13.4) -| node[stereo,pos=.25,above] {«query»} (mission.north);
+  \draw[dep] ($(paths.east)+(0,-0.6)$) -- ++(0.55,0) |- node[stereo,pos=.8,above] {«query»} (prepo.west);
 \end{tikzpicture}
 \end{document}

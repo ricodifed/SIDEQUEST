@@ -11,14 +11,14 @@
     + get(actor, id) : ParticipationView\\
     + abandon(actor, id) : ParticipationView\\
     + mine(actor) : List$<$ParticipationSummary$>$};
-  \node[c2=72mm] (prc) at (8.6,0) {\centering\st{RestController}\textbf{ProofController}
+  \node[c2=72mm] (prc) at (7.9,0) {\centering\st{RestController}\textbf{ProofController}
     \nodepart{second}
     + submit(actor, id, objectiveId, text, image) : ParticipationView\\
     + review(actor, id, objectiveId, request) : ParticipationView\\
     + complete(actor, id) : ParticipationView\\
     + image(actor, id, objectiveId) : ResponseEntity\\
     + pendingReviews(actor) : List$<$PendingReview$>$};
-  \node[c2=40mm] (view) at (16.2,0) {\centering\st{record DTO}\textbf{ParticipationView}
+  \node[c2=40mm] (view) at (14.3,0) {\centering\st{record DTO}\textbf{ParticipationView}
     \nodepart{second}
     status, deadline, serverNow,\\
     remainingSeconds, score,\\
@@ -34,34 +34,34 @@
     + get(actor, participationId) : ParticipationView\\
     + abandon(actor, participationId) : ParticipationView\\
     + mine(actor) : List$<$ParticipationSummary$>$};
-  \node[c2=72mm] (prs) at (8.6,-4.6) {\centering\st{Service}\textbf{ProofService}
+  \node[c2=72mm] (prs) at (7.9,-4.6) {\centering\st{Service}\textbf{ProofService}
     \nodepart{second}
     + submit(actor, participationId, objectiveId, text, image)\\
     + review(actor, participationId, objectiveId, approved, note)\\
     + complete(actor, participationId)\\
     + pendingReviews(actor) : List$<$PendingReview$>$\\
     + image(actor, participationId, objectiveId) : StoredImage};
-  \node[c2=44mm] (img) at (16.2,-4.6) {\centering\st{Component}\textbf{ImageStorage}
+  \node[c2=44mm] (img) at (14.3,-4.6) {\centering\st{Component}\textbf{ImageStorage}
     \nodepart{second}
     + store(file) : String\\
     + resolve(storedName) : Path\\
     + deleteQuietly(storedName)};
 
-  \node[c2=52mm] (acc) at (-1,-9.4) {\centering\st{Component}\textbf{ParticipationAccess}
+  \node[c2=52mm] (acc) at (0,-9.4) {\centering\st{Component}\textbf{ParticipationAccess}
     \nodepart{second}
     + visibleTo(actor, id) : Participation\\
     + ownedBy(actor, id) : Participation\\
     + reviewableBy(actor, id) : Participation};
-  \node[c2=50mm] (dl) at (5.4,-9.4) {\centering\st{Component}\textbf{ParticipationDeadlines}
+  \node[c2=50mm] (dl) at (7.6,-9.4) {\centering\st{Component}\textbf{ParticipationDeadlines}
     \nodepart{second}
     + closeIfDue(participationId, now) : boolean};
-  \node[c2=40mm] (job) at (5.4,-12.2) {\centering\st{Component}\textbf{DeadlineJob}
+  \node[c2=40mm] (job) at (7.6,-12) {\centering\st{Component}\textbf{DeadlineJob}
     \nodepart{second}
     + closeExpired()  \{@Scheduled 30 s\}};
-  \node[c2=50mm] (pmu) at (11.6,-9.4) {\centering\st{Component}\textbf{ParticipationMissionUsage}
+  \node[c2=50mm] (pmu) at (14.3,-9.4) {\centering\st{Component}\textbf{ParticipationMissionUsage}
     \nodepart{second}
     + hasParticipants(missionId) : boolean};
-  \node[c2=44mm] (mu) at (17.2,-9.4) {\centering\st{interface}\textbf{MissionUsage}
+  \node[c2=44mm] (mu) at (14.3,-12) {\centering\st{interface}\textbf{MissionUsage}
     \nodepart{second}
     \textit{(package mission)}\\
     + hasParticipants(missionId) : boolean};
@@ -72,18 +72,18 @@
     \nodepart{second}
     + submitProof(objective, proof,\\\quad verifiers, now)\\
     + review(...), complete(...),\\\quad abandon(...), applyDeadline(...)};
-  \node[c2=46mm] (pv) at (6.6,-14.9) {\centering\st{registry}\textbf{ProofVerifiers}
+  \node[c2=46mm] (pv) at (7.6,-14.9) {\centering\st{registry}\textbf{ProofVerifiers}
     \nodepart{second}
     + forType(type) : ProofVerifier\\
     + \underline{defaults() : ProofVerifiers}};
-  \node[c2=50mm] (ver) at (13,-14.9) {\centering\st{interface, strategy}\textbf{ProofVerifier}
+  \node[c2=50mm] (ver) at (14.3,-14.9) {\centering\st{interface, strategy}\textbf{ProofVerifier}
     \nodepart{second}
     + supports() : VerificationType\\
     + verify(objective, proof) : ProgressStatus};
-  \node[c2=44mm] (auto) at (10.4,-18.2) {\centering\textbf{AutoTextVerifier}
+  \node[c2=44mm] (auto) at (10.2,-18.2) {\centering\textbf{AutoTextVerifier}
     \nodepart{second}
     + \underline{matches(expected, given) : boolean}};
-  \node[c2=36mm] (rev) at (16,-18.2) {\centering\textbf{ReviewVerifier}
+  \node[c2=36mm] (rev) at (15.4,-18.2) {\centering\textbf{ReviewVerifier}
     \nodepart{second}
     verify(...) = PENDING\_REVIEW};
 
@@ -95,7 +95,7 @@
     + findDueIds(now, statuses) : List$<$Long$>$};
 
   % notifiche
-  \node[c2=48mm] (nl) at (20.4,-14.9) {\centering\st{Component}\textbf{NotificationListener}
+  \node[c2=48mm] (nl) at (13.4,-21.4) {\centering\st{Component}\textbf{NotificationListener}
     \nodepart{second}
     + on(ParticipationEvent)  \{after commit\}\\
     + on(MissionEvent)};
@@ -110,14 +110,14 @@
   \draw[navig] ($(prs.south)+(-2.4,0)$) -- (dl.north);
   \draw[navig] ($(prs.south)+(-3.4,0)$) -- (acc.north east);
   \draw[navig] (job) -- (dl);
-  \draw[realize] (pmu) -- (mu);
-  \draw[navig] ($(prs.south)+(2.6,0)$) -- ++(0,-0.9) -| ($(pv.north)+(1.6,0)$);
+  \draw[realize] (pmu.south) -- (mu.north);
+  \draw[navig] ($(prs.south)+(3.3,0)$) -- ($(prs.south)+(3.3,0)$ |- 0,-14.4) -| ($(pv.north)+(1.6,0)$);
   \draw[aggregation] (pv) -- node[mult,pos=.85,above] {2} (ver);
   \draw[realize] (auto.north) -- ($(ver.south)+(-1.2,0)$);
   \draw[realize] (rev.north) -- ($(ver.south)+(1.2,0)$);
   \draw[dep] (part) -- node[stereo,above] {«use»} (pv);
   \draw[navig] (acc.west) -- ++(-0.5,0) |- ($(repo.west)+(0,0.3)$);
   \draw[dep] (repo.north) -- node[stereo,right] {«persist»} (part.south);
-  \draw[dep] (nl.north) |- node[stereo,pos=.7,above] {ParticipationEvent (dopo il commit)} (1.4,-14.1) -- ($(part.north)+(1.4,0)$);
+  \draw[dep] (nl.west) -- node[stereo,above] {ParticipationEvent (dopo il commit)} (-4.1,0 |- nl.west) |- ($(part.west)+(0,-0.3)$);
 \end{tikzpicture}
 \end{document}

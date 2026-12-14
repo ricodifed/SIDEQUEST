@@ -25,7 +25,6 @@
 \usepackage[table]{xcolor}
 \usepackage{enumitem}
 \usepackage{listings}
-\usepackage{pdflscape}
 \usepackage{tcolorbox}
 \usepackage{amssymb}
 \usepackage[hidelinks]{hyperref}
@@ -400,11 +399,11 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \caption{Caso d'uso: Creare e pubblicare una missione}
 \label{tab:uc_crea_missione}\\
 \hline
-\multicolumn{2}{|c|}{\textbf{UC-1: Creare e pubblicare una missione}} \\
+\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-1: Creare e pubblicare una missione}} \\
 \hline
 \endfirsthead
 \hline
-\multicolumn{2}{|c|}{\textbf{UC-1: Creare e pubblicare una missione - Continua}} \\
+\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-1: Creare e pubblicare una missione - Continua}} \\
 \hline
 \endhead
 \hline
@@ -497,11 +496,11 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \caption{Caso d'uso: Accettare una missione segreta a tempo}
 \label{tab:uc_accetta}\\
 \hline
-\multicolumn{2}{|c|}{\textbf{UC-2: Accettare una missione segreta a tempo}} \\
+\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-2: Accettare una missione segreta a tempo}} \\
 \hline
 \endfirsthead
 \hline
-\multicolumn{2}{|c|}{\textbf{UC-2: Accettare una missione segreta a tempo - Continua}} \\
+\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-2: Accettare una missione segreta a tempo - Continua}} \\
 \hline
 \endhead
 \hline
@@ -590,11 +589,11 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \caption{Caso d'uso: Inviare una prova per un obiettivo}
 \label{tab:uc_prova}\\
 \hline
-\multicolumn{2}{|c|}{\textbf{UC-3: Inviare una prova per un obiettivo}} \\
+\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-3: Inviare una prova per un obiettivo}} \\
 \hline
 \endfirsthead
 \hline
-\multicolumn{2}{|c|}{\textbf{UC-3: Inviare una prova per un obiettivo - Continua}} \\
+\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-3: Inviare una prova per un obiettivo - Continua}} \\
 \hline
 \endhead
 \hline
@@ -727,9 +726,9 @@ La Figura \ref{fig:mockup_uc3} mostra la pagina della partecipazione di UC-3, co
 \section{Design del sistema}\label{sec:design-sistema}
 % =====================================================================
 
-\subsection{Architettura proposta}
+\subsection{Architettura del sistema}
 
-SideQuest è un'applicazione full-stack con due macro-componenti indipendenti: un \emph{back-end} che custodisce dati, regole e autorizzazioni ed espone API REST, e un \emph{front-end} Single Page Application che usa solo quelle API. Il terzo componente è il database PostgreSQL, accessibile esclusivamente dal back-end. I tre servizi girano in container orchestrati da Docker Compose.
+Il sistema adotta una struttura client-server composta da un front-end Angular e un back-end Spring Boot, che comunicano esclusivamente tramite API REST. Il terzo componente è il database PostgreSQL, accessibile solo dal back-end. I tre servizi sono containerizzati con Docker e avviati insieme da Docker Compose.
 
 \begin{figure}[H]
   \centering
@@ -738,91 +737,102 @@ SideQuest è un'applicazione full-stack con due macro-componenti indipendenti: u
   \label{fig:architettura}
 \end{figure}
 
-Il browser scarica la SPA da nginx, che fa anche da reverse proxy: tutte le chiamate a \code{/\allowbreak api} vengono inoltrate al back-end sulla rete interna di Compose. Così front-end e API stanno sulla stessa origine, il cookie di sessione \code{SameSite=Strict} viaggia senza configurare CORS e la Content Security Policy può limitare le connessioni alla sola origine dell'applicazione. Le uniche risorse esterne sono le tile di OpenStreetMap, caricate da Leaflet, e Nominatim, interrogato solo dal back-end.
+Il browser scarica la Single Page Application da nginx, che fa anche da reverse proxy: le chiamate a \code{/\allowbreak api} vengono inoltrate al back-end sulla rete interna dei container. Front-end e API stanno così sulla stessa origine e il cookie di sessione viaggia senza configurare CORS. Le uniche risorse esterne sono le tile di OpenStreetMap, caricate dal browser, e il servizio Nominatim, interrogato solo dal back-end.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{3.09cm}|L{6.66cm}|L{3.94cm}|}
+\begin{longtable}{|L{3.09cm}|L{10.6cm}|}
 \hline
-\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
+\textbf{Componente} & \textbf{Responsabilità}\\ \hline
 \endfirsthead
-\hline\textbf{Componente} & \textbf{Responsabilità} & \textbf{Tecnologia}\\ \hline
+\hline\textbf{Componente} & \textbf{Responsabilità}\\ \hline
 \endhead
-SPA & Interfaccia responsive, routing, validazione immediata dei moduli, mappa, conto alla rovescia visivo, ricezione delle notifiche. Nessuna regola di dominio decisiva. & Angular 22 (componenti standalone, signals, senza Zone.js), Leaflet.\\ \hline
-nginx & Distribuzione dei file statici, proxy di \code{/\allowbreak api}, intestazioni di sicurezza e CSP. & nginx.\\ \hline
-API REST & Ricezione delle richieste, validazione dei parametri (Bean Validation), traduzione da e verso i DTO, documentazione OpenAPI. & Spring Web, springdoc-openapi.\\ \hline
-Sicurezza & Lettura e verifica del JWT dal cookie, caricamento dell'utente dal database a ogni richiesta, regole per URL. & Spring Security, filtro \codebr{JwtCookieAuthenticationFilter}.\\ \hline
-Service & Un metodo per caso d'uso: transazioni, controlli di proprietà, coordinamento tra repository e aggregati. & Spring, \code{@Transactional}.\\ \hline
-Dominio & Entità e aggregati con le loro transizioni di stato; funzioni pure per timer, punteggio, accettazione, distanza. & Java 21, JPA (solo mapping).\\ \hline
-Repository & Accesso ai dati, query derivate e \emph{specification}, blocchi pessimistici dove serve. & Spring Data JPA, Hibernate.\\ \hline
-Notifiche & Ascolto degli eventi di dominio dopo il commit, salvataggio della notifica, invio sulle connessioni SSE aperte. & \codebr{@TransactionalEventListener}, \code{SseEmitter}.\\ \hline
-Job di scadenza & Chiusura periodica delle partecipazioni scadute che nessuno apre. & \code{@Scheduled}, ogni 30 s.\\ \hline
-Database & Persistenza di account, missioni, partecipazioni, progressi, notifiche e percorsi; vincoli di integrità. & PostgreSQL 17, migrazioni Flyway.\\ \hline
-Storage immagini & Immagini delle prove fuori dalla cartella pubblica, lette solo tramite API autorizzate. & Volume Docker \code{uploads}.\\ \hline
+Front-end & Interfaccia responsive, navigazione, validazione immediata dei moduli, mappa, conto alla rovescia, ricezione delle notifiche. Non prende decisioni di dominio.\\ \hline
+nginx & Distribuzione dei file statici, inoltro delle chiamate \code{/\allowbreak api}, intestazioni di sicurezza.\\ \hline
+Back-end & API REST, autenticazione e autorizzazione, regole di dominio, transazioni, invio delle notifiche, chiusura periodica delle partecipazioni scadute.\\ \hline
+Database & Persistenza di account, missioni, partecipazioni, progressi, notifiche e percorsi; vincoli di integrità.\\ \hline
+Storage immagini & Immagini delle prove, fuori dalla cartella pubblica e lette solo tramite API autorizzate.\\ \hline
 \end{longtable}
 \end{center}
 
 \subsection{Criteri di design adottati}
 
 \begin{itemize}
-\item \textbf{Il server decide, il client mostra.} Tutto ciò che ha valore (scadenze, punteggi, esiti, permessi, visibilità degli obiettivi) è calcolato dal back-end. Il front-end replica alcune validazioni solo per dare un riscontro immediato.
-\item \textbf{Dominio ricco e testabile.} Le regole stanno negli aggregati (\code{Mission}, \codebr{Participation}, \code{Path}) e in classi di funzioni pure (\codebr{TimerCalculator}, \codebr{ScoreCalculator}, \codebr{AcceptancePolicy}, \code{GeoDistance}). I service restano sottili: caricano, chiamano il dominio, salvano.
-\item \textbf{Moduli per funzionalità.} Il codice è diviso per area (\code{mission}, \codebr{participation}, \codebr{notification}\ldots) e non per tipo tecnico; dentro ogni area le sottocartelle \code{api}, \code{service}, \code{domain}, \code{repository} separano i livelli.
-\item \textbf{Dipendenze in un solo verso.} \codebr{participation} dipende da \code{mission} e non il contrario; quando \code{mission} deve sapere se una missione ha partecipanti usa una porta, l'interfaccia \codebr{MissionUsage}. Il modulo di esplorazione avanzata vive in \code{exploration} e il nucleo non lo conosce.
-\item \textbf{Errori espliciti e uniformi.} Ogni violazione ha un codice stabile; tutte le risposte di errore sono Problem Details.
-\item \textbf{Sicurezza fin dal progetto.} Cookie \code{HttpOnly}, BCrypt, autorizzazioni doppie, CSP, nessun segreto nel repository (\code{.\allowbreak env.\allowbreak example}).
-\item \textbf{Riproducibilità.} Un solo comando avvia tutto, con dati dimostrativi creati da un seeder idempotente.
+\item \textbf{Il server decide, il client mostra}: scadenze, punteggi, esiti, permessi e visibilità degli obiettivi sono calcolati dal back-end; il front-end ripete alcune validazioni solo per dare un riscontro immediato.
+\item \textbf{Separazione delle responsabilità}: controller, service, dominio e repository sono livelli distinti; le regole stanno nel dominio e i controller non contengono logica.
+\item \textbf{Moduli per funzionalità}: il codice è diviso per area funzionale e non per tipo tecnico, così ogni requisito si ritrova in un solo posto.
+\item \textbf{Alta coesione e basso accoppiamento}: le dipendenze tra moduli vanno in un solo verso e il modulo di esplorazione avanzata si aggiunge al nucleo senza modificarlo.
+\item \textbf{Comunicazione tramite rete}: il front-end comunica con il back-end solo via HTTP e non accede mai al database.
+\item \textbf{Sicurezza by design}: password con BCrypt, sessione in cookie \code{HttpOnly}, autorizzazioni controllate sul server, Content Security Policy, nessun segreto nel repository.
+\item \textbf{Portabilità}: con Docker l'ambiente di esecuzione è lo stesso su ogni macchina e un solo comando avvia il sistema con i dati dimostrativi.
 \end{itemize}
 
-\subsection{Scelte tecnologiche e motivazioni}
+\subsection{Scelte tecnologiche adottate}
 
-\paragraph{Back-end: Java 21 e Spring Boot 3.5.} Java è un linguaggio orientato agli oggetti con tipizzazione statica, \emph{record} per i DTO e i valori immutabili, \emph{switch} esaustivi sugli enum (usati per le tabelle di transizione degli stati) e un ecosistema maturo per i test. Spring Boot fornisce in un'unica piattaforma web, sicurezza, accesso ai dati, validazione, scheduling e gestione degli eventi transazionali: tutte funzioni che SideQuest usa. L'alternativa considerata era Node.js con NestJS; è stata scartata perché la parte più delicata del progetto (transazioni, blocchi di riga, test di concorrenza con un database reale) è più semplice e meglio documentata con Spring e JPA.
+\subsubsection{Back-end: Java con Spring Boot}
 
-\paragraph{Persistenza: PostgreSQL 17 e Flyway.} I dati sono fortemente relazionali (utenti, missioni, obiettivi, partecipazioni, progressi) e alcune regole si esprimono meglio come vincoli del database: l'indice unico \emph{parziale} sulle partecipazioni attive garantisce che un utente abbia al più una partecipazione attiva per missione anche con richieste simultanee, gli indici su \code{lower(nickname)} rendono il nickname univoco senza distinzione di maiuscole, i \code{CHECK} rifiutano combinazioni impossibili (durata senza modalità segreta, coordinate a metà). PostgreSQL supporta tutto questo e il blocco \code{SELECT \ldots{} FOR UPDATE} usato da \codebr{findByIdForUpdate}. Flyway versiona lo schema: c'è un'unica migrazione iniziale, perché il progetto non ha ancora un database in produzione. Il back-end gestisce direttamente la persistenza, senza servizi esterni di tipo BaaS.
+Il back-end usa \textbf{Java 21} con \textbf{Spring Boot 3.5}. Java è un linguaggio orientato agli oggetti con tipizzazione statica, \emph{record} per i DTO e \emph{switch} esaustivi sugli enum, utili per le tabelle di transizione degli stati. Spring Boot fornisce in un'unica piattaforma tutto ciò che serve a SideQuest:
+\begin{itemize}
+\item \textbf{Spring Web}: API REST con validazione dei parametri e documentazione OpenAPI;
+\item \textbf{Spring Data JPA} con Hibernate: repository dichiarativi e blocchi di riga dove serve;
+\item \textbf{Spring Security}: autenticazione con JWT in cookie e autorizzazione per ruolo;
+\item \textbf{eventi transazionali e scheduling}: notifiche inviate solo dopo il commit e job periodico per le scadenze.
+\end{itemize}
+L'alternativa considerata era Node.js con NestJS; è stata scartata perché la parte più delicata del progetto (transazioni, concorrenza, test su database reale) è più semplice e meglio documentata con Spring e JPA.
 
-\paragraph{Front-end: Angular 22.} Angular offre in modo nativo routing con caricamento differito, form con validazione, client HTTP con intercettori e una struttura a componenti che aiuta a tenere coerenti pagine simili. I \emph{signals} rendono semplice aggiornare l'interfaccia quando arriva una notifica o scorre il timer, senza Zone.js. Per la mappa si usa Leaflet con i dati di OpenStreetMap: è leggero e non richiede chiavi d'accesso.
+\subsubsection{Database: PostgreSQL}
 
-\paragraph{Comunicazione: REST + JSON e Server-Sent Events.} Le operazioni sono richieste e risposte sincrone ben descritte da REST, documentate con OpenAPI (Swagger UI su \code{/\allowbreak api/\allowbreak swagger-ui.\allowbreak html}, specifica esportata in \code{docs/\allowbreak api/\allowbreak openapi.\allowbreak json}). Per le notifiche serve solo il verso server $\rightarrow$ client: SSE è più semplice di WebSocket, passa dal proxy come una normale risposta HTTP, invia il cookie in automatico e il browser si riconnette da solo.
+I dati sono fortemente relazionali e alcune regole si esprimono meglio come vincoli del database: l'indice unico \emph{parziale} sulle partecipazioni attive impedisce due partecipazioni attive alla stessa missione anche con richieste simultanee, i \code{CHECK} rifiutano combinazioni impossibili, l'indice su \code{lower(nickname)} rende il nickname univoco senza distinzione di maiuscole. \textbf{PostgreSQL 17} supporta tutto questo; lo schema è versionato con \textbf{Flyway}. Il back-end gestisce direttamente la persistenza, senza servizi esterni di tipo BaaS.
 
-\paragraph{Sessione: JWT in cookie HttpOnly.} Un token firmato permette al back-end di restare stateless; tenerlo in un cookie \code{HttpOnly} invece che in \codebr{localStorage} lo rende illeggibile a un eventuale script iniettato. Il token contiene solo l'identificativo: l'utente si rilegge a ogni richiesta, così un cambio di ruolo o una disabilitazione valgono subito. I rischi residui (niente token CSRF dedicato, revoca solo per scadenza, nessun limite ai tentativi di accesso) sono documentati e accettati per il contesto del progetto.
+\subsubsection{Front-end: Angular}
 
-\paragraph{Containerizzazione: Docker Compose.} L'applicazione deve poter essere avviata su qualsiasi macchina in pochi minuti, senza installare runtime. Compose definisce \code{postgres}, \code{backend} e \code{frontend}, più i servizi \code{e2e} e \code{sonarqube} attivabili con un profilo. Il back-end è costruito con una build multi-stadio (compilazione con il Maven Wrapper in un'immagine JDK, solo il JRE nell'immagine finale).
+La scelta di \textbf{Angular 22} con TypeScript è guidata da modularità e tipizzazione:
+\begin{itemize}
+\item \textbf{componenti standalone}: pagine e controlli riutilizzabili, caricati solo quando servono;
+\item \textbf{signals}: l'interfaccia si aggiorna quando arriva una notifica o scorre il timer, senza Zone.js;
+\item \textbf{form e client HTTP integrati}: validazione dei moduli e intercettori per gli errori del server;
+\item \textbf{Leaflet con OpenStreetMap}: mappa leggera che non richiede chiavi d'accesso.
+\end{itemize}
 
-\subsection{Comunicazione tra i componenti: API principali}
+\subsubsection{Comunicazione tra i componenti}
 
-\begin{center}
-\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|L{2.75cm}|L{7.7cm}|L{3.1cm}|}
-\hline
-\textbf{Area} & \textbf{Endpoint} & \textbf{Accesso}\\ \hline
-\endfirsthead
-\hline\textbf{Area} & \textbf{Endpoint} & \textbf{Accesso}\\ \hline
-\endhead
-Sessione (R01) & \code{POST /\allowbreak api/\allowbreak auth/\allowbreak register}, \code{/\allowbreak login}, \code{/\allowbreak logout}; \code{GET /\allowbreak api/\allowbreak auth/\allowbreak session}, \code{/\allowbreak nickname-availability} & pubblico\\ \hline
-Profilo (R01) & \code{GET}, \code{PUT /\allowbreak api/\allowbreak users/\allowbreak me} & autenticato\\ \hline
-Amministrazione & \code{GET /\allowbreak api/\allowbreak admin/\allowbreak users}; \code{PATCH /\allowbreak api/\allowbreak admin/\allowbreak users/\allowbreak \{id\}\allowbreak /role}, \code{/\allowbreak enabled} & ADMIN\\ \hline
-Catalogo (R03) & \code{GET /\allowbreak api/\allowbreak missions}, \code{/\allowbreak api/\allowbreak missions/\allowbreak map}, \code{/\allowbreak api/\allowbreak missions/\allowbreak \{id\}\allowbreak } & pubblico\\ \hline
-Autore (R02) & \code{POST /\allowbreak api/\allowbreak missions}; \code{PUT /\allowbreak api/\allowbreak missions/\allowbreak \{id\}\allowbreak }; \code{POST \ldots/\allowbreak publish}, \code{\ldots/\allowbreak archive}; \code{GET \ldots/\allowbreak manage}, \code{/\allowbreak api/\allowbreak me/\allowbreak missions} & autore (archiviazione anche ADMIN)\\ \hline
-Luoghi (R02) & \code{GET /\allowbreak api/\allowbreak places/\allowbreak search?q} & autenticato\\ \hline
-Partecipazione (R04) & \code{POST /\allowbreak api/\allowbreak missions/\allowbreak \{id\}\allowbreak /participations}; \code{GET /\allowbreak api/\allowbreak participations/\allowbreak \{id\}\allowbreak }; \code{POST \ldots/\allowbreak abandon}; \code{GET /\allowbreak api/\allowbreak me/\allowbreak participations} & partecipante (lettura anche autore)\\ \hline
-Prove (R05) & \code{POST /\allowbreak api/\allowbreak participations/\allowbreak \{id\}\allowbreak /objectives/\{o\}/proof} (multipart), \code{\ldots/\allowbreak review}; \code{POST \ldots/\allowbreak complete}; \code{GET \ldots/\allowbreak image}; \code{GET /\allowbreak api/\allowbreak me/\allowbreak reviews} & partecipante / autore\\ \hline
-Notifiche (R06) & \code{GET /\allowbreak api/\allowbreak notifications/\allowbreak stream} (SSE), \code{/\allowbreak api/\allowbreak notifications}, \code{/\allowbreak unread-count}; \code{POST \ldots/\allowbreak \{id\}\allowbreak /read}, \code{\ldots/\allowbreak read-all} & destinatario\\ \hline
-Percorsi (R19) & \code{GET /\allowbreak api/\allowbreak paths}, \code{/\allowbreak api/\allowbreak paths/\allowbreak \{id\}\allowbreak }; \code{POST}, \code{PUT}, \code{\ldots/\allowbreak publish}, \code{\ldots/\allowbreak archive}; \code{GET /\allowbreak api/\allowbreak me/\allowbreak paths} & lettura pubblica, scrittura autenticata\\ \hline
-Vicine (R20) & \code{GET /\allowbreak api/\allowbreak missions/\allowbreak nearby?lat\&lng\&radiusKm} & pubblico\\ \hline
-\end{longtable}
-\end{center}
+Front-end e back-end comunicano con \textbf{REST e JSON}: ogni caso d'uso corrisponde a una o due chiamate (per esempio \code{POST /\allowbreak api/\allowbreak missions/\allowbreak \{id\}\allowbreak /participations} per accettare una missione). Le API sono documentate con OpenAPI e consultabili con Swagger UI. Per le notifiche serve solo il verso server $\rightarrow$ client, quindi si usano i \textbf{Server-Sent Events}: sono più semplici di WebSocket, passano dal proxy come una normale risposta HTTP e il browser si riconnette da solo. La sessione è un \textbf{JWT in un cookie \code{HttpOnly}}: il back-end resta stateless e il token non è leggibile da script nella pagina.
+
+\subsubsection{Containerizzazione: Docker e Docker Compose}
+
+Docker Compose definisce tre servizi: \code{postgres}, \code{backend} e \code{frontend}. Il back-end è costruito con una build multi-stadio (compilazione in un'immagine JDK, solo il JRE nell'immagine finale); il front-end è servito da nginx. I vantaggi principali sono la \textbf{portabilità} (basta Docker, nessun runtime da installare), l'\textbf{isolamento} dal sistema ospite e un \textbf{avvio con un solo comando}.
+
+\subsection{Back-end}
+
+Il back-end adotta un'architettura \textbf{a livelli} dentro \textbf{moduli per funzionalità}. Ogni modulo contiene i livelli che gli servono, tra questi quattro:
+\begin{itemize}
+\item \textbf{api}: controller REST e DTO; ricevono la richiesta e chiamano un solo metodo di service;
+\item \textbf{service}: un metodo per caso d'uso, con transazione e controllo dei permessi;
+\item \textbf{domain}: entità, aggregati e funzioni pure con le regole del dominio;
+\item \textbf{repository}: interfacce Spring Data per l'accesso ai dati.
+\end{itemize}
+
+I moduli sono \code{user} e \code{auth} (account e sessione, R01), \code{mission} e \code{place} (missioni e ricerca del luogo, R02), \code{explore} (catalogo, R03), \code{participation} (accettazione e prove, R04--R05), \code{notification} (R06) ed \code{exploration} (percorsi e missioni vicine, R19--R20). \code{common} raccoglie configurazione, gestione degli errori e storage delle immagini. Le dipendenze vanno in un solo verso: \code{participation} usa \code{mission} e non il contrario, e nessun modulo del nucleo dipende da \code{exploration}.
+
+\subsection{Front-end}
+
+Il front-end segue un'architettura \textbf{a componenti}. Il codice è organizzato in tre cartelle:
+\begin{itemize}
+\item \textbf{core}: servizi condivisi (sessione, notifiche), modelli dei dati, guardie delle rotte e gestione degli errori;
+\item \textbf{features}: una cartella per area funzionale (missioni, partecipazioni, notifiche, esplorazione, amministrazione\ldots), con le relative pagine;
+\item \textbf{shared}: componenti riutilizzati da più pagine, come la mappa, il conto alla rovescia, il modulo delle prove e la finestra di conferma.
+\end{itemize}
 
 \subsection{Design delle interfacce utente}
 
-L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'uso e rifinita a ogni revisione; i mock-up della Sezione~\ref{sec:requisiti} ne mostrano il risultato. Le scelte principali:
+L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'uso; i mock-up della Sezione~\ref{sec:requisiti} ne mostrano il risultato. Le scelte principali:
 
 \begin{itemize}
-\item \textbf{Navigazione stabile.} Barra in alto con Missioni, Vicino a me, Percorsi e Area personale; ``Crea missione'' è sempre a portata per chi ha fatto l'accesso; il menu dell'account si apre al clic e si chiude con Esc. Il titolo di ogni pagina coincide con la voce di menu che la apre.
-\item \textbf{Responsive per costruzione.} Due soglie: 640 pixel (menu a tendina) e 860 pixel (in Esplora elenco e mappa si alternano). Controlli di almeno 44 pixel.
-\item \textbf{Stato sempre leggibile.} Badge a pillola per lo stato di missioni, partecipazioni e obiettivi; le missioni segrete hanno una superficie scura e il cronometro in carattere monospaziato come elemento distintivo.
-\item \textbf{Errori comprensibili.} Messaggi accanto ai campi, banner quando il browser è offline, testo specifico per ogni codice di errore del server; pagina ``non trovata'' per gli indirizzi sbagliati.
-\item \textbf{Conferme nell'app.} Le azioni irreversibili usano una finestra dell'app e non \code{window.\allowbreak confirm()}, che alcuni browser integrati chiudono da soli.
-\item \textbf{Nessuna dipendenza esterna superflua.} Font ospitati dall'applicazione, così la CSP resta limitata alla propria origine.
+\item \textbf{Navigazione stabile}: barra in alto con Missioni, Vicino a me, Percorsi e Area personale; ``Crea missione'' è sempre a portata per chi ha fatto l'accesso.
+\item \textbf{Responsive}: due soglie (640 e 860 pixel) e controlli di almeno 44 pixel, così l'app si usa anche da telefono durante una missione.
+\item \textbf{Stato sempre leggibile}: badge per lo stato di missioni, partecipazioni e obiettivi; le missioni segrete hanno una superficie scura e il cronometro ben visibile.
+\item \textbf{Errori comprensibili}: messaggi accanto ai campi, avviso quando il browser è offline, testo specifico per ogni errore del server.
+\item \textbf{Conferme nell'app}: le azioni irreversibili, come accettare una missione segreta, chiedono conferma con una finestra dell'app.
 \end{itemize}
 
 \newpage
@@ -832,12 +842,12 @@ L'interfaccia è stata prototipata direttamente in Angular partendo dai casi d'u
 
 \subsection{Schema per la persistenza dei dati}
 
-Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.\allowbreak sql}, ed è normalizzato: ogni fatto si registra in un solo posto. La Figura~\ref{fig:er} riporta le otto tabelle con le relazioni e le molteplicità; ``?'' indica una colonna facoltativa.
+Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.\allowbreak sql}, ed è normalizzato: ogni fatto si registra in un solo posto. Il diagramma Entità-Relazione della Figura~\ref{fig:er} riporta le otto entità, una per tabella, con le relazioni e le cardinalità (minima, massima); il pallino pieno indica l'identificatore. Ogni relazione con cardinalità (1,1) è realizzata da una chiave esterna nella tabella dell'entità corrispondente. Per leggibilità sono omesse le colonne tecniche comuni a più tabelle: date di creazione, modifica, pubblicazione e archiviazione e la colonna \code{version}.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{diagrammi/er.pdf}
-  \caption{Schema logico del database (PostgreSQL).}
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{diagrammi/er.pdf}
+  \caption{Diagramma Entità-Relazione del database.}
   \label{fig:er}
 \end{figure}
 
@@ -864,17 +874,6 @@ Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.
 
 \paragraph{Indici.} Oltre alle chiavi, lo schema indicizza ciò che le query usano davvero: stato, autore e categoria delle missioni; il partecipante delle partecipazioni; le scadenze aperte (indice parziale usato dal job); le notifiche per destinatario e data; le tappe per percorso e per missione.
 
-\subsection{Organizzazione in package}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{diagrammi/package.pdf}
-  \caption{Package del back-end e loro dipendenze (ricavate dagli \code{import}).}
-  \label{fig:package}
-\end{figure}
-
-Le frecce del diagramma vanno tutte dalle funzionalità ``più alte'' a quelle ``più basse'': \code{user} non conosce nessun altro modulo funzionale, \code{mission} conosce solo \code{user}, \codebr{participation} conosce \code{mission}. Il modulo di esplorazione avanzata (\code{exploration}) dipende dal nucleo ma nessun package del nucleo dipende da lui: togliendo il package l'applicazione compila e funziona ancora. \code{auth} e \code{common} sono usati da tutti e non sono disegnati per non affollare la figura.
-
 \subsection{Diagrammi delle classi di design}
 
 Il design delle classi è descritto da tre diagrammi: il modello di dominio (Figura~\ref{fig:class-domain}), le classi del modulo \codebr{participation} che realizzano R04 e R05 con i loro collaboratori (Figura~\ref{fig:class-participation}) e le classi del modulo di esplorazione avanzata (Figura~\ref{fig:class-exploration}). I metodi sottolineati sono statici; getter, costruttori protetti per JPA e metodi privati sono omessi.
@@ -888,26 +887,24 @@ Il design delle classi è descritto da tre diagrammi: il modello di dominio (Fig
 \item \codebr{ParticipationMissionUsage} implementa la porta \codebr{MissionUsage} dichiarata dal package \code{mission}: è il punto in cui si inverte la dipendenza.
 \end{itemize}
 
-\begin{landscape}
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{diagrammi/class-domain.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-domain.pdf}}
   \caption{Modello di dominio: entità JPA, oggetti valore, enumerazioni e classi di funzioni pure.}
   \label{fig:class-domain}
 \end{figure}
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{diagrammi/class-participation.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-participation.pdf}}
   \caption{Classi di design del modulo \code{participation}: livelli API, service, dominio e repository, strategia di verifica e ascoltatore delle notifiche.}
   \label{fig:class-participation}
 \end{figure}
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{diagrammi/class-exploration.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-exploration.pdf}}
   \caption{Classi del modulo di esplorazione avanzata: percorsi (R19) e missioni vicine (R20).}
   \label{fig:class-exploration}
 \end{figure}
-\end{landscape}
 
 \subsection{CRC cards}
 
@@ -968,33 +965,29 @@ I diagrammi seguono i tre casi d'uso descritti con il template di Cockburn nella
   \label{fig:seq-uc1}
 \end{figure}
 
-\begin{landscape}
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagrammi/seq-accetta-segreta.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=15.5cm,height=0.82\textheight,keepaspectratio]{diagrammi/seq-accetta-segreta.pdf}}
   \caption{Sequenza di UC-2: accettazione di una missione segreta. Il blocco della riga della missione e l'indice unico parziale gestiscono le richieste concorrenti.}
   \label{fig:seq-uc2}
 \end{figure}
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagrammi/seq-invia-prova.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=15.5cm,height=0.82\textheight,keepaspectratio]{diagrammi/seq-invia-prova.pdf}}
   \caption{Sequenza di UC-3: invio di una prova. La verifica è delegata alla strategia del tipo di obiettivo.}
   \label{fig:seq-uc3}
 \end{figure}
-\end{landscape}
 
 \subsection{Statechart}
 
 L'entità con il ciclo di vita meno banale è la \codebr{Participation}: sei stati, transizioni scatenate sia dal partecipante sia dall'autore sia dal tempo, e regole diverse a seconda che la scadenza arrivi con prove ancora in revisione. Il diagramma della Figura~\ref{fig:state-participation} coincide con la tabella \code{allowedNext()} di \codebr{ParticipationStatus} e con i metodi di \codebr{Participation}; il test \codebr{ParticipationStatusTest} verifica ogni coppia di stati.
 
-\begin{landscape}
-\begin{figure}[p]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagrammi/state-participation.pdf}
+  \makebox[\textwidth][c]{\includegraphics[width=16cm]{diagrammi/state-participation.pdf}}
   \caption{Statechart della partecipazione. Gli stati ``attivi'' sono quelli in cui un utente non può accettare di nuovo la stessa missione.}
   \label{fig:state-participation}
 \end{figure}
-\end{landscape}
 
 Alcune osservazioni:
 \begin{itemize}
@@ -1002,15 +995,6 @@ Alcune osservazioni:
 \item La scadenza produce tre esiti diversi a seconda dei progressi. Il tempo di chiusura registrato è la scadenza stessa, non l'istante in cui il server se ne accorge.
 \item Gli stati finali azzerano o fissano il punteggio; nessuna transizione esce da COMPLETED, ABANDONED o EXPIRED.
 \end{itemize}
-
-Per completezza, la Figura~\ref{fig:state-mission} riporta il ciclo di vita della missione, più semplice; quello del percorso (\code{PathStatus}) è identico, senza la notifica all'archiviazione.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.85\textwidth]{diagrammi/state-mission.pdf}
-  \caption{Statechart della missione.}
-  \label{fig:state-mission}
-\end{figure}
 
 \subsection{Scelte di software design}
 
@@ -1060,31 +1044,6 @@ Periodo & 8--13 dicembre 2026\\ \hline
 \caption{Statistiche del repository: commit per giorno e per tipo (``altri'': \code{chore}, \code{style}, \code{build}).}
 \label{fig:git}
 \end{figure}
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|l|L{4.50cm}|L{6.56cm}|}
-\hline
-\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
-\endfirsthead
-\hline\textbf{Data} & \textbf{Ramo} & \textbf{Contenuto}\\ \hline
-\endhead
-9 dic & \codebr{feat/exploration-r19-r20} & modulo di esplorazione avanzata: percorsi e missioni vicine\\ \hline
-9 dic & \code{docs/\allowbreak handoff}, \code{docs/\allowbreak fase-1-correzioni} & documentazione di progetto\\ \hline
-9 dic & \code{fix/\allowbreak revisione-generale} & correzioni della prima revisione completa\\ \hline
-9 dic & \codebr{refactor/rimozione-moderator} & eliminazione del ruolo MODERATOR, privo di permessi propri\\ \hline
-9 dic & \code{chore/\allowbreak pulizia-progetto} & rimozione di codice e file non usati\\ \hline
-10 dic & \code{fix/\allowbreak bug-e-duplicazioni} & correzioni e riduzione delle duplicazioni\\ \hline
-10 dic & \code{fix/\allowbreak secondo-controllo} \ldots{} \code{fix/\allowbreak quarto-controllo} & tre giri di revisione con test di regressione\\ \hline
-10 dic & \code{fix/\allowbreak utente-tra-schede} & sessione allineata tra più schede\\ \hline
-11 dic & \code{fix/\allowbreak quinto-controllo} & ultima revisione\\ \hline
-12 dic & \code{fix/\allowbreak conferme-in-pagina} & finestre di conferma dell'app al posto di \code{window.\allowbreak confirm()}\\ \hline
-12 dic & \code{feat/\allowbreak ricerca-indirizzo} & ricerca del luogo per indirizzo con Nominatim\\ \hline
-12 dic & \codebr{feat/barra-e-scorciatoie} & barra di navigazione e menu dell'account\\ \hline
-12 dic & \codebr{feat/partecipazioni-demo} & dati dimostrativi con partecipazioni di altri utenti\\ \hline
-13 dic & \codebr{docs/ingsw-documentazione} & documentazione di progetto\\ \hline
-\end{longtable}
-\end{center}
 
 \subsection{Qualità del codice: report SonarQube}\label{sec:sonar}
 

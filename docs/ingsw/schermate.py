@@ -43,6 +43,8 @@ def shot(page, name, full_page=False):
     page.wait_for_timeout(1500)  # animazioni
     # JPEG: pdfLaTeX lo incorpora senza ricomprimerlo (compilazione rapida anche su Overleaf).
     page.screenshot(path=str(OUT / f"{name}.jpg"), type="jpeg", quality=85)
+    if full_page:
+        page.set_viewport_size(DESKTOP)
     print("ok", name)
 
 
@@ -82,7 +84,7 @@ with sync_playwright() as p:
     mission_id = secret_mission_for(page, "marco.russo")
     page.goto(f"{BASE}/missions/{mission_id}")
     page.get_by_test_id("accept-mission").wait_for()
-    shot(page, "app-uc2-dettaglio")
+    shot(page, "app-uc2-dettaglio", full_page=True)
     page.get_by_test_id("accept-mission").click()
     page.get_by_test_id("confirm-ok").wait_for()
     shot(page, "app-uc2-conferma")
