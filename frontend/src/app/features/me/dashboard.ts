@@ -9,7 +9,6 @@ import { AuthorMissionSummary, STATUS_LABELS } from '../../core/mission-models';
 import { notificationLink } from '../../core/notification-links';
 import { AppNotification, NotificationService } from '../../core/notification.service';
 import { ACTIVE_STATUSES, PARTICIPATION_LABELS, ParticipationSummary } from '../../core/participation-models';
-import { SessionService } from '../../core/session.service';
 import { format } from '../../shared/countdown';
 
 /**
@@ -24,7 +23,6 @@ import { format } from '../../shared/countdown';
 })
 export class Dashboard implements OnInit {
   private readonly http = inject(HttpClient);
-  protected readonly session = inject(SessionService);
   protected readonly notifications = inject(NotificationService);
 
   protected readonly count = count;

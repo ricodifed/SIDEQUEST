@@ -32,6 +32,28 @@ test.describe('Controlli autorizzativi (casi negativi)', () => {
     expect((await own.json()).code).toBe('OWN_MISSION');
   });
 
+  test('l\'admin archivia la missione di un altro utente, un utente normale non vede il pulsante', async ({ browser }) => {
+    const admin = await demoAdmin();
+    const author = await registerUser();
+    const user = await registerUser();
+    const { id, title } = await createMission(author);
+
+    const userPage = await pageAs(browser, user);
+    await userPage.goto(`/missions/${id}`);
+    await expect(userPage.getByRole('heading', { name: title })).toBeVisible();
+    await expect(userPage.getByTestId('admin-archive-mission')).toHaveCount(0);
+    expect((await user.api.post(`/api/missions/${id}/archive`)).status()).toBe(403);
+
+    const adminPage = await pageAs(browser, admin);
+    await adminPage.goto(`/missions/${id}`);
+    await adminPage.getByTestId('admin-archive-mission').click();
+    await adminPage.getByTestId('confirm-ok').click();
+    await expect(adminPage).toHaveURL(/\/$/);
+
+    await userPage.goto(`/?q=${encodeURIComponent(title)}`);
+    await expect(userPage.getByText('Nessuna missione corrisponde ai filtri.')).toBeVisible();
+  });
+
   test('un account disabilitato dall\'admin perde subito la sessione', async ({ browser }) => {
     const admin = await demoAdmin();
     const user = await registerUser();

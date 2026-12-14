@@ -93,7 +93,7 @@ Invoke-WebRequest http://localhost:8081/api/v3/api-docs -UseBasicParsing -OutFil
 **Ultimo risultato dei test (14 dicembre 2026):** tutti verdi.
 - Back-end: 287 (212 unità + 75 integrazione).
 - Front-end: 48 Vitest.
-- E2E: 19 Playwright.
+- E2E: 20 Playwright.
 
 ## 4. Stato dei requisiti
 
@@ -125,7 +125,7 @@ Tutti i requisiti sono **realizzati e coperti da test**. I numeri E2E corrispond
 | Niente CMS o BaaS | fatto | back-end Spring Boot proprio |
 | README (prerequisiti, avvio, dati demo, credenziali, funzionalità, tecnologie) | fatto | `README.md` |
 | Scheda sintetica | **incompleta** | `docs/SCHEDA.md`: mancano nome, cognome, matricola ed email istituzionale |
-| ≥10 E2E non duplicati con casi negativi o autorizzativi | fatto | 19 test; negativi 2, 5, 8, 18; autorizzativi 12, 13, 14, 16 |
+| ≥10 E2E non duplicati con casi negativi o autorizzativi | fatto | 20 test; negativi 2, 5, 8, 19; autorizzativi 12, 13, 14, 15, 17 |
 | Dati demo e istruzioni per i test | fatto | seeder `@Profile("demo")`; sezione Test del README |
 
 ### Requisiti INGSW già coperti dal codice

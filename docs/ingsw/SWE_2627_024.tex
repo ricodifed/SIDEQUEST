@@ -217,6 +217,7 @@ Il diagramma in Figura \ref{fig:usecase_registrato} illustra le funzionalità di
     \item \textbf{Inviare una prova} per un obiettivo.
     \item \textbf{Concludere o abbandonare la missione}.
     \item \textbf{Revisionare le prove delle proprie missioni}: approvarle o rifiutarle.
+    \item \textbf{Vedere i partecipanti delle proprie missioni}: chi ha accettato, con stato ed eventuale punteggio.
     \item \textbf{Gestire il profilo} ed \textbf{effettuare logout}.
     \item \textbf{Consultare l'area personale e le notifiche}.
     \item \textbf{Gestire i percorsi}: comporli, pubblicarli e archiviarli; \textbf{seguire un percorso}.
@@ -943,9 +944,9 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 
 \subsubsection{Modulo participation}
 
-\crc{ParticipationController}{RestController}{Esporre accettazione, lettura, abbandono ed elenco personale delle partecipazioni; ricavare l'utente della sessione; restituire 201 all'accettazione.}{ParticipationService, SessionUser}
+\crc{ParticipationController}{RestController}{Esporre accettazione, lettura, abbandono ed elenco personale delle partecipazioni e, per l'autore, l'elenco dei partecipanti di una missione; ricavare l'utente della sessione; restituire 201 all'accettazione.}{ParticipationService, SessionUser}
 \crc{ProofController}{RestController}{Esporre invio delle prove (multipart), revisione, conclusione, lettura delle immagini e coda delle revisioni; impostare \code{nosniff} sulle immagini.}{ProofService, SessionUser}
-\crc{ParticipationService}{Service}{Coordinare i casi d'uso del partecipante: bloccare la missione, raccogliere i tentativi precedenti, creare e salvare la partecipazione, tradurre il conflitto sull'indice unico in 409; applicare la scadenza prima di ogni lettura.}{ParticipationRepository, MissionRepository, UserRepository, ParticipationAccess, ParticipationDeadlines, Clock, Participation}
+\crc{ParticipationService}{Service}{Coordinare i casi d'uso del partecipante: bloccare la missione, raccogliere i tentativi precedenti, creare e salvare la partecipazione, tradurre il conflitto sull'indice unico in 409; applicare la scadenza prima di ogni lettura; mostrare all'autore, e solo a lui, i partecipanti della sua missione con stato e punteggio.}{ParticipationRepository, MissionRepository, UserRepository, ParticipationAccess, ParticipationDeadlines, Clock, Participation}
 \crc{ProofService}{Service}{Coordinare invio e revisione delle prove: salvare l'immagine, verificare la proprietà, delegare all'aggregato, cancellare immagini sostituite o rimaste orfane in caso di errore; elencare le prove in attesa per l'autore.}{ParticipationAccess, ParticipationDeadlines, ProofVerifiers, ImageStorage, ParticipationRepository, ObjectiveProgressRepository, Clock}
 \crc{ParticipationAccess}{Component}{Caricare una partecipazione controllando chi la chiede: visibile a partecipante e autore, modificabile dal partecipante, revisionabile dall'autore; 404 o 403 negli altri casi.}{ParticipationRepository}
 \crc{ParticipationDeadlines}{Component}{Applicare la scadenza a una partecipazione in una transazione separata e con la riga bloccata, così che più richieste allo scadere del tempo la chiudano una sola volta.}{ParticipationRepository, Participation}
@@ -953,7 +954,7 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: quante ne ha una missione e quindi se ha già partecipanti (per bloccarne la modifica e mostrarne il numero all'autore).}{ParticipationMissionUsage (implementazione)}
 \crc{ParticipationMissionUsage}{Component}{Contare per il package \code{mission} le partecipazioni di una missione.}{ParticipationRepository, MissionUsage}
 \crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \codebr{AutoTextVerifier} confronta la risposta normalizzata, \codebr{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
-\crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute; caricare con blocco pessimistico.}{Participation}
+\crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute, anche di una sola missione; elencare le partecipazioni di una missione; caricare con blocco pessimistico.}{Participation}
 \crc{ImageStorage}{Component}{Riconoscere il formato reale dell'immagine, salvarla con un nome UUID fuori dalla cartella pubblica, risolverne il percorso e cancellarla senza propagare errori.}{ImageType}
 \crc{NotificationListener}{Component}{Ascoltare gli eventi di partecipazione e di missione dopo il commit e decidere chi avvisare e con quale messaggio.}{NotificationService, ParticipationRepository}
 \crc{ParticipationView e DTO}{record}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese.}{Participation}
@@ -1081,11 +1082,11 @@ Lettura del diagramma:
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|}
 \hline
-\textbf{Dato (al 13 dicembre 2026)} & \textbf{Valore}\\ \hline
-Commit totali su \code{main} & 107\\ \hline
+\textbf{Dato (al 14 dicembre 2026)} & \textbf{Valore}\\ \hline
+Commit totali su \code{main} & 116\\ \hline
 Contributori & 1\\ \hline
-Rami di attività uniti con \code{--no-ff} & 17\\ \hline
-Periodo & 8--13 dicembre 2026\\ \hline
+Rami di attività uniti con \code{--no-ff} & 19\\ \hline
+Periodo & 8--14 dicembre 2026\\ \hline
 \end{tabular}
 \end{center}
 

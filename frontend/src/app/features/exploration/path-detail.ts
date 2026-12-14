@@ -75,6 +75,14 @@ import { ConfirmService } from '../../shared/confirm-dialog';
         }
       </ol>
 
+      @if (!p.own && session.isAdmin() && p.status === 'PUBLISHED') {
+        <div class="owner-actions">
+          <span class="muted small">Amministrazione</span>
+          <button type="button" class="btn danger" (click)="act('archive')" [disabled]="busy()" data-testid="admin-archive-path">
+            Archivia percorso
+          </button>
+        </div>
+      }
       @if (p.own) {
         <div class="owner-actions">
           @if (p.status === 'DRAFT') {

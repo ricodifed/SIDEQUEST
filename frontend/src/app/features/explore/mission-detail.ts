@@ -44,6 +44,8 @@ import { MissionsMap } from '../../shared/missions-map';
     .conditions { margin-top: 1.25rem; }
     .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; background: var(--sq-surface-sunk); }
     .full { flex-basis: 100%; margin: 0; }
+    .admin-box { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      border-style: dashed; }
     @media (max-width: 480px) { .secret-box { padding-right: 1.25rem; } .seal { position: static; margin-bottom: 0.5rem; } }
   `,
 })
@@ -64,6 +66,7 @@ export class MissionDetail {
 
   protected readonly mission = signal<Detail | null>(null);
   protected readonly accepting = signal(false);
+  protected readonly archiving = signal(false);
   protected readonly acceptError = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
@@ -97,6 +100,24 @@ export class MissionDetail {
       void this.load(String(m.id));
     } finally {
       this.accepting.set(false);
+    }
+  }
+
+  /** L'amministratore archivia la missione di un altro utente (il server ricontrolla il ruolo). */
+  protected async archive(m: Detail): Promise<void> {
+    if (!(await this.confirm.ask(`Archiviare "${m.title}" come amministratore? Non sara' piu' visibile nel catalogo.`,
+      { confirmLabel: 'Archivia', danger: true }))) {
+      return;
+    }
+    this.archiving.set(true);
+    this.acceptError.set(null);
+    try {
+      await firstValueFrom(this.http.post(`/api/missions/${m.id}/archive`, {}));
+      await this.router.navigateByUrl('/');
+    } catch (e) {
+      this.acceptError.set(toApiError(e).message);
+    } finally {
+      this.archiving.set(false);
     }
   }
 
