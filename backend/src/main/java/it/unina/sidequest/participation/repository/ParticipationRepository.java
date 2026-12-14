@@ -36,6 +36,8 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
 
     List<Participation> findByParticipantIdOrderByAcceptedAtDescIdDesc(Long participantId);
 
+    List<Participation> findByMissionIdOrderByAcceptedAtDescIdDesc(Long missionId);
+
     /** Partecipazioni ancora aperte la cui scadenza e' gia' passata: le chiude il job schedulato. */
     @Query("select p.id from Participation p where p.deadline <= :now and p.status in :statuses")
     List<Long> findDueIds(@Param("now") Instant now, @Param("statuses") Collection<ParticipationStatus> statuses);
@@ -45,6 +47,12 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
             where p.participant.id = :userId and p.deadline <= :now and p.status in :statuses""")
     List<Long> findDueIdsOf(@Param("userId") Long userId, @Param("now") Instant now,
                             @Param("statuses") Collection<ParticipationStatus> statuses);
+
+    @Query("""
+            select p.id from Participation p
+            where p.mission.id = :missionId and p.deadline <= :now and p.status in :statuses""")
+    List<Long> findDueIdsOfMission(@Param("missionId") Long missionId, @Param("now") Instant now,
+                                   @Param("statuses") Collection<ParticipationStatus> statuses);
 
     /**
      * Blocca la riga fino alla fine della transazione, per chi sta per modificarla. Le prove stanno in un'altra

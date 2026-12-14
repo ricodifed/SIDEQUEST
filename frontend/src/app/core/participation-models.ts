@@ -76,6 +76,17 @@ export interface ParticipationSummary {
   score: number;
 }
 
+/** Partecipante di una missione, come lo vede l'autore (GET /api/missions/{id}/participations). */
+export interface MissionParticipant {
+  id: number;
+  participantNickname: string;
+  status: ParticipationStatus;
+  acceptedAt: string;
+  closedAt: string | null;
+  score: number;
+  maxScore: number;
+}
+
 /** URL dell'immagine di una prova; "v" cambia a ogni invio, cosi' il browser non mostra la foto precedente. */
 export function proofImageUrl(participationId: number, objectiveId: number, attempts: number): string {
   return `/api/participations/${participationId}/objectives/${objectiveId}/image?v=${attempts}`;

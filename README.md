@@ -122,8 +122,8 @@ Chi ha già partecipato non può modificare la missione: per provare la modifica
 | Livello | Strumento | Quanti | Cosa copre |
 |---|---|---|---|
 | Unità | JUnit 5 (test parametrizzati) | 212 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
-| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 74 | API REST, sicurezza, persistenza, notifiche e stream SSE |
-| Frontend | Vitest | 47 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
+| Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 75 | API REST, sicurezza, persistenza, notifiche e stream SSE |
+| Frontend | Vitest | 48 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
 | End-to-end | Playwright (Chromium) | 19 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend

@@ -30,6 +30,7 @@ import {
 } from '../../core/mission-models';
 import { INTEGER_HINT, INTEGER_PATTERN, errorMessage } from '../../core/validation';
 import { LocationPicker } from '../../shared/location-picker';
+import { MissionParticipants } from './mission-participants';
 import { FoundPlace, PlaceSearch } from '../../shared/place-search';
 
 /** Risposta attesa obbligatoria solo per gli obiettivi AUTO (stessa regola di ObjectiveSpec). */
@@ -46,7 +47,7 @@ function atLeastOneMandatory(array: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-mission-editor',
-  imports: [ReactiveFormsModule, RouterLink, LocationPicker, PlaceSearch],
+  imports: [ReactiveFormsModule, RouterLink, LocationPicker, PlaceSearch, MissionParticipants],
   templateUrl: './mission-editor.html',
   styleUrl: './mission-editor.scss',
 })
