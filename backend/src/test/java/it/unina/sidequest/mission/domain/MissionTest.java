@@ -44,9 +44,9 @@ class MissionTest {
     @Test
     void secretWithoutDurationAndOrdinaryWithDurationAreRejected() {
         assertThatIllegalArgumentException().isThrownBy(() -> new MissionContent("Titolo", "Presentazione valida",
-                MissionCategory.OTHER, MissionMode.TIMED_SECRET, null, null, null, null, ONE));
+                MissionCategory.CREATIVE, MissionMode.TIMED_SECRET, null, null, null, null, ONE));
         assertThatIllegalArgumentException().isThrownBy(() -> new MissionContent("Titolo", "Presentazione valida",
-                MissionCategory.OTHER, MissionMode.ORDINARY, 10, null, null, null, ONE));
+                MissionCategory.CREATIVE, MissionMode.ORDINARY, 10, null, null, null, ONE));
     }
 
     @Test

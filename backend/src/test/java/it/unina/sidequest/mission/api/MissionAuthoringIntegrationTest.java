@@ -33,7 +33,7 @@ class MissionAuthoringIntegrationTest extends ApiTestSupport {
 
     private static final String ORDINARY_MISSION = """
             {"title":"Missione modificata","summary":"Una nuova presentazione valida.",
-             "category":"OTHER","mode":"ORDINARY",
+             "category":"CREATIVE","mode":"ORDINARY",
              "objectives":[{"title":"Unico obiettivo","points":5,"mandatory":true,"verificationType":"REVIEW"}]}""";
 
     @Autowired private MissionRepository missions;

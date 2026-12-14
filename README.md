@@ -84,7 +84,7 @@ Li crea il seeder del profilo `demo`, attivo per default in Compose.
 
 ### Missioni demo
 
-Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I luoghi sono simulati: non serve spostarsi.
+Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora, e cinque fuori Napoli se mancano. I luoghi sono simulati: non serve spostarsi.
 
 | Missione | Autore | Modalità | Risposte automatiche |
 |---|---|---|---|
@@ -94,6 +94,13 @@ Il seeder crea sei missioni a Napoli, se il database non ne contiene ancora. I l
 | Tre tappe nel centro storico | marco.russo | Segreta, 45 min | `chiara`, `immacolata` |
 | Sfida creativa: un haiku sulla città | marco.russo | Ordinaria | – (solo approvazione) |
 | Bozza: caccia al tesoro al Vomero | giulia.esposito | Ordinaria, in bozza | – |
+| Una giornata nel Foro di Pompei (≈ 22 km) | marco.russo | Ordinaria | `vesuvio` |
+| La cascata segreta della Reggia, Caserta (≈ 25 km) | giulia.esposito | Segreta, 30 min | `diana` |
+| Il buco della serratura dell'Aventino, Roma | anna.romano | Ordinaria | `san pietro` |
+| Il Porcellino del Mercato Nuovo, Firenze | anna.romano | Ordinaria | `naso` |
+| L'enigma della Galleria, Milano | anna.romano | Ordinaria | `toro` |
+
+Le ultime cinque servono a provare "Vicino a me": da Napoli Pompei entra con il raggio di 25 km e Caserta con 50 km, mentre Roma, Firenze e Milano compaiono solo scegliendo un punto vicino a loro sulla mappa.
 
 Le missioni risultano già svolte da altri utenti, con tutti gli esiti (create se il database non ha ancora partecipazioni, negli ultimi giorni):
 
