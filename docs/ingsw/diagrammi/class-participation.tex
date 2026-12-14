@@ -10,7 +10,8 @@
     + accept(actor, missionId) : ParticipationView\\
     + get(actor, id) : ParticipationView\\
     + abandon(actor, id) : ParticipationView\\
-    + mine(actor) : List$<$ParticipationSummary$>$};
+    + mine(actor) : List$<$ParticipationSummary$>$\\
+    + participants(actor, missionId) : List$<$MissionParticipant$>$};
   \node[c2=72mm] (prc) at (7.9,0) {\centering\st{RestController}\textbf{ProofController}
     \nodepart{second}
     + submit(actor, id, objectiveId, text, image) : ParticipationView\\
@@ -33,7 +34,8 @@
     + accept(actor, missionId) : ParticipationView\\
     + get(actor, participationId) : ParticipationView\\
     + abandon(actor, participationId) : ParticipationView\\
-    + mine(actor) : List$<$ParticipationSummary$>$};
+    + mine(actor) : List$<$ParticipationSummary$>$\\
+    + ofMission(actor, missionId) : List$<$MissionParticipant$>$};
   \node[c2=72mm] (prs) at (7.9,-4.6) {\centering\st{Service}\textbf{ProofService}
     \nodepart{second}
     + submit(actor, participationId, objectiveId, text, image)\\
@@ -93,7 +95,9 @@
     \nodepart{second}
     + findStatusesByMissionAndParticipant(missionId, userId)\\
     + findByIdForUpdate(id) : Optional  \{PESSIMISTIC\_WRITE\}\\
-    + findDueIds(now, statuses) : List$<$Long$>$};
+    + findDueIds(now, statuses) : List$<$Long$>$\\
+    + findDueIdsOfMission(missionId, now, statuses)\\
+    + findByMissionIdOrderByAcceptedAtDescIdDesc(missionId)};
 
   % notifiche
   \node[c2=48mm] (nl) at (13.4,-21.4) {\centering\st{Component}\textbf{NotificationListener}

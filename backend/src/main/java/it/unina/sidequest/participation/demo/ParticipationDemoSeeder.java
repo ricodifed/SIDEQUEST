@@ -33,7 +33,8 @@ import java.util.stream.Collectors;
  *
  * <p>Tutto passa dai metodi del dominio, come farebbero le richieste reali: stesse regole di accettazione, stessa
  * verifica delle prove, stesso calcolo del punteggio e della scadenza. Gli istanti sono nel passato recente.
- * Si eseguono solo se il database non ha ancora partecipazioni.
+ * Ogni caso si crea solo se quell'utente non ha ancora partecipato a quella missione: cosi' i casi aggiunti in
+ * seguito arrivano anche nei database della demo gia' popolati, senza duplicare gli altri.
  */
 @Component
 @Profile("demo")
@@ -47,6 +48,7 @@ public class ParticipationDemoSeeder implements ApplicationRunner {
     static final String SUNSET = "Tramonto segreto sul lungomare";
     static final String HISTORIC = "Tre tappe nel centro storico";
     static final String HAIKU = "Sfida creativa: un haiku sulla citta'";
+    static final String POMPEII = "Una giornata nel Foro di Pompei";
 
     private final ParticipationRepository participations;
     private final MissionRepository missions;
@@ -68,12 +70,9 @@ public class ParticipationDemoSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (participations.count() > 0) {
-            return;
-        }
         missionsByTitle = missions.findAll().stream()
                 .collect(Collectors.toMap(Mission::getTitle, Function.identity(), (a, b) -> a));
-        if (!missionsByTitle.keySet().containsAll(List.of(MURALS, CASTLE, SUNSET, HISTORIC, HAIKU))) {
+        if (!missionsByTitle.keySet().containsAll(List.of(MURALS, CASTLE, SUNSET, HISTORIC, HAIKU, POMPEII))) {
             return;
         }
         User giulia = user("giulia.esposito@sidequest.test");
@@ -86,57 +85,87 @@ public class ParticipationDemoSeeder implements ApplicationRunner {
 
         // Anna risolve l'enigma di Marco: due risposte giuste, missione completata da sola (40 punti).
         Instant t = now.minus(Duration.ofDays(3));
-        Participation castle = accept(CASTLE, anna, t);
-        proof(castle, "Il poeta della leggenda", "Virgilio", t.plus(Duration.ofMinutes(12)));
-        proof(castle, "Il borgo", "Marinari", t.plus(Duration.ofMinutes(18)));
-        participations.save(castle);
+        if (fresh(CASTLE, anna)) {
+            Participation castle = accept(CASTLE, anna, t);
+            proof(castle, "Il poeta della leggenda", "Virgilio", t.plus(Duration.ofMinutes(12)));
+            proof(castle, "Il borgo", "Marinari", t.plus(Duration.ofMinutes(18)));
+            participations.save(castle);
+        }
 
         // Marco fa i murales di Giulia: lei approva la foto, lui chiude con i soli obbligatori (50 punti).
         t = now.minus(Duration.ofDays(2));
-        Participation murals = accept(MURALS, marco, t);
-        proof(murals, "Fotografa il murale di Maradona",
-                "Foto scattata in via Emanuele De Deo: il murale occupa tutta la facciata.", t.plus(Duration.ofMinutes(20)));
-        proof(murals, "Di che colore e' la maglia nel murale?", "azzurro", t.plus(Duration.ofMinutes(24)));
-        review(murals, "Fotografa il murale di Maradona", true, "Inquadratura perfetta, grazie!", t.plus(Duration.ofHours(2)));
-        murals.complete(t.plus(Duration.ofHours(3)));
-        participations.save(murals);
+        if (fresh(MURALS, marco)) {
+            Participation murals = accept(MURALS, marco, t);
+            proof(murals, "Fotografa il murale di Maradona",
+                    "Foto scattata in via Emanuele De Deo: il murale occupa tutta la facciata.", t.plus(Duration.ofMinutes(20)));
+            proof(murals, "Di che colore e' la maglia nel murale?", "azzurro", t.plus(Duration.ofMinutes(24)));
+            review(murals, "Fotografa il murale di Maradona", true, "Inquadratura perfetta, grazie!", t.plus(Duration.ofHours(2)));
+            murals.complete(t.plus(Duration.ofHours(3)));
+            participations.save(murals);
+        }
 
         // Anna sbaglia la risposta sui murales e abbandona.
         t = now.minus(Duration.ofDays(1)).minus(Duration.ofHours(4));
-        Participation muralsAnna = accept(MURALS, anna, t);
-        proof(muralsAnna, "Di che colore e' la maglia nel murale?", "rosso", t.plus(Duration.ofMinutes(15)));
-        muralsAnna.abandon(t.plus(Duration.ofMinutes(30)));
-        participations.save(muralsAnna);
+        if (fresh(MURALS, anna)) {
+            Participation muralsAnna = accept(MURALS, anna, t);
+            proof(muralsAnna, "Di che colore e' la maglia nel murale?", "rosso", t.plus(Duration.ofMinutes(15)));
+            muralsAnna.abandon(t.plus(Duration.ofMinutes(30)));
+            participations.save(muralsAnna);
+        }
 
         // Anna accetta il tramonto segreto (20 minuti) ma fa solo l'obiettivo facoltativo: missione scaduta.
         t = now.minus(Duration.ofDays(2)).minus(Duration.ofHours(6));
-        Participation sunset = accept(SUNSET, anna, t);
-        proof(sunset, "Parola d'ordine", "Comunale", t.plus(Duration.ofMinutes(6)));
-        sunset.applyDeadline(now);
-        participations.save(sunset);
+        if (fresh(SUNSET, anna)) {
+            Participation sunset = accept(SUNSET, anna, t);
+            proof(sunset, "Parola d'ordine", "Comunale", t.plus(Duration.ofMinutes(6)));
+            sunset.applyDeadline(now);
+            participations.save(sunset);
+        }
 
         // Giulia supera la prima tappa del centro storico, sbaglia la seconda e il tempo finisce: scaduta.
         t = now.minus(Duration.ofDays(1));
-        Participation historic = accept(HISTORIC, giulia, t);
-        proof(historic, "Prima tappa", "Chiara", t.plus(Duration.ofMinutes(10)));
-        proof(historic, "Seconda tappa", "San Gennaro", t.plus(Duration.ofMinutes(28)));
-        historic.applyDeadline(now);
-        participations.save(historic);
+        if (fresh(HISTORIC, giulia)) {
+            Participation historic = accept(HISTORIC, giulia, t);
+            proof(historic, "Prima tappa", "Chiara", t.plus(Duration.ofMinutes(10)));
+            proof(historic, "Seconda tappa", "San Gennaro", t.plus(Duration.ofMinutes(28)));
+            historic.applyDeadline(now);
+            participations.save(historic);
+        }
 
         // Giulia scrive un haiku e Marco lo approva: completata (25 punti).
         t = now.minus(Duration.ofDays(2)).minus(Duration.ofHours(2));
-        Participation haiku = accept(HAIKU, giulia, t);
-        proof(haiku, "Il tuo haiku", "Sale dal golfo\nil vento sui panni stesi.\nVicoli in festa.", t.plus(Duration.ofHours(1)));
-        review(haiku, "Il tuo haiku", true, "Bellissimo, mi ha ricordato Forcella.", t.plus(Duration.ofHours(5)));
-        participations.save(haiku);
+        if (fresh(HAIKU, giulia)) {
+            Participation haiku = accept(HAIKU, giulia, t);
+            proof(haiku, "Il tuo haiku", "Sale dal golfo\nil vento sui panni stesi.\nVicoli in festa.", t.plus(Duration.ofHours(1)));
+            review(haiku, "Il tuo haiku", true, "Bellissimo, mi ha ricordato Forcella.", t.plus(Duration.ofHours(5)));
+            participations.save(haiku);
+        }
 
         // Anna ha appena inviato il suo haiku: aspetta la revisione di Marco (si vede in "Prove da revisionare").
         t = now.minus(Duration.ofHours(3));
-        Participation haikuAnna = accept(HAIKU, anna, t);
-        proof(haikuAnna, "Il tuo haiku", "Pizza fumante,\nun clacson sul lungomare.\nNapoli si sveglia.", t.plus(Duration.ofMinutes(20)));
-        participations.save(haikuAnna);
+        if (fresh(HAIKU, anna)) {
+            Participation haikuAnna = accept(HAIKU, anna, t);
+            proof(haikuAnna, "Il tuo haiku", "Pizza fumante,\nun clacson sul lungomare.\nNapoli si sveglia.", t.plus(Duration.ofMinutes(20)));
+            participations.save(haikuAnna);
+        }
 
-        log.info("Demo seed: partecipazioni dimostrative create");
+        // Giulia e' a Pompei: ha risposto alla domanda, la foto aspetta Marco. Nel catalogo la missione e' "In corso".
+        t = now.minus(Duration.ofHours(1));
+        if (fresh(POMPEII, giulia)) {
+            Participation pompeii = accept(POMPEII, giulia, t);
+            proof(pompeii, "Il vulcano", "Vesuvio", t.plus(Duration.ofMinutes(9)));
+            proof(pompeii, "Fotografa un calco o un affresco", "L'affresco della Villa dei Misteri, sullo sfondo rosso.",
+                    t.plus(Duration.ofMinutes(25)));
+            participations.save(pompeii);
+        }
+
+        log.info("Demo seed: partecipazioni dimostrative pronte");
+    }
+
+    /** Il caso manca: quell'utente non ha mai accettato quella missione. */
+    private boolean fresh(String title, User participant) {
+        return participations.findStatusesByMissionAndParticipant(missionsByTitle.get(title).getId(), participant.getId())
+                .isEmpty();
     }
 
     private User user(String email) {

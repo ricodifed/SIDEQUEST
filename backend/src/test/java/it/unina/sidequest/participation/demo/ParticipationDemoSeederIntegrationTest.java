@@ -39,6 +39,7 @@ class ParticipationDemoSeederIntegrationTest extends ApiTestSupport {
         List<Map<String, Object>> giulia = participationsOf("giulia.esposito@sidequest.test");
         assertThat(statusOf(giulia, ParticipationDemoSeeder.HISTORIC)).isEqualTo("EXPIRED");
         assertThat(statusOf(giulia, ParticipationDemoSeeder.HAIKU)).isEqualTo("COMPLETED");
+        assertThat(statusOf(giulia, ParticipationDemoSeeder.POMPEII)).isEqualTo("IN_PROGRESS");
 
         List<Map<String, Object>> marco = participationsOf("marco.russo@sidequest.test");
         assertThat(statusOf(marco, ParticipationDemoSeeder.MURALS)).isEqualTo("COMPLETED");

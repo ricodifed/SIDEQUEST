@@ -97,5 +97,14 @@
         }
       }
     </section>
+
+    @if (session.isAdmin() && m.availability !== 'OWN') {
+      <section class="card admin-box" aria-label="Amministrazione">
+        <span class="muted">Amministrazione: la missione sparisce dal catalogo, chi la sta svolgendo non puo' piu' inviare prove.</span>
+        <button type="button" class="btn danger" (click)="archive(m)" [disabled]="archiving()" data-testid="admin-archive-mission">
+          Archivia missione
+        </button>
+      </section>
+    }
   </article>
 }

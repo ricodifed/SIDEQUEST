@@ -113,6 +113,9 @@ Le missioni risultano già svolte da altri utenti, con tutti gli esiti (create s
 | anna.romano | Tramonto segreto sul lungomare | Scaduta: fatto solo l'obiettivo facoltativo |
 | giulia.esposito | Tre tappe nel centro storico | Scaduta: seconda tappa sbagliata |
 | anna.romano | Sfida creativa: un haiku sulla città | In corso: l'haiku aspetta la revisione di Marco ("Prove da revisionare") |
+| giulia.esposito | Una giornata nel Foro di Pompei | In corso: risposta giusta, la foto aspetta la revisione di Marco |
+
+Così, entrando come giulia.esposito, il catalogo mostra tutti i motivi per cui una missione non si può accettare: "Creata da te", "In corso", "Completata" e "Già tentata" (la segreta scaduta). Il filtro "Solo quelle che posso accettare" le nasconde.
 
 Chi ha già partecipato non può modificare la missione: per provare la modifica c'è la bozza di Giulia.
 
@@ -124,7 +127,7 @@ Chi ha già partecipato non può modificare la missione: per provare la modifica
 | Unità | JUnit 5 (test parametrizzati) | 212 | Regole di dominio: timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini |
 | Integrazione | Spring Boot Test + MockMvc + Testcontainers (PostgreSQL reale) | 75 | API REST, sicurezza, persistenza, notifiche e stream SSE |
 | Frontend | Vitest | 48 | Gestione errori, sessione, pagine di partecipazione, notifiche e utenti, validazioni lato client, geolocalizzazione, utilità |
-| End-to-end | Playwright (Chromium) | 19 | Flussi completi nel browser contro lo stack Docker |
+| End-to-end | Playwright (Chromium) | 20 | Flussi completi nel browser contro lo stack Docker |
 
 ### Backend
 
@@ -180,12 +183,13 @@ Il report HTML resta in `e2e/playwright-report/`. Ogni test crea i propri utenti
 | 11 | L'autore riceve in tempo reale la notifica di accettazione | R06, TECWEB 6 | positivo |
 | 12 | Un utente normale non entra nell'area admin (interfaccia e API) e un anonimo non crea missioni | R01 | **autorizzativo** |
 | 13 | Un utente non vede la partecipazione di un altro e non accetta la propria missione | R04 | **autorizzativo** |
-| 14 | Un account disabilitato dall'admin perde subito la sessione | R01 | **autorizzativo** |
-| 15 | Su schermo da 375 px menu, elenco e mappa funzionano senza scorrimento orizzontale | TECWEB 1 | positivo |
-| 16 | Un utente compone e pubblica un percorso dall'editor; chi lo segue sblocca la seconda tappa completando la prima; senza login non si compone | R19 | positivo + **autorizzativo** |
-| 17 | Con la geolocalizzazione concessa le missioni vicine sono ordinate per distanza e filtrate per raggio | R20 | positivo |
-| 18 | Con il permesso di geolocalizzazione negato si sceglie il punto con un clic sulla mappa | R20 | **negativo** |
-| 19 | La documentazione delle API (Swagger UI) si apre nel browser con gli endpoint | TECWEB 2 | positivo |
+| 14 | L'admin archivia la missione di un altro utente dalla sua pagina; un utente normale non vede il pulsante e l'API gli risponde 403 | R01, R02 | **autorizzativo** |
+| 15 | Un account disabilitato dall'admin perde subito la sessione | R01 | **autorizzativo** |
+| 16 | Su schermo da 375 px menu, elenco e mappa funzionano senza scorrimento orizzontale | TECWEB 1 | positivo |
+| 17 | Un utente compone e pubblica un percorso dall'editor; chi lo segue sblocca la seconda tappa completando la prima; senza login non si compone | R19 | positivo + **autorizzativo** |
+| 18 | Con la geolocalizzazione concessa le missioni vicine sono ordinate per distanza e filtrate per raggio | R20 | positivo |
+| 19 | Con il permesso di geolocalizzazione negato si sceglie il punto con un clic sulla mappa | R20 | **negativo** |
+| 20 | La documentazione delle API (Swagger UI) si apre nel browser con gli endpoint | TECWEB 2 | positivo |
 
 ## Sviluppo locale (alternativa a Docker)
 
