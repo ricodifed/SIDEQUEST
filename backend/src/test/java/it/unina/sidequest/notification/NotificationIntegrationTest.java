@@ -30,7 +30,7 @@ class NotificationIntegrationTest extends ApiTestSupport {
         long id = idOf(mvc.perform(post("/api/missions").cookie(author).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"Missione notificata","summary":"Presentazione della missione.",
-                                 "category":"OTHER","mode":"%s",%s
+                                 "category":"CREATIVE","mode":"%s",%s
                                  "objectives":[{"title":"Foto ricordo","points":15,"mandatory":true,"verificationType":"REVIEW"}]}"""
                                 .formatted(mode, duration)))
                 .andExpect(status().isCreated()).andReturn());

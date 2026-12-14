@@ -1,4 +1,4 @@
-export type MissionCategory = 'EXPLORATION' | 'PUZZLE' | 'CULTURE' | 'PHOTOGRAPHY' | 'CREATIVE' | 'SPORT' | 'OTHER';
+export type MissionCategory = 'EXPLORATION' | 'PUZZLE' | 'CULTURE' | 'PHOTOGRAPHY' | 'CREATIVE';
 export type MissionMode = 'ORDINARY' | 'TIMED_SECRET';
 export type MissionStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type VerificationType = 'AUTO' | 'REVIEW';
@@ -9,8 +9,6 @@ export const CATEGORY_LABELS: Record<MissionCategory, string> = {
   CULTURE: 'Cultura',
   PHOTOGRAPHY: 'Fotografia',
   CREATIVE: 'Creativa',
-  SPORT: 'Sport',
-  OTHER: 'Altro',
 };
 
 export const CATEGORIES = Object.keys(CATEGORY_LABELS) as MissionCategory[];

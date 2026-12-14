@@ -1,5 +1,6 @@
 package it.unina.sidequest.demo;
 
+import it.unina.sidequest.mission.domain.Mission;
 import it.unina.sidequest.mission.repository.MissionRepository;
 import it.unina.sidequest.user.domain.Role;
 import it.unina.sidequest.user.domain.User;
@@ -18,11 +19,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Crea gli account e le missioni dimostrative documentati nel README. Attivo solo con il profilo
- * "demo" ed idempotente: a ogni avvio crea soltanto gli account che mancano, e le missioni
- * solo se il database non ne contiene ancora.
+ * "demo" ed idempotente: a ogni avvio crea soltanto gli account che mancano, le missioni di Napoli
+ * solo se il database non ne contiene ancora, e quelle fuori Napoli se manca il loro titolo.
  * Le password sono credenziali di test pubbliche, non segreti.
  */
 @Component
@@ -75,11 +78,20 @@ public class DemoDataSeeder implements ApplicationRunner {
         }
         log.info("Demo seed: {} account creati, {} gia' presenti", created, ACCOUNTS.size() - created);
 
+        User explorer = users.findByEmail("giulia.esposito@sidequest.test").orElseThrow();
+        User wanderer = users.findByEmail("marco.russo@sidequest.test").orElseThrow();
         if (missions.count() == 0) {
-            User explorer = users.findByEmail("giulia.esposito@sidequest.test").orElseThrow();
-            User wanderer = users.findByEmail("marco.russo@sidequest.test").orElseThrow();
             missions.saveAll(DemoMissions.build(explorer, wanderer, now));
             log.info("Demo seed: missioni dimostrative create");
+        }
+        // Aggiunte dopo: si creano per titolo, cosi' arrivano anche nei database della demo gia' popolati.
+        User curator = users.findByEmail("anna.romano@sidequest.test").orElseThrow();
+        Set<String> titles = missions.findAll().stream().map(Mission::getTitle).collect(Collectors.toSet());
+        List<Mission> missing = DemoMissions.outsideNaples(curator, explorer, wanderer, now).stream()
+                .filter(m -> !titles.contains(m.getTitle())).toList();
+        if (!missing.isEmpty()) {
+            missions.saveAll(missing);
+            log.info("Demo seed: {} missioni fuori Napoli create", missing.size());
         }
     }
 }

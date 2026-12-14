@@ -105,7 +105,7 @@ class ExploreIntegrationTest extends ApiTestSupport {
         String draftTitle = unique("Bozza");
         long draft = idOf(mvc.perform(post("/api/missions").cookie(author.session())
                 .contentType(MediaType.APPLICATION_JSON).content("""
-                        {"title":"%s","summary":"Non ancora pubblicata.","category":"OTHER","mode":"ORDINARY",
+                        {"title":"%s","summary":"Non ancora pubblicata.","category":"CREATIVE","mode":"ORDINARY",
                          "objectives":[{"title":"x","points":1,"mandatory":true,"verificationType":"REVIEW"}]}"""
                         .formatted(draftTitle))).andReturn());
         long archived = publishMission(author.session(), unique("Archiviata"), "ORDINARY", "");
