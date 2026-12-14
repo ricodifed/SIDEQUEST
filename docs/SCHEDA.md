@@ -36,6 +36,7 @@ Documentazione completa: Swagger UI su `/api/swagger-ui.html`, specifica in `doc
 | Autore (R02) | `POST /api/missions`, `PUT /api/missions/{id}`, `POST /api/missions/{id}/publish`, `POST /api/missions/{id}/archive`, `GET /api/missions/{id}/manage`, `GET /api/me/missions` | autore (archiviazione anche ADMIN) |
 | Luoghi (R02) | `GET /api/places/search?q` (indirizzo → coordinate, tramite Nominatim di OpenStreetMap) | autenticato |
 | Partecipazione (R04) | `POST /api/missions/{id}/participations`, `GET /api/participations/{id}`, `POST /api/participations/{id}/abandon`, `GET /api/me/participations` | partecipante (lettura anche autore) |
+| Partecipanti di una missione | `GET /api/missions/{id}/participations` (stato e punteggio di ciascuno) | autore |
 | Prove (R05) | `POST /api/participations/{id}/objectives/{o}/proof` (multipart), `POST .../review`, `POST /api/participations/{id}/complete`, `GET .../image`, `GET /api/me/reviews` | partecipante / autore |
 | Percorsi (R19) | `GET /api/paths`, `GET /api/paths/{id}` (con progresso di chi guarda), `POST /api/paths`, `PUT /api/paths/{id}`, `POST /api/paths/{id}/publish`, `POST /api/paths/{id}/archive`, `GET /api/me/paths` | lettura pubblica, composizione autenticata |
 | Missioni vicine (R20) | `GET /api/missions/nearby?lat&lng&radiusKm` | pubblico |

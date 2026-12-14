@@ -1,6 +1,7 @@
 package it.unina.sidequest.participation.api;
 
 import it.unina.sidequest.auth.security.SessionUser;
+import it.unina.sidequest.participation.api.ParticipationDtos.MissionParticipant;
 import it.unina.sidequest.participation.api.ParticipationDtos.ParticipationSummary;
 import it.unina.sidequest.participation.api.ParticipationDtos.ParticipationView;
 import it.unina.sidequest.participation.service.ParticipationService;
@@ -47,6 +48,12 @@ public class ParticipationController {
     @Operation(summary = "Abbandona la missione")
     public ParticipationView abandon(@AuthenticationPrincipal SessionUser actor, @PathVariable Long id) {
         return service.abandon(actor, id);
+    }
+
+    @GetMapping("/api/missions/{missionId}/participations")
+    @Operation(summary = "Partecipanti di una missione con stato e punteggio (solo per l'autore)")
+    public List<MissionParticipant> participants(@AuthenticationPrincipal SessionUser actor, @PathVariable Long missionId) {
+        return service.ofMission(actor, missionId);
     }
 
     @GetMapping("/api/me/participations")

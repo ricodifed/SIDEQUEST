@@ -76,6 +76,15 @@ public final class ParticipationDtos {
         }
     }
 
+    /** Una riga dell'elenco dei partecipanti di una missione, visibile solo all'autore. */
+    public record MissionParticipant(Long id, String participantNickname, ParticipationStatus status,
+                                     Instant acceptedAt, Instant closedAt, int score, int maxScore) {
+        public static MissionParticipant of(Participation p) {
+            return new MissionParticipant(p.getId(), p.getParticipant().getNickname(), p.getStatus(),
+                    p.getAcceptedAt(), p.getClosedAt(), p.getScore(), p.getMission().maxScore());
+        }
+    }
+
     /** Per eccesso: il conto alla rovescia del client non deve arrivare a zero prima della scadenza. */
     private static Long secondsLeft(Participation p, Instant now) {
         return p.remaining(now).map(left -> left.plusSeconds(1).minusNanos(1).toSeconds()).orElse(null);

@@ -1,5 +1,5 @@
 <a routerLink="/my/missions" class="back-link">&larr; Le mie missioni</a>
-<h1>{{ isNew() ? 'Nuova missione' : 'Modifica missione' }}</h1>
+<h1>{{ isNew() ? 'Nuova missione' : readOnly() ? 'Dettagli missione' : 'Modifica missione' }}</h1>
 
 @if (mission(); as m) {
   <p class="status-line">
@@ -13,6 +13,9 @@
         Qualcuno ha gia' accettato questa missione: il contenuto non si puo' piu' modificare.
       }
     </p>
+  }
+  @if (m.participantsCount > 0) {
+    <app-mission-participants [missionId]="m.id" />
   }
 }
 

@@ -4,6 +4,7 @@ import it.unina.sidequest.auth.security.SessionUser;
 import it.unina.sidequest.common.api.ApiException;
 import it.unina.sidequest.mission.domain.Mission;
 import it.unina.sidequest.mission.repository.MissionRepository;
+import it.unina.sidequest.participation.api.ParticipationDtos.MissionParticipant;
 import it.unina.sidequest.participation.api.ParticipationDtos.ParticipationSummary;
 import it.unina.sidequest.participation.api.ParticipationDtos.ParticipationView;
 import it.unina.sidequest.participation.domain.AcceptancePolicy;
@@ -88,6 +89,25 @@ public class ParticipationService {
             }
             return ParticipationView.of(participation, now);
         });
+    }
+
+    /**
+     * Chi ha accettato una missione, con stato e punteggio: solo per l'autore. Le partecipazioni scadute si
+     * chiudono prima di rispondere, cosi' l'esito mostrato e' quello attuale.
+     */
+    public List<MissionParticipant> ofMission(SessionUser actor, Long missionId) {
+        Boolean author = tx.execute(s -> missions.findById(missionId).map(m -> m.isAuthoredBy(actor.id())).orElse(null));
+        if (author == null) {
+            throw ApiException.notFound("Missione non trovata");
+        }
+        if (!author) {
+            throw ApiException.forbidden("Solo l'autore della missione puo' vederne i partecipanti");
+        }
+        Instant now = clock.instant();
+        participations.findDueIdsOfMission(missionId, now, ParticipationDeadlines.RUNNING)
+                .forEach(id -> deadlines.closeIfDue(id, now));
+        return tx.execute(s -> participations.findByMissionIdOrderByAcceptedAtDescIdDesc(missionId).stream()
+                .map(MissionParticipant::of).toList());
     }
 
     public List<ParticipationSummary> mine(SessionUser actor) {
