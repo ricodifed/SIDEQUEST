@@ -725,13 +725,6 @@ La Figura \ref{fig:mockup_uc3} mostra la pagina della partecipazione di UC-3, co
 
 Il sistema adotta una struttura client-server composta da un front-end Angular e un back-end Spring Boot, che comunicano esclusivamente tramite API REST. Il terzo componente è il database PostgreSQL, accessibile solo dal back-end. I tre servizi sono containerizzati con Docker e avviati insieme da Docker Compose.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{diagrammi/architettura.pdf}
-  \caption{Architettura e deployment di SideQuest.}
-  \label{fig:architettura}
-\end{figure}
-
 Il browser scarica la Single Page Application da nginx, che fa anche da reverse proxy: le chiamate a \code{/\allowbreak api} vengono inoltrate al back-end sulla rete interna dei container. Front-end e API stanno così sulla stessa origine e il cookie di sessione viaggia senza configurare CORS. Le uniche risorse esterne sono le tile di OpenStreetMap, caricate dal browser, e il servizio Nominatim, interrogato solo dal back-end.
 
 \begin{center}
@@ -1083,7 +1076,7 @@ Lettura del diagramma:
 \begin{tabular}{|l|r|}
 \hline
 \textbf{Dato (al 14 dicembre 2026)} & \textbf{Valore}\\ \hline
-Commit totali su \code{main} & 119\\ \hline
+Commit totali su \code{main} & 120\\ \hline
 Contributori & 1\\ \hline
 Rami di attività uniti con \code{--no-ff} & 20\\ \hline
 Periodo & 8--14 dicembre 2026\\ \hline
