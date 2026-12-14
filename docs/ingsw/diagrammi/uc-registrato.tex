@@ -1,0 +1,18 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[scaled=0.95]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+\tikzset{uc/.style={ellipse,draw,thick,fill=white,align=center,minimum width=33mm,minimum height=13mm,inner sep=1pt,font=\small},
+  actor/.pic={\draw[thick] (0,0.62) circle (0.2); \draw[thick] (0,0.42)--(0,-0.05) (-0.4,0.25)--(0.4,0.25) (0,-0.05)--(-0.3,-0.55) (0,-0.05)--(0.3,-0.55);}}
+\begin{document}\begin{tikzpicture}
+\pic at (0,0.00) {actor}; \node[font=\small] at (0,-0.90) {utente registrato};
+\foreach \t [count=\i from 0] in {creare e pubblicare\\una missione, modificare o archiviare\\una propria missione, accettare\\una missione, inviare una prova, concludere o abbandonare\\la missione, revisionare le prove\\delle proprie missioni, gestire il profilo, consultare l'area\\personale e le notifiche, gestire i percorsi, seguire un percorso, effettuare logout} {
+  \node[uc] (u\i) at (10.5,7.25-\i*1.45) {\t};
+  \draw[thick] (0.45,0.25) -- (u\i.west);
+}
+\node[uc] (sys) at (10.5,7.25-11*1.45) {chiudere le partecipazioni\\scadute};
+\pic at (16.5,6.5) {actor}; \node[font=\small,align=center] at (16.5,5.45) {Nominatim\\(ricerca luoghi)\\\footnotesize«sistema»};
+\draw[thick] (u0.east) -- (16.05,6.75);
+\draw[thick] (u1.east) -- (16.05,6.75);
+\pic at (16.5,7.25-11*1.45) {actor}; \node[font=\small,align=center] at (16.5,6.2-11*1.45) {Orologio\\del server\\\footnotesize«sistema»};
+\draw[thick] (sys.east) -- (16.05,7.5-11*1.45);
+\end{tikzpicture}\end{document}

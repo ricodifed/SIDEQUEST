@@ -131,8 +131,6 @@ Le funzionalità principali del sistema SideQuest, con il codice del requisito f
     \item \textbf{Missioni vicine (R20):} ricerca delle missioni vicine a una posizione.
 \end{itemize}
 
-Le funzionalità R01--R06 formano il \textit{nucleo} del sistema; R19 e R20 formano il \textit{modulo di esplorazione avanzata}, realizzato in modo che il nucleo non dipenda da esso.
-
 \newpage
 
 % =====================================================================
@@ -167,6 +165,7 @@ Le funzionalità R01--R06 formano il \textit{nucleo} del sistema; R19 e R20 form
     \item \textbf{Archiviazione}: ritiro di una missione o di un percorso dal catalogo, senza cancellarne lo storico.
     \item \textbf{Percorso}: sequenza ordinata di missioni pubblicate.
     \item \textbf{Tappa}: missione all'interno di un percorso.
+    \item \textbf{Modulo di esplorazione avanzata}: parte del sistema che realizza i percorsi e la ricerca delle missioni vicine.
     \item \textbf{Notifica}: messaggio generato da un evento rilevante, mostrato in tempo reale.
 \end{enumerate}
 
@@ -183,16 +182,9 @@ Le funzionalità R01--R06 formano il \textit{nucleo} del sistema; R19 e R20 form
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{diagrammi/uc-missioni.pdf}
-    \caption{Use Case Diagram - Utente Registrato: missioni e partecipazione}
-    \label{fig:usecase_missioni}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\textwidth]{diagrammi/uc-personale.pdf}
-    \caption{Use Case Diagram - Utente Registrato: profilo, notifiche e percorsi}
-    \label{fig:usecase_personale}
+    \includegraphics[width=0.9\textwidth]{diagrammi/uc-registrato.pdf}
+    \caption{Use Case Diagram - Utente Registrato}
+    \label{fig:usecase_registrato}
 \end{figure}
 
 \begin{figure}[H]
@@ -217,15 +209,17 @@ L'utente non autenticato può:
 
 \subsubsection{Casi d'uso dell'Utente Registrato}
 
-I diagrammi nelle Figure \ref{fig:usecase_missioni} e \ref{fig:usecase_personale} mostrano le funzionalità disponibili dopo l'accesso. L'utente registrato può fare tutto ciò che fa l'utente non autenticato e inoltre:
+Il diagramma in Figura \ref{fig:usecase_registrato} illustra le funzionalità disponibili dopo l'accesso. L'utente registrato può fare tutto ciò che fa l'utente non autenticato e inoltre:
 \begin{itemize}
-    \item \textbf{Creare, modificare, pubblicare e archiviare missioni}: la modifica è possibile finché nessuno ha accettato la missione; il luogo si può cercare per indirizzo tramite il sistema esterno Nominatim.
+    \item \textbf{Creare e pubblicare una missione}: il luogo si può cercare per indirizzo tramite il sistema esterno Nominatim.
+    \item \textbf{Modificare o archiviare una propria missione}: la modifica è possibile finché nessuno ha accettato la missione.
     \item \textbf{Accettare una missione}: per le missioni segrete parte il conto alla rovescia.
-    \item \textbf{Inviare prove, concludere o abbandonare una missione}.
-    \item \textbf{Revisionare le prove}: approvare o rifiutare le prove inviate per le proprie missioni.
-    \item \textbf{Gestire il profilo ed effettuare logout}.
+    \item \textbf{Inviare una prova} per un obiettivo.
+    \item \textbf{Concludere o abbandonare la missione}.
+    \item \textbf{Revisionare le prove delle proprie missioni}: approvarle o rifiutarle.
+    \item \textbf{Gestire il profilo} ed \textbf{effettuare logout}.
     \item \textbf{Consultare l'area personale e le notifiche}.
-    \item \textbf{Comporre, pubblicare, archiviare e seguire percorsi}.
+    \item \textbf{Gestire i percorsi}: comporli, pubblicarli e archiviarli; \textbf{seguire un percorso}.
 \end{itemize}
 
 Il caso d'uso \textbf{chiudere le partecipazioni scadute} è avviato dall'orologio del server: allo scadere del tempo di una missione segreta il sistema chiude la partecipazione con l'esito previsto, anche se nessuno la sta consultando.
