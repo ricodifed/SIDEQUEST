@@ -1099,7 +1099,7 @@ Periodo & 8--14 dicembre 2026\\ \hline
 
 \subsection{Qualità del codice: report SonarQube}\label{sec:sonar}
 
-Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in locale come servizio del profilo Compose \code{quality}, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto da \code{.\allowbreak /\allowbreak mvnw verify}, che esegue sia i test di unità sia quelli di integrazione su PostgreSQL reale. I numeri si riferiscono all'analisi del 13 dicembre 2026 sulla versione finale del codice, con 286 test.
+Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in locale come servizio del profilo Compose \code{quality}, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto da \code{.\allowbreak /\allowbreak mvnw verify}, che esegue sia i test di unità sia quelli di integrazione su PostgreSQL reale. I numeri si riferiscono all'analisi del 14 dicembre 2026 sulla versione finale del codice, con 287 test.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
@@ -1109,11 +1109,11 @@ Il back-end è stato analizzato con SonarQube Community Build 26.12, eseguito in
 Quality gate & superato\\ \hline
 Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0 (rating A)\\ \hline
 Code smell & 0 (manutenibilità A)\\ \hline
-Copertura complessiva & 92,2\,\% (righe 95,1\,\%, rami 83,7\,\%)\\ \hline
+Copertura complessiva & 92,3\,\% (righe 95,2\,\%, rami 83,9\,\%)\\ \hline
 Duplicazioni & 0,9\,\% (60 righe in 4 blocchi, 2 file)\\ \hline
-Righe di codice & 4.964\\ \hline
-Classi / metodi & 146 / 488\\ \hline
-Complessità cognitiva totale & 298\\ \hline
+Righe di codice & 5.052\\ \hline
+Classi / metodi & 147 / 494\\ \hline
+Complessità cognitiva totale & 301\\ \hline
 \end{tabularx}
 \end{center}
 
@@ -1125,7 +1125,7 @@ Complessità cognitiva totale & 298\\ \hline
 \item \textbf{Record con un array (major, bug reale).} \codebr{ProofService.StoredImage} confrontava l'array per riferimento: \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
 \end{itemize}
 
-\paragraph{Osservazioni.} I rami non coperti (16,3\,\%) sono soprattutto controlli difensivi (argomenti nulli, errori di I/O sul disco) e alcuni rami dei testi delle notifiche. Nessun metodo supera la soglia di complessità cognitiva: le regole più articolate, come \codebr{Participation.applyDeadline} e \code{AcceptancePolicy.\allowbreak check}, sono divise in passi brevi. Lo 0,9\,\% di duplicazioni è tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: estrarre una superclasse avrebbe significato modificare una classe stabile del nucleo per un'esigenza del solo modulo di esplorazione avanzata, contro il principio con cui il modulo è stato aggiunto. È una duplicazione accettata consapevolmente.
+\paragraph{Osservazioni.} I rami non coperti (16,1\,\%) sono soprattutto controlli difensivi (argomenti nulli, errori di I/O sul disco) e alcuni rami dei testi delle notifiche. Nessun metodo supera la soglia di complessità cognitiva: le regole più articolate, come \codebr{Participation.applyDeadline} e \code{AcceptancePolicy.\allowbreak check}, sono divise in passi brevi. Lo 0,9\,\% di duplicazioni è tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: estrarre una superclasse avrebbe significato modificare una classe stabile del nucleo per un'esigenza del solo modulo di esplorazione avanzata, contro il principio con cui il modulo è stato aggiunto. È una duplicazione accettata consapevolmente.
 
 \newpage
 % =====================================================================
@@ -1142,13 +1142,13 @@ SideQuest è verificato su quattro livelli. I test di unità coprono le regole d
 \hline
 \textbf{Livello} & \textbf{Strumento} & \textbf{Test} & \textbf{Cosa copre}\\ \hline
 Unità & JUnit 5, test parametrizzati, AssertJ & 212 & timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini, percorsi, distanze\\ \hline
-Integrazione & Spring Boot Test, MockMvc, Testcontainers & 74 & API REST, sicurezza, persistenza e vincoli, concorrenza, notifiche e SSE\\ \hline
-Front-end & Vitest & 47 & gestione errori, sessione, pagine di partecipazione e notifiche, validazioni, geolocalizzazione\\ \hline
+Integrazione & Spring Boot Test, MockMvc, Testcontainers & 75 & API REST, sicurezza, persistenza e vincoli, concorrenza, notifiche e SSE\\ \hline
+Front-end & Vitest & 48 & gestione errori, sessione, pagine di partecipazione e notifiche, validazioni, geolocalizzazione\\ \hline
 End-to-end & Playwright (Chromium) & 19 & flussi completi nel browser, casi negativi e autorizzativi, viewport mobile\\ \hline
 \end{tabularx}
 \end{center}
 
-Ultima esecuzione completa: 13 dicembre 2026, tutti i test superati.
+Ultima esecuzione completa: 14 dicembre 2026, tutti i test superati.
 
 \subsection{Test plan: accettazione e timer delle missioni segrete}
 

@@ -3,8 +3,8 @@
 Analisi del solo back-end (`backend/`), come richiesto per Ingegneria del Software (C.6, punto 3.g).
 
 - **Strumento**: SonarQube Community Build 26.12 (container `sonarqube:community`, profilo Compose `quality`), profilo di regole predefinito "Sonar way" per Java.
-- **Data**: 13 dicembre 2026, sulla versione finale del codice. La prima analisi, precedente al pacchetto E, è descritta più sotto.
-- **Copertura**: report JaCoCo generato da `./mvnw verify` (286 test: 212 di unità + 74 di integrazione con PostgreSQL reale).
+- **Data**: 14 dicembre 2026, sulla versione finale del codice. La prima analisi, precedente al pacchetto E, è descritta più sotto.
+- **Copertura**: report JaCoCo generato da `./mvnw verify` (287 test: 212 di unità + 75 di integrazione con PostgreSQL reale).
 
 ## Come riprodurla
 
@@ -25,13 +25,13 @@ cd backend
 | Security hotspot | 0 (rating A) |
 | Code smell | 0 (manutenibilità A) |
 | Duplicazioni | 0,9 % (60 righe in 4 blocchi, 2 file) |
-| Copertura complessiva | 92,2 % |
-| Copertura delle righe | 95,1 % |
-| Copertura dei rami | 83,7 % |
-| Righe di codice | 4.964 |
-| Classi / metodi | 146 / 488 |
-| Complessità cognitiva totale | 298 |
-| Test | 286 |
+| Copertura complessiva | 92,3 % |
+| Copertura delle righe | 95,2 % |
+| Copertura dei rami | 83,9 % |
+| Righe di codice | 5.052 |
+| Classi / metodi | 147 / 494 |
+| Complessità cognitiva totale | 301 |
+| Test | 287 |
 
 ## Criticità rilevate dalla prima analisi e come sono state trattate
 
@@ -49,6 +49,6 @@ Dopo le correzioni l'analisi riporta 0 problemi aperti. L'analisi successiva al 
 
 ## Osservazioni
 
-- **Copertura dei rami (83,7 %)**: i rami non coperti sono soprattutto casi difensivi (argomenti nulli, errori di I/O sul disco delle immagini) e alcuni rami dei messaggi di notifica.
+- **Copertura dei rami (83,9 %)**: i rami non coperti sono soprattutto casi difensivi (argomenti nulli, errori di I/O sul disco delle immagini) e alcuni rami dei messaggi di notifica.
 - **Complessità**: nessun metodo supera la soglia della regola sulla complessità cognitiva. Le regole di dominio più articolate (`Participation.applyDeadline`, `AcceptancePolicy.check`) sono suddivise in metodi brevi e coperte da test parametrizzati.
 - **Duplicazioni (0,9 %)**: riguardano `Mission` e `Path` (pacchetto E), che hanno lo stesso ciclo di vita DRAFT → PUBLISHED → ARCHIVED con metodi `publish`, `archive` e `transitionTo` quasi uguali e campi di audit simili. È una scelta: estrarre una classe base comune avrebbe richiesto di cambiare `Mission`, classe del nucleo già stabile e coperta da test, per un’esigenza del solo pacchetto E. Nel resto del codice non ci sono duplicazioni: i controlli di permesso sono in `ParticipationAccess` e le regole di contenuto in `MissionContent`, ciascuno in un solo punto.
