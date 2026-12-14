@@ -1,0 +1,38 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  % ---------------- notification (R06)
+  \node[c2=58mm] (nc) at (0,0) {\centering\st{RestController}\textbf{NotificationController}
+    \nodepart{second}
+    + stream(actor) : SseEmitter\\
+    + list(actor, page) : PageResponse\\
+    + unreadCount(actor), markRead(actor, id)\\
+    + markAllRead(actor)};
+  \node[c2=58mm] (ns) at (0,-3.8) {\centering\st{Service}\textbf{NotificationService}
+    \nodepart{second}
+    + notify(recipientId, type, message,\\\quad missionId, participationId)\\
+    + list(actor, pageable), unreadCount(actor)\\
+    + markRead(actor, id), markAllRead(actor)};
+  \node[c2=58mm] (hub) at (7.4,-3.8) {\centering\st{Component}\textbf{SseHub}
+    \nodepart{second}
+    + subscribe(userId) : SseEmitter\\
+    + send(userId, payload)\\
+    + heartbeat()  \{@Scheduled 25 s\}};
+  \node[c2=58mm] (nr) at (0,-7.4) {\centering\st{interface, JpaRepository}\textbf{NotificationRepository}
+    \nodepart{second}
+    + findByRecipientIdOrderByCreatedAtDescIdDesc(id, page)\\
+    + countByRecipientIdAndReadAtIsNull(id) : long};
+  \node[ref=30mm] (nl) at (7.4,-7.4) {\textit{notification}\\\textbf{NotificationListener}};
+
+  \pkgframe{(nc)(nr)(hub)(nl)}{notification}
+
+  % ---------------- dipendenze
+  \draw[navig] (nc) -- (ns);
+  \draw[navig] (nc.east) -- ++(0.6,0) |- ($(hub.west)+(0,0.4)$);
+  \draw[navig] (ns) -- (hub);
+  \draw[navig] (ns) -- (nr);
+  \draw[navig] (nl.west) -- node[stereo,above] {notify} (3.7,0 |- nl.west) |- ($(ns.east)+(0,-0.8)$);
+\end{tikzpicture}
+\end{document}

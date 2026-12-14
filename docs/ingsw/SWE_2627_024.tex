@@ -876,7 +876,7 @@ Lo schema è definito in un'unica migrazione Flyway, \code{V1\_\_create\_schema.
 
 \subsection{Diagrammi delle classi di design}
 
-Il design delle classi è descritto da tre diagrammi: il modello di dominio (Figura~\ref{fig:class-domain}), le classi del modulo \codebr{participation} che realizzano R04 e R05 con i loro collaboratori (Figura~\ref{fig:class-participation}) e le classi del modulo di esplorazione avanzata (Figura~\ref{fig:class-exploration}). I metodi sottolineati sono statici; getter, costruttori protetti per JPA e metodi privati sono omessi.
+Il design delle classi è descritto da sei diagrammi, uno per area: il modello di dominio (Figura~\ref{fig:class-domain}); le classi del modulo \codebr{participation} che realizzano R04 e R05 (Figura~\ref{fig:class-participation}); il modulo di esplorazione avanzata, R19 e R20 (Figura~\ref{fig:class-exploration}); account, sicurezza e classi comuni, R01 (Figura~\ref{fig:class-account}); creazione delle missioni, ricerca del luogo e catalogo, R02 e R03 (Figura~\ref{fig:class-missions}); notifiche, R06 (Figura~\ref{fig:class-notifications}). Nei diagrammi i riquadri con la linguetta sono i package; le classi di altri package compaiono come semplici rettangoli con il nome del package. I metodi sottolineati sono statici; getter, costruttori protetti per JPA e metodi privati sono omessi.
 
 \paragraph{Lettura dei diagrammi.}
 \begin{itemize}
@@ -885,6 +885,7 @@ Il design delle classi è descritto da tre diagrammi: il modello di dominio (Fig
 \item \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{ScoreCalculator} e \code{GeoDistance} sono classi finali con soli metodi statici e nessuno stato: le regole più delicate sono funzioni pure, testabili con tabelle di casi.
 \item \codebr{ProofVerifier} è l'interfaccia della strategia di verifica; \codebr{ProofVerifiers} è il registro che associa a ogni \codebr{VerificationType} la sua strategia e fallisce all'avvio se ne manca una.
 \item \codebr{ParticipationMissionUsage} implementa la porta \codebr{MissionUsage} dichiarata dal package \code{mission}: è il punto in cui si inverte la dipendenza.
+\item Ogni richiesta attraversa \codebr{JwtCookieAuthenticationFilter}, registrato da \code{SecurityConfig}; le eccezioni di tutti i moduli arrivano a \codebr{GlobalExceptionHandler}, che le traduce in risposte Problem Details.
 \end{itemize}
 
 \begin{figure}[p]
@@ -905,7 +906,26 @@ Il design delle classi è descritto da tre diagrammi: il modello di dominio (Fig
   \caption{Classi del modulo di esplorazione avanzata: percorsi (R19) e missioni vicine (R20).}
   \label{fig:class-exploration}
 \end{figure}
+\begin{figure}[p]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-account.pdf}}
+  \caption{Classi di account, sessione e amministrazione (R01) e classi comuni a tutti i moduli.}
+  \label{fig:class-account}
+\end{figure}
+\begin{figure}[p]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=16cm,height=0.82\textheight,keepaspectratio]{diagrammi/class-missions.pdf}}
+  \caption{Classi per la creazione delle missioni (R02), la ricerca del luogo e il catalogo (R03).}
+  \label{fig:class-missions}
+\end{figure}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{diagrammi/class-notifications.pdf}
+  \caption{Classi del modulo delle notifiche (R06).}
+  \label{fig:class-notifications}
+\end{figure}
 
+\clearpage
 \subsection{CRC cards}
 
 Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata la scheda Classe--Responsabilità--Collaboratori. I DTO e gli enum privi di comportamento significativo sono raggruppati nell'ultima scheda di ciascun gruppo.
@@ -936,12 +956,12 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{ParticipationAccess}{Component}{Caricare una partecipazione controllando chi la chiede: visibile a partecipante e autore, modificabile dal partecipante, revisionabile dall'autore; 404 o 403 negli altri casi.}{ParticipationRepository}
 \crc{ParticipationDeadlines}{Component}{Applicare la scadenza a una partecipazione in una transazione separata e con la riga bloccata, così che più richieste allo scadere del tempo la chiudano una sola volta.}{ParticipationRepository, Participation}
 \crc{DeadlineJob}{Component}{Ogni 30 secondi cercare le partecipazioni scadute ancora aperte e chiuderle.}{ParticipationRepository, ParticipationDeadlines, Clock}
-\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: se una missione ha già partecipanti (per bloccarne la modifica).}{ParticipationMissionUsage (implementazione)}
-\crc{ParticipationMissionUsage}{Component}{Rispondere al package \code{mission} se una missione ha già partecipanti.}{ParticipationRepository, MissionUsage}
+\crc{MissionUsage}{interface (package mission)}{Dichiarare, dal punto di vista di \code{mission}, l'unica informazione che serve sulle partecipazioni: quante ne ha una missione e quindi se ha già partecipanti (per bloccarne la modifica e mostrarne il numero all'autore).}{ParticipationMissionUsage (implementazione)}
+\crc{ParticipationMissionUsage}{Component}{Contare per il package \code{mission} le partecipazioni di una missione.}{ParticipationRepository, MissionUsage}
 \crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \codebr{AutoTextVerifier} confronta la risposta normalizzata, \codebr{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
 \crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute; caricare con blocco pessimistico.}{Participation}
 \crc{ImageStorage}{Component}{Riconoscere il formato reale dell'immagine, salvarla con un nome UUID fuori dalla cartella pubblica, risolverne il percorso e cancellarla senza propagare errori.}{ImageType}
-\crc{NotificationListener / NotificationService / SseHub}{Component, Service}{Trasformare gli eventi di dominio in notifiche dopo il commit; salvarle; inviarle alle connessioni SSE aperte del destinatario; tenere vive le connessioni con un heartbeat.}{NotificationRepository, UserRepository, ParticipationRepository, Clock}
+\crc{NotificationListener}{Component}{Ascoltare gli eventi di partecipazione e di missione dopo il commit e decidere chi avvisare e con quale messaggio.}{NotificationService, ParticipationRepository}
 \crc{ParticipationView e DTO}{record}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese.}{Participation}
 
 \subsubsection{Modulo di esplorazione avanzata}
@@ -953,6 +973,39 @@ Per ogni classe non di interfaccia grafica presente nei diagrammi è riportata l
 \crc{PathService}{Service}{Comporre, modificare, pubblicare e archiviare percorsi con i controlli di proprietà; costruire il dettaglio con il progresso di chi guarda.}{PathRepository, MissionRepository, ParticipationRepository, UserRepository, PathProgress, Clock}
 \crc{NearbyService}{Service}{Cercare le missioni pubblicate nel rettangolo, filtrare e ordinare per distanza, limitare a 50 risultati e arricchire con lo stato di disponibilità.}{MissionRepository, GeoDistance, ExploreService}
 \crc{PathController / NearbyController}{RestController}{Esporre le API dei percorsi e delle missioni vicine; validare pagina, coordinate e raggio.}{PathService, NearbyService}
+
+\subsubsection{Account, sessione e classi comuni}
+
+\crc{AuthController}{RestController}{Esporre registrazione, accesso, uscita, controllo del nickname e lettura della sessione; dopo l'accesso emettere il token e scriverlo nel cookie.}{AuthService, JwtService, SessionCookies, UserService, UserRepository}
+\crc{AuthService}{Service}{Registrare un account controllando email e nickname già usati; autenticare confrontando l'hash BCrypt, con tempi uguali anche per email inesistenti; rifiutare account disabilitati.}{UserRepository, PasswordEncoder, Clock}
+\crc{JwtService}{Component}{Firmare un token con l'identificativo dell'utente e una scadenza; verificarne firma e scadenza.}{SecurityProperties, Clock}
+\crc{SessionCookies}{Component}{Creare e cancellare il cookie di sessione con gli attributi \code{HttpOnly} e \code{SameSite=Strict}.}{SecurityProperties}
+\crc{JwtCookieAuthenticationFilter}{filter}{A ogni richiesta leggere il cookie, verificare il token e rileggere l'utente dal database, così che ruolo e disabilitazione valgano subito.}{JwtService, SessionCookies, UserRepository}
+\crc{ProfileController / AdminUserController}{RestController}{Esporre la lettura e la modifica del proprio profilo e le funzioni di amministrazione degli utenti.}{UserService, AdminUserService}
+\crc{UserService}{Service}{Restituire e aggiornare il profilo dell'utente corrente; dire se un nickname è disponibile.}{UserRepository, Clock}
+\crc{AdminUserService}{Service}{Riservare agli amministratori la ricerca degli utenti, il cambio di ruolo e l'abilitazione; impedire a un amministratore di modificare il proprio account.}{UserRepository, Clock}
+\crc{UserRepository}{JpaRepository}{Cercare utenti per email, controllare email e nickname già usati, cercare per testo con paginazione.}{User}
+\crc{SecurityConfig}{Configuration}{Definire le regole di accesso per URL, registrare il filtro JWT e il codificatore BCrypt delle password.}{JwtCookieAuthenticationFilter, PublicEndpoints}
+\crc{GlobalExceptionHandler}{RestControllerAdvice}{Tradurre ogni eccezione in una risposta Problem Details con stato e codice corretti: regole di dominio, validazione, accesso negato, conflitti di concorrenza e di integrità, file troppo grandi.}{ApiException, DomainRuleException}
+\crc{ApiException / DomainRuleException}{exception}{Portare un codice d'errore stabile: la prima con lo stato HTTP (404, 403, 409\ldots), la seconda per le regole di dominio violate.}{--}
+
+\subsubsection{Missioni, luoghi e catalogo}
+
+\crc{MissionAuthoringController}{RestController}{Esporre creazione, modifica, pubblicazione, archiviazione e gestione delle missioni dell'autore.}{MissionAuthoringService}
+\crc{MissionAuthoringService}{Service}{Per ogni operazione dell'autore caricare la missione, verificare che sia sua (o che l'utente sia amministratore per l'archiviazione), chiamare il metodo dell'aggregato e salvarla; bloccare la riga durante la modifica.}{MissionRepository, MissionUsage, UserRepository, Clock}
+\crc{MissionRepository}{JpaRepository}{Leggere le missioni di un autore, caricare una missione con blocco pessimistico, eseguire le ricerche composte con le \emph{Specification}.}{Mission}
+\crc{ExploreController}{RestController}{Esporre elenco con filtri, punti per la mappa e dettaglio delle missioni.}{ExploreService}
+\crc{ExploreService}{Service}{Cercare le missioni pubblicate con filtri e paginazione; costruire schede e dettaglio indicando a chi guarda se può accettare; per le missioni segrete non includere mai gli obiettivi.}{MissionRepository, MissionSpecifications, ParticipationRepository}
+\crc{MissionSpecifications}{utility}{Fornire i filtri componibili del catalogo: pubblicate, testo, categoria, con luogo, accettabili da un utente.}{Mission}
+\crc{PlaceController}{RestController}{Esporre la ricerca di un luogo per indirizzo, validando la lunghezza del testo.}{PlaceSearch}
+\crc{PlaceSearch}{Component}{Interrogare Nominatim rispettandone la policy (al più una richiesta al secondo, identificazione dell'applicazione), tenere in cache i risultati e segnalare il servizio non disponibile.}{Nominatim (esterno)}
+
+\subsubsection{Notifiche}
+
+\crc{NotificationController}{RestController}{Esporre il flusso SSE, l'elenco, il conteggio delle non lette e la lettura delle notifiche.}{NotificationService, SseHub}
+\crc{NotificationService}{Service}{Salvare una notifica e, dopo il commit, inviarla al destinatario; elencare, contare e segnare come lette le notifiche dell'utente.}{NotificationRepository, UserRepository, SseHub, Clock}
+\crc{SseHub}{Component}{Tenere le connessioni SSE aperte di ogni utente, inviare i messaggi, mandare un heartbeat ogni 25 secondi e chiudere le connessioni interrotte.}{--}
+\crc{NotificationRepository}{JpaRepository}{Leggere le notifiche di un destinatario dalla più recente e contare quelle non lette.}{Notification}
 
 \subsection{Diagrammi di sequenza}\label{sec:sequenza}
 
@@ -1018,7 +1071,9 @@ Lettura del diagramma:
 
 \paragraph{Estensibilità del modulo di esplorazione avanzata.} Il modulo di esplorazione avanzata è stato aggiunto senza modificare le classi del nucleo: tabelle proprie, rotte front-end in un file a parte, endpoint pubblici registrati implementando \codebr{PublicEndpoints}. Il progresso dei percorsi non si salva ma si calcola dagli esiti delle missioni, così non c'è stato duplicato da tenere allineato.
 
-\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \codebr{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei moduli aggiuntivi. \emph{Liskov}: le due strategie sono intercambiabili per \codebr{Participation}. \emph{Interface segregation}: \codebr{MissionUsage} espone un solo metodo. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \codebr{participation}.
+\paragraph{Riutilizzo del codice.} Le soluzioni comuni sono scritte una volta e usate da tutti i moduli. \code{Mission} e \codebr{Participation} riusano \codebr{AbstractAggregateRoot} di Spring Data per gli eventi di dominio. Le funzioni pure (\codebr{TimerCalculator}, \codebr{ScoreCalculator}, \code{GeoDistance}) sono usate sia dal dominio sia dai service e dai test. Le eccezioni con codice stabile, \codebr{GlobalExceptionHandler}, \code{PageResponse} e \code{ImageStorage} stanno nel package \code{common} e servono a ogni modulo; le \emph{Specification} del catalogo sono combinate in modi diversi da elenco e mappa, e le missioni vicine riusano le schede costruite da \codebr{ExploreService}. Nel front-end i componenti della cartella \code{shared} (mappa, conto alla rovescia, modulo delle prove, finestra di conferma) sono riusati da più pagine.
+
+\paragraph{Principi SOLID in sintesi.} \emph{Single responsibility}: controllo degli accessi in \codebr{ParticipationAccess}, scadenze in \codebr{ParticipationDeadlines}, regole di contenuto in \codebr{MissionContent}, ciascuna in un solo punto. \emph{Open/closed}: strategie di verifica ed endpoint pubblici dei moduli aggiuntivi. \emph{Liskov}: le due strategie sono intercambiabili per \codebr{Participation}. \emph{Interface segregation}: \codebr{MissionUsage} ha un solo metodo da implementare. \emph{Dependency inversion}: \code{mission} dipende da un'astrazione, non da \codebr{participation}.
 
 \subsection{Processo di sviluppo e versioning}
 

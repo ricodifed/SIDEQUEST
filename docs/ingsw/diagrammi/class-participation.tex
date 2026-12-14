@@ -60,10 +60,11 @@
     + closeExpired()  \{@Scheduled 30 s\}};
   \node[c2=50mm] (pmu) at (14.3,-9.4) {\centering\st{Component}\textbf{ParticipationMissionUsage}
     \nodepart{second}
-    + hasParticipants(missionId) : boolean};
-  \node[c2=44mm] (mu) at (14.3,-12) {\centering\st{interface}\textbf{MissionUsage}
+    + participantsCount(missionId) : long};
+  \node[c2=48mm] (mu) at (14.3,-12) {\centering\st{interface}\textbf{MissionUsage}
     \nodepart{second}
     \textit{(package mission)}\\
+    + participantsCount(missionId) : long\\
     + hasParticipants(missionId) : boolean};
 
   % layer domain / strategy

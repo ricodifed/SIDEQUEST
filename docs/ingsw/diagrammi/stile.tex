@@ -60,3 +60,10 @@
   \node[pkg] (#1) at #2 {#3};
   \draw[uline,thick,fill=uhead] ($(#1.north west)$) rectangle ++(9mm,2.5mm);
 }
+
+% Riquadro di package UML attorno a un gruppo di nodi: \pkgframe{nodi da racchiudere}{nome}
+\newcommand{\pkgframe}[2]{%
+  \begin{scope}[on background layer]
+    \node[draw=ugray,thick,fit=#1,inner xsep=4mm,inner ysep=4mm,yshift=2.5mm] (pf) {};
+    \node[draw=ugray,thick,fill=white,anchor=south west,font=\scriptsize\bfseries,inner sep=2pt,minimum width=14mm] at (pf.north west) {#2};
+  \end{scope}}

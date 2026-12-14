@@ -1,0 +1,79 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  % ---------------- mission (R02)
+  \node[c2=58mm] (mac) at (0,0) {\centering\st{RestController}\textbf{MissionAuthoringController}
+    \nodepart{second}
+    + create(actor, request) : AuthorMissionView\\
+    + update(actor, id, request) : AuthorMissionView\\
+    + publish(actor, id) : AuthorMissionView\\
+    + archive(actor, id) : AuthorMissionSummary\\
+    + manage(actor, id) : AuthorMissionView\\
+    + mine(actor) : List$<$AuthorMissionSummary$>$};
+  \node[c2=58mm] (mas) at (0,-4.4) {\centering\st{Service}\textbf{MissionAuthoringService}
+    \nodepart{second}
+    + create(actor, request) : AuthorMissionView\\
+    + update(actor, missionId, request)\\
+    + publish(actor, missionId)\\
+    + archive(actor, missionId)  \{autore o ADMIN\}\\
+    + manage(actor, missionId), mine(actor)};
+  \node[c2=58mm] (mu) at (0,-11.9) {\centering\st{interface}\textbf{MissionUsage}
+    \nodepart{second}
+    + participantsCount(missionId) : long\\
+    + hasParticipants(missionId) : boolean  \{default\}};
+  \node[c2=58mm] (mr) at (0,-8.4) {\centering\st{interface, JpaRepository}\textbf{MissionRepository}
+    \nodepart{second}
+    + findByAuthorIdOrderByCreatedAtDescIdDesc(authorId)\\
+    + findByIdForUpdate(id) : Optional  \{PESSIMISTIC\_WRITE\}\\
+    + findAll(specification, pageable) : Page$<$Mission$>$};
+  \node[ref=30mm] (pmu) at (0,-14.7) {\textit{participation}\\\textbf{ParticipationMissionUsage}};
+
+  % ---------------- explore (R03)
+  \node[c2=58mm] (ec) at (7.4,0) {\centering\st{RestController}\textbf{ExploreController}
+    \nodepart{second}
+    + list(viewer, q, category, \ldots, page) : PageResponse\\
+    + map(viewer, q, category, \ldots) : List$<$MapPoint$>$\\
+    + detail(viewer, id) : MissionDetail};
+  \node[c2=58mm] (es) at (7.4,-3.6) {\centering\st{Service}\textbf{ExploreService}
+    \nodepart{second}
+    + search(viewer, filters, pageable) : PageResponse\\
+    + mapPoints(viewer, filters) : List$<$MapPoint$>$\\
+    + detail(viewer, missionId) : MissionDetail  \{senza obiettivi se segreta\}\\
+    + cards(viewer, missions) : Map$<$Long, MissionCard$>$};
+  \node[c2=58mm] (ms) at (7.4,-7.6) {\centering\st{utility}\textbf{MissionSpecifications}
+    \nodepart{second}
+    \textasciitilde{} \underline{published(), matches(text)}\\
+    \textasciitilde{} \underline{inCategory(category), hasLocation()}\\
+    \textasciitilde{} \underline{acceptableBy(userId)} : Specification$<$Mission$>$};
+  \node[ref=30mm] (pr) at (7.4,-10.8) {\textit{participation}\\\textbf{ParticipationRepository}};
+
+  % ---------------- place (R02)
+  \node[c2=58mm] (plc) at (7.4,-13.3) {\centering\st{RestController}\textbf{PlaceController}
+    \nodepart{second}
+    + search(q  \{3..200 caratteri\}) : List$<$Place$>$};
+  \node[c2=58mm] (pls) at (7.4,-15.4) {\centering\st{Component}\textbf{PlaceSearch}
+    \nodepart{second}
+    + search(query) : List$<$Place$>$\\
+    \{al più 1 richiesta/s, cache dei risultati\}};
+  \node[ref=24mm] (nom) at (7.4,-18.0) {\textit{servizio esterno}\\\textbf{Nominatim}};
+
+  \pkgframe{(mac)(pmu)}{mission}
+  \pkgframe{(ec)(pr)}{explore}
+  \pkgframe{(plc)(nom)}{place}
+
+  % ---------------- dipendenze
+  \draw[navig] (mac) -- (mas);
+  \draw[navig] (mas) -- (mr);
+  \draw[navig] ($(mas.west)+(0,-0.3)$) -- ++(-0.4,0) |- (mu.west);
+  \draw[realize] (pmu) -- (mu.south);
+  \draw[navig] (ec) -- (es);
+  \draw[dep] (es) -- node[stereo,right] {«use»} (ms);
+  \draw[navig] ($(es.west)+(0,-0.6)$) -- ++(-0.55,0) |- ($(mr.east)+(0,0.3)$);
+  \draw[navig] (es.east) -- ++(0.35,0) |- (pr.east);
+  \draw[navig] (plc) -- (pls);
+  \draw[dep] (pls) -- node[stereo,right] {HTTP} (nom);
+
+\end{tikzpicture}
+\end{document}

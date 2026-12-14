@@ -1,0 +1,100 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{stile}
+\newcommand{\st}[1]{{\scriptsize\itshape «#1»}\\}
+\begin{document}
+\begin{tikzpicture}[c2/.style={cls2=#1,anchor=north}, ref/.style={box,anchor=north,text width=#1}]
+  % ---------------- auth
+  \node[c2=58mm] (ac) at (0,0) {\centering\st{RestController}\textbf{AuthController}
+    \nodepart{second}
+    + register(request) : ResponseEntity$<$ProfileResponse$>$\\
+    + login(request) : ResponseEntity$<$ProfileResponse$>$\\
+    + logout() : ResponseEntity$<$Void$>$\\
+    + nicknameAvailability(current, nickname)\\
+    + session(current) : SessionResponse};
+  \node[c2=58mm] (as) at (0,-4.2) {\centering\st{Service}\textbf{AuthService}
+    \nodepart{second}
+    + register(request) : User\\
+    + authenticate(email, password) : User};
+  \node[c2=58mm] (jwt) at (0,-7.0) {\centering\st{Component}\textbf{JwtService}
+    \nodepart{second}
+    + issue(userId) : String\\
+    + verify(token) : Optional$<$Long$>$};
+  \node[c2=58mm] (ck) at (0,-9.8) {\centering\st{Component}\textbf{SessionCookies}
+    \nodepart{second}
+    + create(token) : ResponseCookie  \{HttpOnly, SameSite=Strict\}\\
+    + clear() : ResponseCookie};
+  \node[c2=58mm] (flt) at (0,-12.6) {\centering\st{filter}\textbf{JwtCookieAuthenticationFilter}
+    \nodepart{second}
+    \# doFilterInternal(request, response, chain)};
+
+  % ---------------- user
+  \node[c2=58mm] (pc) at (7.4,0) {\centering\st{RestController}\textbf{ProfileController}
+    \nodepart{second}
+    + get(current) : ProfileResponse\\
+    + update(current, request) : ProfileResponse};
+  \node[c2=58mm] (adc) at (7.4,-2.6) {\centering\st{RestController}\textbf{AdminUserController}
+    \nodepart{second}
+    + list(actor, q, page) : PageResponse\\
+    + changeRole(actor, id, request)\\
+    + setEnabled(actor, id, request)};
+  \node[c2=58mm] (us) at (7.4,-6.0) {\centering\st{Service}\textbf{UserService}
+    \nodepart{second}
+    + profile(current) : User\\
+    + updateProfile(current, request) : User\\
+    + nicknameAvailability(current, nickname)};
+  \node[c2=58mm] (aus) at (7.4,-9.0) {\centering\st{Service}\textbf{AdminUserService}
+    \nodepart{second}
+    + search(actor, query, pageable) : Page$<$User$>$\\
+    + changeRole(actor, userId, role) : User\\
+    + setEnabled(actor, userId, enabled) : User};
+  \node[c2=58mm] (ur) at (7.4,-12.4) {\centering\st{interface, JpaRepository}\textbf{UserRepository}
+    \nodepart{second}
+    + findByEmail(email) : Optional$<$User$>$\\
+    + existsByEmail(email) : boolean\\
+    + existsByNicknameIgnoreCase(nickname) : boolean\\
+    + findByEmailContaining\ldots(email, nickname, page)};
+  \node[ref=24mm] (user) at (7.4,-15.5) {\textit{user.domain}\\\textbf{User}};
+
+  % ---------------- common
+  \node[c2=58mm] (sec) at (0,-17.6) {\centering\st{Configuration}\textbf{SecurityConfig}
+    \nodepart{second}
+    + securityFilterChain(http, jwt, users, \ldots)\\
+    + passwordEncoder() : PasswordEncoder  \{BCrypt\}};
+  \node[c2=58mm] (geh) at (0,-20.4) {\centering\st{RestControllerAdvice}\textbf{GlobalExceptionHandler}
+    \nodepart{second}
+    \textasciitilde{} handleApi(ApiException) : ProblemDetail\\
+    \textasciitilde{} handleDomainRule(DomainRuleException)\\
+    \textasciitilde{} handleValidation(\ldots), handleIntegrity(\ldots)\\
+    \textasciitilde{} handleUnexpected(Exception) : ProblemDetail};
+  \node[c2=58mm] (api) at (7.4,-17.6) {\centering\st{exception}\textbf{ApiException}
+    \nodepart{second}
+    + \underline{notFound(message), forbidden(message)}\\
+    + \underline{conflict(code, message)}\\
+    + getStatus() : HttpStatus, getCode() : String};
+  \node[c2=58mm] (dre) at (7.4,-20.6) {\centering\st{exception}\textbf{DomainRuleException}
+    \nodepart{second}
+    + getCode() : String};
+
+  \pkgframe{(ac)(flt)}{auth}
+  \pkgframe{(pc)(ur)(user)}{user}
+  \pkgframe{(sec)(geh)(api)(dre)}{common}
+
+  % ---------------- dipendenze
+  \draw[navig] (ac) -- (as);
+  \draw[navig] ($(ac.west)+(0,0.3)$) -- ++(-0.35,0) |- (jwt.west);
+  \draw[navig] ($(ac.west)+(0,-0.3)$) -- ++(-0.7,0) |- (ck.west);
+  \draw[navig] (ac.east) -- ++(0.45,0) |- ($(us.west)+(0,0.3)$);
+  \draw[navig] (as.east) -- ++(0.85,0) |- ($(ur.west)+(0,0.4)$);
+  \draw[navig] (flt) -- (ck);
+  \draw[navig] ($(flt.east)+(0,0.25)$) -- ++(0.3,0) |- (jwt.east);
+  \draw[navig] ($(flt.east)+(0,-0.2)$) -- ++(0.65,0) |- ($(ur.west)+(0,-0.5)$);
+  \draw[navig] (pc.east) -- ++(0.35,0) |- ($(us.east)+(0,0.3)$);
+  \draw[navig] (adc.east) -- ++(0.35,0) |- (aus.east);
+  \draw[navig] ($(us.east)+(0,-0.4)$) -- ++(0.7,0) |- ($(ur.east)+(0,0.3)$);
+  \draw[navig] (aus) -- (ur);
+  \draw[navig] (ur) -- node[stereo,right] {«manages»} (user);
+  \draw[navig] (sec) -- node[stereo,left] {«registra»} (flt);
+  \draw[dep] (geh.north east) -- node[stereo,sloped,above] {«traduce»} (api.south west);
+  \draw[dep] (geh.east) -- (dre.west);
+\end{tikzpicture}
+\end{document}
