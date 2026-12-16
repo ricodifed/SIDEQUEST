@@ -1,0 +1,33 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{stile}
+% Andamento delle analisi SonarQube del back-end (dati del report di qualita').
+% A = prima analisi del nucleo, B = nucleo dopo le correzioni, C = dopo l'esplorazione avanzata,
+% D = 13 dicembre, E = 14 dicembre (versione finale).
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=8.2cm, height=4.6cm, ymin=-0.6, ymax=8, xmin=0.6, xmax=5.4,
+  xtick={1,2,3,4,5}, xticklabels={A,B,C,D,E}, ytick={0,2,4,6,8}, ylabel={issue aperte},
+  title={Issue aperte}, title style={font=\small\bfseries}, tick label style={font=\scriptsize},
+  axis line style={uline}, ymajorgrids, grid style={ugray!25}, point meta=explicit symbolic, nodes near coords,
+  nodes near coords style={font=\scriptsize, above}]
+\addplot[uline, very thick, mark=*, mark options={fill=white}] coordinates {(1,7)[7] (2,0)[0] (3,0)[0] (4,0)[0] (5,0)[0]};
+\end{axis}
+\end{tikzpicture}\hspace{6mm}%
+\begin{tikzpicture}
+\begin{axis}[width=8.2cm, height=4.6cm, ymin=0, ymax=6000, xmin=0.6, xmax=5.4,
+  xtick={1,2,3,4,5}, xticklabels={A,B,C,D,E}, ylabel={righe di codice},
+  title={Righe di codice e duplicazioni}, title style={font=\small\bfseries},
+  tick label style={font=\scriptsize}, scaled y ticks=false,
+  yticklabel style={/pgf/number format/.cd, 1000 sep={.}},
+  axis line style={uline}, ymajorgrids, grid style={ugray!25}]
+\addplot[uline, very thick, mark=*, mark options={fill=white}] coordinates {(1,3871) (2,3871) (3,4649) (4,4964) (5,5052)};
+\node[font=\scriptsize, anchor=north] at (axis cs:1.5,3700) {dup.\ 0{,}0\,\%};
+\node[font=\scriptsize, anchor=north] at (axis cs:3,4450) {1{,}0\,\%};
+\node[font=\scriptsize, anchor=north] at (axis cs:4,4780) {0{,}9\,\%};
+\node[font=\scriptsize, anchor=north] at (axis cs:5,4870) {0{,}9\,\%};
+\end{axis}
+\end{tikzpicture}
+\end{document}

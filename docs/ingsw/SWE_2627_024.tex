@@ -1113,38 +1113,76 @@ Riutilizzo & Package \code{common} (\code{ImageStorage}, \code{PageResponse}), \
 \end{longtable}
 \end{center}
 
-\subsection{Processo di sviluppo e versioning}
+\newpage
+% =====================================================================
+\section{Strumenti di versioning e collaborazione}\label{sec:versioning}
+% =====================================================================
+
+SideQuest usa Git come sistema di controllo di versione, con un repository privato ospitato su GitHub. È un unico \emph{monorepo} con le cartelle \code{backend/}, \code{frontend/}, \code{e2e/} e \code{docs/}: codice, test end-to-end e documentazione cambiano insieme, quindi ogni commit descrive uno stato coerente dell'intero sistema. La storia dei commit permette di ritrovare quando e perché è stata introdotta ogni modifica.
+
+\subsection{Git workflow}
+
+Il flusso di lavoro usa un ramo principale stabile e un ramo breve per ogni attività:
+\begin{itemize}
+\item \textbf{\code{main}}: contiene solo lavoro completato e verificato; in qualunque momento si può avviare e consegnare;
+\item \textbf{rami \code{feat/\ldots}}: una nuova funzionalità ciascuno (per esempio \code{feat/\allowbreak ricerca-indirizzo});
+\item \textbf{rami \code{fix/\ldots}}: correzioni emerse dalle revisioni complete dell'applicazione;
+\item \textbf{rami \code{refactor/\ldots}, \code{docs/\ldots}, \code{chore/\ldots}}: riorganizzazione del codice, documentazione e manutenzione del progetto.
+\end{itemize}
+Ogni ramo viene unito in \code{main} con un merge esplicito (\code{--no-ff}) solo quando tutte le suite di test sono verdi. I messaggi seguono la convenzione \emph{Conventional Commits} (\code{feat}, \code{fix}, \code{docs}, \code{refactor}, \code{test}, \code{chore}), seguita da una descrizione breve.
+
+Questo workflow garantisce:
+\begin{itemize}
+\item un ramo \code{main} sempre funzionante;
+\item attività riconoscibili nella storia: ogni ramo lascia un commit di merge, facile da ritrovare o annullare;
+\item tracciabilità delle modifiche, grazie al tipo indicato in ogni messaggio;
+\item nessuna integrazione senza test superati.
+\end{itemize}
+
+\paragraph{Pull request e revisione.} Il progetto ha un solo sviluppatore, quindi le pull request non sono state usate: non c'era un secondo revisore. Il loro ruolo è stato svolto dalle suite automatiche (unità, integrazione ed end-to-end) eseguite prima di ogni merge e da revisioni complete dell'applicazione dopo ogni blocco di funzionalità. Nella prima fase, con lo scheletro del progetto e il nucleo funzionale, i commit sono andati direttamente su \code{main}; dal modulo di esplorazione avanzata in poi ogni attività ha avuto il suo ramo.
+
+\paragraph{Organizzazione del lavoro.} Lo sviluppo è stato incrementale, per requisito: prima il dominio con i test di unità, poi le API con i test di integrazione, infine l'interfaccia con i test end-to-end.
+
+\subsection{Statistiche del repository}
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{3.3cm}|L{10.6cm}|}
+\begin{tabularx}{\textwidth}{|l|X|}
 \hline
-\textbf{Aspetto} & \textbf{Descrizione (al 14 dicembre 2026)}\\ \hline
-\endfirsthead
-\hline\textbf{Aspetto} & \textbf{Descrizione}\\ \hline
-\endhead
-Sistema di versioning & Git, con repository privato su GitHub; un unico \emph{monorepo} con le cartelle \code{backend/}, \code{frontend/}, \code{e2e/} e \code{docs/}.\\ \hline
-Commit & 121 commit dall'8 al 14 dicembre 2026, con messaggi nel formato \emph{Conventional Commits} (\code{feat}, \code{fix}, \code{docs}, \code{refactor}, \code{test}\ldots).\\ \hline
-Contributori & 1.\\ \hline
-Branch & \code{main} più un ramo per ogni attività (\code{feat/\allowbreak \ldots}, \code{fix/\allowbreak \ldots}, \code{refactor/\allowbreak \ldots}, \code{docs/\allowbreak \ldots}); 20 rami uniti in \code{main}.\\ \hline
-Strategia & Scheletro e nucleo direttamente su \code{main}; in seguito ogni attività su un ramo dedicato, unito con \code{--no-ff} solo con tutti i test superati, così ogni attività resta riconoscibile nella storia.\\ \hline
-Pull request & Non usate: con un solo sviluppatore la revisione è avvenuta tramite i test e i controlli completi dell'applicazione.\\ \hline
-Organizzazione del lavoro & Sviluppo incrementale per requisito: dominio e test di unità, poi API e test di integrazione, infine interfaccia e test end-to-end; dopo ogni blocco di funzionalità, una revisione completa dell'applicazione.\\ \hline
-\end{longtable}
+\textbf{Dato} & \textbf{Valore (ramo \code{main}, al 14 dicembre 2026)}\\ \hline
+Commit & 121, dall'8 al 14 dicembre 2026 (in media 17 al giorno)\\ \hline
+Contributori & 1\\ \hline
+Rami di attività uniti in \code{main} & 20: 7 \code{feat}, 8 \code{fix}, 3 \code{docs}, 1 \code{refactor}, 1 \code{chore}\\ \hline
+Pull request & nessuna (un solo sviluppatore)\\ \hline
+\end{tabularx}
 \end{center}
 
-\subsection{Qualità del codice: report SonarQube}\label{sec:sonar}
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=15cm]{diagrammi/git-stats.pdf}}
+  \caption{Commit per giorno e per tipo nel repository di SideQuest}
+\end{figure}
 
-Il back-end è stato analizzato con SonarQube Community Build 26.12 (regole ``Sonar way'' per Java); la copertura viene dal report JaCoCo dei 287 test di unità e di integrazione. Risultati dell'analisi del 14 dicembre 2026:
+I primi due giorni (73 commit) raccolgono scheletro, nucleo funzionale ed esplorazione avanzata; poi prevalgono le correzioni delle revisioni (\code{fix}) e la documentazione (\code{docs}).
+
+\newpage
+% =====================================================================
+\section{Qualità del codice e analisi statica}\label{sec:sonar}
+% =====================================================================
+
+Per controllare la qualità del back-end è stato usato SonarQube Community Build 26.12, eseguito in locale come servizio Docker, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto dall'esecuzione di tutti i test di unità e di integrazione (287 test, su un database PostgreSQL reale). L'analisi è stata ripetuta dopo ogni fase importante dello sviluppo.
+
+\subsection{Metriche di qualità complessive}
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
-\textbf{Metrica} & \textbf{Valore}\\ \hline
+\textbf{Metrica} & \textbf{Valore (14 dicembre 2026)}\\ \hline
 Quality gate & superato\\ \hline
-Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0 (rating A)\\ \hline
-Code smell & 0 (manutenibilità A)\\ \hline
+Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0\\ \hline
+Code smell & 0\\ \hline
+Rating di sicurezza, affidabilità e manutenibilità & A / A / A\\ \hline
 Copertura complessiva & 92,3\,\% (righe 95,2\,\%, rami 83,9\,\%)\\ \hline
 Duplicazioni & 0,9\,\% (60 righe in 4 blocchi, 2 file)\\ \hline
 Righe di codice & 5.052\\ \hline
@@ -1153,14 +1191,56 @@ Complessità cognitiva totale & 301\\ \hline
 \end{tabularx}
 \end{center}
 
-\paragraph{Criticità rilevate e correzioni.} La prima analisi aveva superato il quality gate, ma con rating bassi per sicurezza (E) e affidabilità (C):
+\paragraph{Security (sicurezza).} Rating \textbf{A}, con 0 vulnerabilità e 0 security hotspot aperti. Le segnalazioni delle prime analisi sono state corrette o valutate e motivate (sezioni~\ref{sec:sonar-criticita} e \ref{sec:sonar-hotspot}).
+
+\paragraph{Reliability (affidabilità).} Rating \textbf{A}, con 0 bug aperti. L'unico bug segnalato, un \emph{record} che confrontava un array per riferimento, è stato corretto.
+
+\paragraph{Maintainability (manutenibilità).} Rating \textbf{A}, con 0 code smell. Nessun metodo supera la soglia di complessità cognitiva: le regole di dominio più articolate, come la scadenza di una partecipazione e le regole di accettazione, sono suddivise in metodi brevi e coperte da test parametrizzati.
+
+\paragraph{Copertura.} I rami non coperti (16,1\,\%) sono soprattutto controlli difensivi, come argomenti nulli ed errori di lettura o scrittura delle immagini sul disco, e alcune varianti dei testi delle notifiche.
+
+\subsection{Andamento delle issue e delle metriche}
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|c|c|c|c|}
+\hline
+ & \textbf{Analisi} & \textbf{Issue aperte} & \textbf{Righe} & \textbf{Copertura} & \textbf{Duplicazioni}\\ \hline
+A & Nucleo funzionale, prima analisi (9 dicembre) & 7 & 3.871 & -- & 0,0\,\%\\ \hline
+B & Nucleo dopo le correzioni (9 dicembre) & 0 & 3.871 & 91,2\,\% & 0,0\,\%\\ \hline
+C & Dopo l'esplorazione avanzata (9 dicembre) & 0 & 4.649 & 91,8\,\% & 1,0\,\%\\ \hline
+D & Revisioni e funzioni aggiuntive (13 dicembre) & 0 & 4.964 & 92,2\,\% & 0,9\,\%\\ \hline
+E & Versione finale (14 dicembre) & 0 & 5.052 & 92,3\,\% & 0,9\,\%\\ \hline
+\end{tabularx}
+\end{center}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{\includegraphics[width=15cm]{diagrammi/sonar-trend.pdf}}
+  \caption{Issue aperte, righe di codice e duplicazioni nelle analisi A--E}
+\end{figure}
+
+Dopo le correzioni della prima analisi il numero di issue è rimasto a zero, mentre il codice è cresciuto da circa 3.900 a oltre 5.000 righe. La copertura è salita leggermente a ogni fase, perché ogni nuova funzionalità è arrivata insieme ai suoi test. Le duplicazioni sono comparse con il modulo di esplorazione avanzata e sono rimaste sotto l'1\,\%.
+
+\subsection{Criticità rilevate e correzioni}\label{sec:sonar-criticita}
+
+La prima analisi aveva già superato il quality gate, ma con rating bassi per sicurezza (E) e affidabilità (C): 7 issue, di cui 2 blocker, 1 critical e 4 major.
 \begin{itemize}
-\item \textbf{Password nel codice (2 blocker, 1 major)}: l'hash fittizio usato nel login derivava da una stringa fissa e ora deriva da un valore casuale generato all'avvio; la password degli account dimostrativi è diventata una proprietà di configurazione.
-\item \textbf{CSRF disattivato (critical)}: scelta progettuale, perché il cookie \code{SameSite=Strict} e la stessa origine impediscono le richieste da altri siti; la segnalazione è stata chiusa con la motivazione.
-\item \textbf{Record con un array (major)}: \codebr{ProofService.StoredImage} confrontava l'array per riferimento; \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
-\item \textbf{``PASSWORD'' in una costante (2 major)}: falso positivo (è la regola di formato della password), chiuso con un commento.
+\item \textbf{Password nel codice (2 blocker, 1 major).} Nel login, l'hash fittizio usato per rendere uguali i tempi di risposta derivava da una stringa fissa: ora deriva da un valore casuale generato all'avvio. La password degli account dimostrativi è diventata una proprietà di configurazione.
+\item \textbf{Record con un array (major, bug).} \codebr{ProofService.StoredImage} confrontava l'array delle immagini per riferimento: \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
+\item \textbf{``PASSWORD'' in una costante (2 major).} Falso positivo: le costanti sono l'espressione regolare del formato della password e il suo messaggio d'errore. La segnalazione è stata chiusa con un commento che lo spiega.
+\item \textbf{Protezione CSRF disattivata (critical).} Scelta progettuale, discussa nella sezione~\ref{sec:sonar-hotspot}.
 \end{itemize}
-Le duplicazioni residue (0,9\,\%) sono tra \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita: unificarle avrebbe richiesto di modificare il nucleo per il solo modulo di esplorazione avanzata, quindi sono state accettate.
+
+\subsection{Duplicazioni}
+
+Il tasso di duplicazione è dello 0,9\,\% (60 righe in 4 blocchi), ben sotto le soglie normalmente accettate del 3--5\,\%. Le righe duplicate sono tutte tra le classi \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita (bozza, pubblicata, archiviata) con metodi di pubblicazione e archiviazione quasi uguali. Unificarle avrebbe richiesto di modificare \code{Mission}, classe del nucleo già stabile e coperta da test, per un'esigenza del solo modulo di esplorazione avanzata: la duplicazione è stata quindi accettata. Nel resto del codice le soluzioni comuni stanno in un solo punto, per esempio i controlli di permesso sulle partecipazioni e le regole sul contenuto delle missioni.
+
+\subsection{Security hotspots}\label{sec:sonar-hotspot}
+
+SonarQube ha segnalato la disattivazione della protezione CSRF in \code{SecurityConfig}. Dopo un'analisi dell'architettura la segnalazione è stata considerata sicura e chiusa con una motivazione scritta nel codice.
+
+La sessione è un token firmato conservato in un cookie \code{HttpOnly} con attributo \code{SameSite=Strict}, e front-end e API stanno sulla stessa origine. Un attacco CSRF sfrutta l'invio automatico dei cookie da parte del browser quando una richiesta parte da un altro sito: con \code{SameSite=Strict} il browser non allega il cookie a quelle richieste, quindi l'attacco non ha effetto. Resta scoperto solo il caso di browser molto vecchi che ignorano l'attributo \code{SameSite}; un token CSRF dedicato è una possibile evoluzione.
 
 \newpage
 % =====================================================================
