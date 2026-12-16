@@ -207,10 +207,10 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
       - class diagram con CRC card;
       - sequence diagram dei 3 casi d'uso;
       - statechart di `Participation`;
-      - scelte di design;
-      - evidenza del versioning (commit, branching);
-      - report SonarQube.
-   4. **Testing:** test plan di una funzionalità; i 4 metodi testati con xUnit; strategie (classi di equivalenza, valori limite, copertura).
+      - scelte di design.
+   4. **Strumenti di versioning e collaborazione** (capitolo a sé, come nel documento di riferimento): Git workflow, pull request, statistiche del repository con grafico (`diagrammi/git-stats.tex`).
+   5. **Qualità del codice e analisi statica** (capitolo a sé): metriche SonarQube, andamento delle cinque analisi con grafico (`diagrammi/sonar-trend.tex`), criticità e correzioni, duplicazioni, security hotspot.
+   6. **Testing:** test plan di una funzionalità; i 4 metodi testati con xUnit; strategie (classi di equivalenza, valori limite, copertura).
    - Strumenti UML/CASE e formato: **da chiedere all'utente**.
 4. **[Sospeso] Archivi di consegna:**
    - `TW_2627_024.zip`: codice, README, scheda, E2E, dati demo.
