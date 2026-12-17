@@ -1,10 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { ApiError } from './api-error';
 
-/**
- * Porta sui campi del form gli errori di validazione restituiti dal server
- * (campo "errors" del Problem Details). Restituisce true se almeno uno e' stato applicato.
- */
+/** Porta sui campi del form gli errori di validazione restituiti dal server (campo "errors" del Problem Details). */
 export function applyServerErrors(form: FormGroup, error: ApiError): boolean {
   let applied = false;
   for (const [field, message] of Object.entries(error.fieldErrors)) {

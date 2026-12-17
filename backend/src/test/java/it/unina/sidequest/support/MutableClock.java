@@ -9,8 +9,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Orologio del server per i test: scorre come quello reale ma si puo' spostare in avanti,
- * per simulare il passare del tempo senza attese.
+ * Orologio del server per i test: scorre come quello reale ma si puo' spostare in avanti, per simulare il
+ * passare del tempo senza attese.
  */
 public class MutableClock extends Clock {
 

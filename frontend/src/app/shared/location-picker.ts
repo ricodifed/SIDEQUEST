@@ -12,10 +12,7 @@ import * as L from 'leaflet';
 import { GeoLocation } from '../core/mission-models';
 import { DEFAULT_CENTER, clickedPoint, osmTileLayer } from './osm';
 
-/**
- * Mappa per scegliere il luogo (opzionale) di una missione: un clic posiziona il punto.
- * Chi non usa la mappa puo' indicare il luogo a parole nel campo "Nome del luogo" del form.
- */
+/** Mappa per scegliere il luogo (opzionale) di una missione: un clic posiziona il punto. */
 @Component({
   selector: 'app-location-picker',
   template: `

@@ -3,17 +3,7 @@ package it.unina.sidequest.participation.domain;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Ciclo di vita di una partecipazione (statechart).
- * <pre>
- * ACCEPTED --prima prova--> IN_PROGRESS --tutti gli obbligatori verificati--> COMPLETED
- * ACCEPTED / IN_PROGRESS --abbandono--> ABANDONED
- * ACCEPTED / IN_PROGRESS --scadenza senza prove in attesa--> EXPIRED
- * IN_PROGRESS --scadenza con prove obbligatorie in revisione--> AWAITING_REVIEW
- * AWAITING_REVIEW --revisioni concluse--> COMPLETED | EXPIRED
- * </pre>
- * COMPLETED, ABANDONED ed EXPIRED sono finali.
- */
+/** Ciclo di vita di una partecipazione (statechart). */
 public enum ParticipationStatus {
     ACCEPTED,
     IN_PROGRESS,

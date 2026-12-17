@@ -20,12 +20,7 @@ import static it.unina.sidequest.support.Fixtures.user;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * check(mission, userId, previousAttempts). Classi di equivalenza:
- * stato missione (pubblicata / bozza / archiviata), utente (autore / altro),
- * tentativi precedenti (nessuno / attivo / completato / solo chiusi senza successo),
- * modalita' (ordinaria / segreta).
- */
+/** check(mission, userId, previousAttempts). */
 class AcceptancePolicyTest {
 
     private static final long AUTHOR_ID = 1L;

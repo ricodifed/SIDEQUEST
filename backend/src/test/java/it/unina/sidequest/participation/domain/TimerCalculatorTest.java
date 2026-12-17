@@ -11,12 +11,7 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-/**
- * remaining(acceptedAt, limit, now) e isExpired(acceptedAt, limit, now).
- * Classi di equivalenza su now rispetto all'intervallo [acceptedAt, acceptedAt + limit]:
- * prima (non valida), dentro, dopo. Valori limite attorno ai due estremi (+-1 secondo).
- * Classi su limit: positivo (valida), zero e negativo (non valide).
- */
+/** remaining(acceptedAt, limit, now) e isExpired(acceptedAt, limit, now). */
 class TimerCalculatorTest {
 
     private static final Instant ACCEPTED = Instant.parse("2026-12-08T10:00:00Z");

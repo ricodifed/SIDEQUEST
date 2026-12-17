@@ -4,10 +4,7 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SessionService } from '../core/session.service';
 
-/**
- * Menu dell'account nella barra in alto: il nickname apre "Il mio profilo" ed "Esci". Si apre al clic e non al
- * passaggio del mouse, cosi' funziona anche al tatto e da tastiera; Esc o un clic fuori lo chiudono.
- */
+/** Menu dell'account nella barra in alto: il nickname apre "Il mio profilo" ed "Esci". */
 @Component({
   selector: 'app-account-menu',
   imports: [RouterLink],

@@ -20,14 +20,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Cerca un indirizzo o un luogo con Nominatim (geocodifica di OpenStreetMap), per posizionare una missione senza
- * cercarla a mano sulla mappa.
- *
- * <p>La chiamata passa dal server e non dal browser: la Content Security Policy del front-end ammette richieste solo
- * verso la propria origine, e il server rispetta la policy d'uso di Nominatim
- * (https://operations.osmfoundation.org/policies/nominatim/): User-Agent che identifica l'applicazione, al massimo
- * una richiesta al secondo, risultati gia' ottenuti tenuti in memoria, nessuna ricerca mentre si scrive (il client
- * cerca solo quando l'utente lo chiede).
+ * Cerca un indirizzo o un luogo con Nominatim (geocodifica di OpenStreetMap), per posizionare una missione
+ * senza cercarla a mano sulla mappa.
  */
 @Service
 public class PlaceSearch {
@@ -68,10 +62,7 @@ public class PlaceSearch {
         this.lastCallNanos = System.nanoTime() - minIntervalNanos;
     }
 
-    /**
-     * Fino a {@value #MAX_RESULTS} luoghi per il testo cercato. Le richieste sono una alla volta e distanziate di
-     * almeno un secondo: con piu' utenti insieme si aspetta un po', ma Nominatim non viene mai sovraccaricato.
-     */
+    /** Fino a {@value #MAX_RESULTS} luoghi per il testo cercato. */
     public synchronized List<Place> search(String query) {
         String key = query.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ITALIAN);
         List<Place> cached = cache.get(key);
@@ -117,7 +108,7 @@ public class PlaceSearch {
 
     /**
      * Nome breve per il campo "Nome del luogo": il luogo (o la via con il civico) e il comune, per esempio
-     * "Via Toledo 256, Napoli". Senza questi dati si usano le prime tre parti dell'indirizzo completo.
+     * "Via Toledo 256, Napoli".
      */
     private static Place toPlace(NominatimPlace p) {
         Map<String, String> address = p.address() == null ? Map.of() : p.address();

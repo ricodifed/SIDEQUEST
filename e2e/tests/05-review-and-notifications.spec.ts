@@ -37,8 +37,8 @@ test.describe('R05/R06 - revisione delle prove e notifiche live', () => {
     const { id } = await createMission(author, { title });
 
     const authorPage = await pageAs(browser, author);
-    // Quando lo stream SSE e' aperto il server manda "ready" e il client rilegge il conteggio:
-    // si aspetta quella richiesta prima di generare l'evento.
+    // Quando lo stream SSE e' aperto il server manda "ready" e il client rilegge il conteggio: si aspetta
+    // quella richiesta prima di generare l'evento.
     const streamReady = authorPage.waitForResponse((r) => r.url().includes('/api/notifications/unread-count'));
     await authorPage.goto('/me');
     await streamReady;

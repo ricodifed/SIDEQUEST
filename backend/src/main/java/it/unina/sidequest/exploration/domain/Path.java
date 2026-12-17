@@ -30,11 +30,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * Percorso di missioni (R19): sequenza ordinata di missioni pubblicate, composta e pubblicata
- * da un utente. Si modifica solo in bozza; una volta pubblicato l'ordine non cambia, cosi' il
- * progresso di chi lo sta seguendo resta coerente.
- */
+/** Percorso di missioni (R19): sequenza ordinata di missioni pubblicate, composta e pubblicata da un utente. */
 @Entity
 @Table(name = "paths")
 public class Path {

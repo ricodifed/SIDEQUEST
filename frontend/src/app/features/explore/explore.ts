@@ -13,10 +13,7 @@ import { MissionsMap } from '../../shared/missions-map';
 
 const PAGE_SIZE = 12;
 
-/**
- * Catalogo pubblico (R03). I filtri stanno nell'URL (query param), cosi' una ricerca
- * si puo' condividere e sopravvive al ricaricamento della pagina.
- */
+/** Catalogo pubblico (R03). */
 @Component({
   selector: 'app-explore',
   imports: [FormsModule, RouterLink, MissionsMap],

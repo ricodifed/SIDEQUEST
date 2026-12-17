@@ -4,11 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * Formati di immagine accettati come prova. Il formato si riconosce dai primi byte del
- * file (magic number), non dal nome o dal Content-Type dichiarati dal client, che
- * potrebbero mentire.
- */
+/** Formati di immagine accettati come prova. */
 public enum ImageType {
     PNG("image/png", "png"),
     JPEG("image/jpeg", "jpg"),
@@ -35,14 +31,7 @@ public enum ImageType {
         return extension;
     }
 
-    /**
-     * Riconosce il formato dall'intestazione del file e lo confronta con il tipo dichiarato.
-     *
-     * @param header       primi byte del file (ne bastano 12)
-     * @param declaredType Content-Type inviato dal client; se presente deve essere un tipo immagine
-     *                     coerente con il contenuto
-     * @return il formato, oppure vuoto se il file non e' un'immagine accettata o il tipo dichiarato non torna
-     */
+    /** Riconosce il formato dall'intestazione del file e lo confronta con il tipo dichiarato. */
     public static Optional<ImageType> detect(byte[] header, String declaredType) {
         if (header == null) {
             return Optional.empty();

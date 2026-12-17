@@ -11,11 +11,7 @@ import it.unina.sidequest.mission.domain.VerificationType;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * DTO pubblici del catalogo (R03). Regola di sicurezza: nessuno di questi tipi ha un campo
- * per la risposta attesa, e per le missioni segrete la lista degli obiettivi non viene
- * mai valorizzata. Gli obiettivi di una segreta si leggono solo dalla partecipazione (R04).
- */
+/** DTO pubblici del catalogo (R03). */
 public final class ExploreDtos {
 
     private ExploreDtos() {

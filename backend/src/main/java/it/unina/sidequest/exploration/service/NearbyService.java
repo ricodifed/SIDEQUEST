@@ -19,11 +19,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Missioni vicine a un punto (R20). Il database prefiltra con un rettangolo di lat/lng
- * (usa gli indici e scarta quasi tutto); la distanza esatta e l'ordinamento li calcola il
- * server con Haversine.
- */
+/** Missioni vicine a un punto (R20). */
 @Service
 public class NearbyService {
 

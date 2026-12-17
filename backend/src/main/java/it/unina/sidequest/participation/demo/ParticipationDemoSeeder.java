@@ -28,13 +28,7 @@ import java.util.stream.Collectors;
 
 /**
  * Partecipazioni dimostrative: le missioni demo risultano gia' svolte da altri utenti, con esiti diversi
- * (completate, scadute, abbandonate, in attesa di revisione). Cosi' area personale, revisioni, notifiche e
- * percorsi mostrano subito dati realistici.
- *
- * <p>Tutto passa dai metodi del dominio, come farebbero le richieste reali: stesse regole di accettazione, stessa
- * verifica delle prove, stesso calcolo del punteggio e della scadenza. Gli istanti sono nel passato recente.
- * Ogni caso si crea solo se quell'utente non ha ancora partecipato a quella missione: cosi' i casi aggiunti in
- * seguito arrivano anche nei database della demo gia' popolati, senza duplicare gli altri.
+ * (completate, scadute, abbandonate, in attesa di revisione).
  */
 @Component
 @Profile("demo")

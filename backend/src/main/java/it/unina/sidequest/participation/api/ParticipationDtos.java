@@ -13,11 +13,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * DTO delle partecipazioni. Il tempo residuo lo calcola sempre il server; il client riceve
- * anche {@code serverNow} per allineare il proprio conto alla rovescia senza fidarsi del
- * proprio orologio. La risposta attesa degli obiettivi AUTO non e' mai inclusa.
- */
+/** DTO delle partecipazioni. */
 public final class ParticipationDtos {
 
     private ParticipationDtos() {
@@ -41,12 +37,7 @@ public final class ParticipationDtos {
         }
     }
 
-    /**
-     * Vista completa per il partecipante (e per l'autore della missione).
-     *
-     * @param remainingSeconds secondi rimasti secondo il server; null per le missioni senza timer
-     * @param acceptsProofs    true se in questo istante il server accetterebbe una prova
-     */
+    /** Vista completa per il partecipante (e per l'autore della missione). */
     public record ParticipationView(Long id, ParticipationStatus status, Long missionId, String missionTitle,
                                     String missionSummary, MissionMode mode, Integer durationMinutes,
                                     Long participantId, String participantNickname, Instant acceptedAt, Instant deadline,

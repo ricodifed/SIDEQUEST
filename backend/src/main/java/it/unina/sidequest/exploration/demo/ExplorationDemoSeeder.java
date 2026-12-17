@@ -25,10 +25,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Percorsi dimostrativi (R19), creati dopo le missioni demo del nucleo e solo se non ce ne sono.
- * Vive nel pacchetto: il seeder del nucleo non sa nulla dei percorsi.
- */
+/** Percorsi dimostrativi (R19), creati dopo le missioni demo del nucleo e solo se non ce ne sono. */
 @Component
 @Profile("demo")
 @Order(20)

@@ -12,11 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Connessioni SSE aperte, per utente (un utente puo' avere piu' schede o dispositivi).
- * Le notifiche restano comunque salvate nel database: chi non e' connesso le ritrova
- * via REST, e il client le ricarica a ogni (ri)connessione.
- */
+/** Connessioni SSE aperte, per utente (un utente puo' avere piu' schede o dispositivi). */
 @Component
 public class SseHub {
 

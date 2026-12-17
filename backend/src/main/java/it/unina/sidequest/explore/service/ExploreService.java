@@ -31,10 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * Catalogo pubblico delle missioni (R03): elenco, mappa e dettaglio, anche per anonimi.
- * Mostra solo missioni pubblicate e calcola per ciascuna la situazione di chi guarda.
- */
+/** Catalogo pubblico delle missioni (R03): elenco, mappa e dettaglio, anche per anonimi. */
 @Service
 public class ExploreService {
 
@@ -79,10 +76,7 @@ public class ExploreService {
         return MissionDetail.of(mission, viewerStates(viewer, List.of(mission)).get(mission.getId()));
     }
 
-    /**
-     * Card del catalogo per un elenco di missioni gia' caricate, con la situazione di chi guarda.
-     * Usato anche da moduli che selezionano le missioni con criteri propri (per esempio la distanza).
-     */
+    /** Card del catalogo per un elenco di missioni gia' caricate, con la situazione di chi guarda. */
     @Transactional(readOnly = true)
     public Map<Long, MissionCard> cards(SessionUser viewer, List<Mission> list) {
         Map<Long, ViewerState> states = viewerStates(viewer, list);
@@ -110,8 +104,8 @@ public class ExploreService {
     }
 
     /**
-     * Riusa le regole di {@link AcceptancePolicy}: la situazione mostrata nel catalogo
-     * non puo' divergere da quella che il server applichera' all'accettazione.
+     * Riusa le regole di {@link AcceptancePolicy}: la situazione mostrata nel catalogo non puo' divergere da
+     * quella che il server applichera' all'accettazione.
      */
     static ViewerState stateOf(Mission mission, SessionUser viewer, List<Participation> attempts) {
         if (viewer == null) {

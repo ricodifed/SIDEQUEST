@@ -10,11 +10,7 @@ interface ConfirmRequest {
   resolve: (ok: boolean) => void;
 }
 
-/**
- * Chiede conferma prima di un'azione che non si puo' annullare. Si usa al posto di window.confirm(): la finestra
- * del browser non ha lo stile dell'app, non si legge bene su mobile e alcuni browser (per esempio quelli integrati
- * in altre applicazioni) la chiudono da soli rispondendo "Annulla", cosi' l'azione diventa impossibile.
- */
+/** Chiede conferma prima di un'azione che non si puo' annullare. */
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
   readonly request = signal<ConfirmRequest | null>(null);

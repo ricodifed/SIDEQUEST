@@ -10,11 +10,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * detect(header, declaredType). Classi di equivalenza:
- * contenuto (PNG, JPEG, WebP, non immagine, intestazione troncata) x tipo dichiarato
- * (assente, coerente, alias image/jpg, incoerente, non immagine).
- */
+/** detect(header, declaredType). */
 class ImageTypeTest {
 
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 13};

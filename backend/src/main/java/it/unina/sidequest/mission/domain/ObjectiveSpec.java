@@ -3,10 +3,7 @@ package it.unina.sidequest.mission.domain;
 import it.unina.sidequest.common.domain.Texts;
 import java.util.Objects;
 
-/**
- * Dati di un obiettivo come li scrive l'autore. Il costruttore applica le regole:
- * la risposta attesa c'e' se e solo se la verifica e' AUTO.
- */
+/** Dati di un obiettivo come li scrive l'autore. */
 public record ObjectiveSpec(
         String title,
         String description,

@@ -17,12 +17,7 @@ import java.util.Arrays;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Salva le immagini delle prove sul volume dei dati (non nella cartella pubblica del
- * front-end). Il nome del file lo genera il server: il nome scelto dal client non entra
- * mai nel percorso, quindi niente path traversal. Le immagini si leggono solo attraverso
- * un endpoint che controlla i permessi.
- */
+/** Salva le immagini delle prove sul volume dei dati (non nella cartella pubblica del front-end). */
 @Service
 public class ImageStorage {
 

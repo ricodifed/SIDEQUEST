@@ -3,8 +3,8 @@ package it.unina.sidequest.common.api;
 import org.springframework.http.HttpStatus;
 
 /**
- * Errore applicativo con stato HTTP e codice stabile, tradotto in Problem Details
- * da {@link GlobalExceptionHandler}. Usato dai service per 404, 403 e conflitti.
+ * Errore applicativo con stato HTTP e codice stabile, tradotto in Problem Details da {@link
+ * GlobalExceptionHandler}.
  */
 public class ApiException extends RuntimeException {
 

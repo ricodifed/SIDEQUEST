@@ -12,11 +12,7 @@ import java.util.List;
 
 public interface ObjectiveProgressRepository extends JpaRepository<ObjectiveProgress, Long> {
 
-    /**
-     * Coda di revisione dell'autore: una sola query con tutto cio' che serve alla lista.
-     * Solo le partecipazioni ancora aperte: una prova di una partecipazione conclusa
-     * (completata, abbandonata o scaduta) non si puo' piu' revisionare.
-     */
+    /** Coda di revisione dell'autore: una sola query con tutto cio' che serve alla lista. */
     @Query("""
             select pr from ObjectiveProgress pr
               join fetch pr.participation p

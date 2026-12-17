@@ -3,10 +3,7 @@ package it.unina.sidequest.auth.security;
 import it.unina.sidequest.user.domain.Role;
 import it.unina.sidequest.user.domain.User;
 
-/**
- * Utente autenticato della richiesta corrente, come lo vedono controller e service.
- * Si ottiene con {@code @AuthenticationPrincipal SessionUser}.
- */
+/** Utente autenticato della richiesta corrente, come lo vedono controller e service. */
 public record SessionUser(Long id, String email, String nickname, Role role) {
 
     public static SessionUser of(User user) {

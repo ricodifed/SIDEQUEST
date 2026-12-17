@@ -29,10 +29,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Aggregato missione: contenuto, obiettivi e ciclo di vita (vedi {@link MissionStatus}).
- * Tutte le modifiche passano dai metodi di questa classe, che controllano stato e regole.
- */
+/** Aggregato missione: contenuto, obiettivi e ciclo di vita (vedi {@link MissionStatus}). */
 @Entity
 @Table(name = "missions")
 public class Mission extends AbstractAggregateRoot<Mission> {
@@ -111,10 +108,7 @@ public class Mission extends AbstractAggregateRoot<Mission> {
         return mission;
     }
 
-    /**
-     * Modifica il contenuto. Consentita in DRAFT e PUBLISHED, ma solo finche' nessuno
-     * ha accettato la missione: chi ha gia' iniziato deve trovare le regole che ha accettato.
-     */
+    /** Modifica il contenuto. */
     public void update(MissionContent content, boolean hasParticipations, Instant now) {
         if (status == MissionStatus.ARCHIVED) {
             throw new DomainRuleException("MISSION_ARCHIVED", "Una missione archiviata non si puo' modificare");

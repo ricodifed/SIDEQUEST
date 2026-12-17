@@ -11,11 +11,7 @@ interface RegisterData {
   lastName?: string;
 }
 
-/**
- * Stato della sessione nel client. Il token e' in un cookie HttpOnly che JavaScript
- * non puo' leggere: qui si conserva solo il profilo restituito dal server, che resta
- * l'unica fonte di verita' (vedi GET /api/auth/session).
- */
+/** Stato della sessione nel client. */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly http = inject(HttpClient);
@@ -26,10 +22,7 @@ export class SessionService {
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
-  /**
-   * Chiede al server chi e' l'utente del cookie, se c'e' (all'avvio e quando cade lo stream delle
-   * notifiche). Se il server non risponde non si sa nulla di nuovo: l'utente resta quello di prima.
-   */
+  /** Chiede al server chi e' l'utente del cookie, se c'e' (all'avvio e quando cade lo stream delle notifiche). */
   async load(): Promise<void> {
     try {
       const session = await firstValueFrom(this.http.get<SessionResponse>('/api/auth/session'));
@@ -40,9 +33,8 @@ export class SessionService {
   }
 
   /**
-   * Le schede dello stesso browser condividono il cookie: se in un'altra e' entrata una persona diversa, questa
-   * mostrerebbe ancora la prima ma agirebbe a nome della seconda. Se la sessione e' solo finita non cambia
-   * nulla: lo gestisce la prossima risposta 401, senza far perdere cio' che si sta scrivendo.
+   * Le schede dello stesso browser condividono il cookie: se in un'altra e' entrata una persona diversa,
+   * questa mostrerebbe ancora la prima ma agirebbe a nome della seconda.
    */
   async isSomeoneElse(): Promise<boolean> {
     const before = this.currentUser()?.id;

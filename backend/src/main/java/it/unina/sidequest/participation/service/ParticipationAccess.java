@@ -10,9 +10,8 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 /**
- * Controlli di ownership sulle partecipazioni, in un solo punto:
- * il partecipante agisce sulla propria, l'autore della missione revisiona, entrambi leggono.
- * Chi carica per modificare ({@link #ownedBy}, {@link #reviewableBy}) blocca anche la riga.
+ * Controlli di ownership sulle partecipazioni, in un solo punto: il partecipante agisce sulla propria,
+ * l'autore della missione revisiona, entrambi leggono.
  */
 @Component
 public class ParticipationAccess {

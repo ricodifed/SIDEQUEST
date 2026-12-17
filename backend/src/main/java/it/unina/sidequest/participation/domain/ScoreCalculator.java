@@ -9,9 +9,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Regole di punteggio e completamento (assunzione D6):
- * punteggio = somma dei punti degli obiettivi della missione verificati;
- * completabile quando tutti gli obiettivi obbligatori sono verificati.
+ * Regole di punteggio e completamento (assunzione D6): punteggio = somma dei punti degli obiettivi della
+ * missione verificati; completabile quando tutti gli obiettivi obbligatori sono verificati.
  */
 public final class ScoreCalculator {
 

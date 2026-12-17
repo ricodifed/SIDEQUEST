@@ -19,10 +19,7 @@ public interface MissionRepository extends JpaRepository<Mission, Long>, JpaSpec
 
     List<Mission> findByAuthorIdOrderByCreatedAtDescIdDesc(Long authorId);
 
-    /**
-     * Blocca la riga fino alla fine della transazione. Lo usano la modifica e l'accettazione: senza,
-     * chi accetta mentre l'autore salva si troverebbe con regole diverse da quelle accettate (D10).
-     */
+    /** Blocca la riga fino alla fine della transazione. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Mission m where m.id = :id")
     Optional<Mission> findByIdForUpdate(@Param("id") Long id);

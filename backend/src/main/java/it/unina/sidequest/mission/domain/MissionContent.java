@@ -4,11 +4,7 @@ import it.unina.sidequest.common.domain.Texts;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Tutto cio' che l'autore puo' scrivere di una missione, gia' validato.
- * Le regole incrociate (durata solo per le segrete, almeno un obiettivo obbligatorio)
- * stanno qui, cosi' creazione e modifica non possono divergere.
- */
+/** Tutto cio' che l'autore puo' scrivere di una missione, gia' validato. */
 public record MissionContent(
         String title,
         String summary,

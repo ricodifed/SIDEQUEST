@@ -18,12 +18,7 @@ import static it.unina.sidequest.support.Fixtures.review;
 import static it.unina.sidequest.support.Fixtures.user;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * score(objectives, verified) e allMandatoryVerified(objectives, verified).
- * Missione di riferimento: o0 obbligatorio 10 punti, o1 obbligatorio 0 punti (limite inferiore),
- * o2 facoltativo 1000 punti (limite superiore), o3 facoltativo 5 punti.
- * Classi su verified: vuoto, solo obbligatori, solo facoltativi, tutti, misti.
- */
+/** score(objectives, verified) e allMandatoryVerified(objectives, verified). */
 class ScoreCalculatorTest {
 
     private final List<Objective> objectives = Mission.draft(user(1), ordinary(List.of(

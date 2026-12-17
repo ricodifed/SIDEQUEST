@@ -5,10 +5,7 @@ import it.unina.sidequest.mission.domain.VerificationType;
 import it.unina.sidequest.participation.domain.Proof;
 import it.unina.sidequest.participation.domain.ProgressStatus;
 
-/**
- * Strategy per la verifica di una prova appena inviata. Ogni implementazione gestisce
- * un {@link VerificationType}; per aggiungere un tipo basta una nuova strategia.
- */
+/** Strategy per la verifica di una prova appena inviata. */
 public interface ProofVerifier {
 
     VerificationType supports();

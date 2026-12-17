@@ -6,8 +6,8 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * PostgreSQL reale in un container per i test d'integrazione: stesse migrazioni
- * Flyway e stesso dialetto della produzione.
+ * PostgreSQL reale in un container per i test d'integrazione: stesse migrazioni Flyway e stesso dialetto
+ * della produzione.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class PostgresTestcontainersConfig {

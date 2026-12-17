@@ -17,10 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * Accettazione e consultazione delle partecipazioni (R04). Nessun endpoint accetta
- * istanti o durate dal client: il corpo delle richieste e' vuoto.
- */
+/** Accettazione e consultazione delle partecipazioni (R04). */
 @RestController
 @Tag(name = "Partecipazioni", description = "Accettazione, timer e stato delle partecipazioni")
 public class ParticipationController {

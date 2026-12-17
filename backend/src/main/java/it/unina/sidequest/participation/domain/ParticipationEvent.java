@@ -1,13 +1,6 @@
 package it.unina.sidequest.participation.domain;
 
-/**
- * Evento di dominio di una partecipazione. Viene registrato dall'aggregato e pubblicato
- * da Spring Data al salvataggio; chi lo ascolta (notifiche oggi, classifiche o badge in
- * futuro) non deve essere conosciuto da questo modulo.
- *
- * <p>Contiene gia' i dati che servono ai destinatari, cosi' gli ascoltatori non devono
- * ricaricare entita' dopo la fine della transazione.
- */
+/** Evento di dominio di una partecipazione. */
 public record ParticipationEvent(
         Kind kind,
         Long participationId,

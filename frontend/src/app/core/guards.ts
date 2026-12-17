@@ -3,8 +3,8 @@ import { CanActivateFn, Router } from '@angular/router';
 import { SessionService } from './session.service';
 
 /**
- * Le guardie migliorano l'esperienza (non mostrano pagine inutili), ma non sono un
- * controllo di sicurezza: il backend verifica sempre autenticazione e ruolo.
+ * Le guardie migliorano l'esperienza (non mostrano pagine inutili), ma non sono un controllo di sicurezza: il
+ * backend verifica sempre autenticazione e ruolo.
  */
 export const authGuard: CanActivateFn = (_route, state) => {
   const session = inject(SessionService);

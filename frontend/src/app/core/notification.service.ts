@@ -25,15 +25,7 @@ export interface AppNotification {
 const RECONNECT_MS = 10_000;
 const TOAST_MS = 6_000;
 
-/**
- * Notifiche in tempo reale (R06).
- *
- * Si usa l'EventSource nativo del browser: front-end e API hanno la stessa origine, quindi
- * il cookie HttpOnly di sessione viene inviato in automatico e non serve l'header
- * Authorization. EventSource si riconnette da solo dopo un'interruzione; a ogni
- * (ri)connessione il server manda "ready" e il client ricarica il conteggio, cosi' non si
- * perde nulla di cio' che e' arrivato mentre era offline (le notifiche sono salvate).
- */
+/** Notifiche in tempo reale (R06). */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly http = inject(HttpClient);
@@ -59,9 +51,8 @@ export class NotificationService {
   }
 
   /**
-   * Esegue action a ogni notifica che arriva da ora in poi; quella gia' ricevuta prima di aprire la pagina non
-   * conta, altrimenti la pagina si ricaricherebbe due volte appena aperta. Va chiamato in un costruttore: l'effetto
-   * termina con il componente.
+   * Esegue action a ogni notifica che arriva da ora in poi; quella gia' ricevuta prima di aprire la pagina
+   * non conta, altrimenti la pagina si ricaricherebbe due volte appena aperta.
    */
   onNew(action: (notification: AppNotification) => void): EffectRef {
     const before = untracked(this.latest);
@@ -118,9 +109,7 @@ export class NotificationService {
       this.showToast(notification);
     });
     source.onerror = () => {
-      // CLOSED = il browser ha rinunciato (per esempio risposta 401 a sessione scaduta). Si chiede al
-      // server se la sessione e' ancora valida: se no l'utente torna anonimo e lo stream resta chiuso,
-      // altrimenti (errore temporaneo) si riprova tra poco.
+      // CLOSED = il browser ha rinunciato (per esempio risposta 401 a sessione scaduta).
       if (source.readyState === EventSource.CLOSED) {
         this.source = null;
         void this.session.load().then(() => {

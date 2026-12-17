@@ -14,10 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * R20: missioni ordinate per distanza da un punto. Le missioni di prova stanno in mezzo
- * all'Atlantico, lontano dai dati demo e dagli altri test.
- */
+/** R20: missioni ordinate per distanza da un punto. */
 class NearbyIntegrationTest extends ApiTestSupport {
 
     private static final double LAT = 10.0;

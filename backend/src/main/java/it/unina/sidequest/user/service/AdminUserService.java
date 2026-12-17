@@ -12,11 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 
-/**
- * Funzioni amministrative sugli account. Il ruolo ADMIN e' gia' richiesto dalla
- * configurazione di sicurezza per /api/admin/**; qui si ricontrolla comunque, perche'
- * il service potrebbe essere chiamato anche da altri punti.
- */
+/** Funzioni amministrative sugli account. */
 @Service
 public class AdminUserService {
 

@@ -17,9 +17,8 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Notifica persistita: viene inviata in tempo reale via SSE e resta consultabile via REST.
- * I riferimenti a missione e partecipazione sono id semplici, cosi' la notifica sopravvive
- * anche se l'oggetto cambia stato.
+ * Notifica persistita: viene inviata in tempo reale via SSE e resta consultabile via REST. I riferimenti a
+ * missione e partecipazione sono id semplici, cosi' la notifica sopravvive anche se l'oggetto cambia stato.
  */
 @Entity
 @Table(name = "notifications")

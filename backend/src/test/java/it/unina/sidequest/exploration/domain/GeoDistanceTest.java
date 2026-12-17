@@ -9,11 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.within;
 
-/**
- * haversineKm(lat1, lng1, lat2, lng2). Classi di equivalenza: stesso punto, punti vicini,
- * lontani, antipodi, attraversamento dell'antimeridiano, poli; valori limite delle coordinate
- * (+-90, +-180 validi; appena fuori non validi).
- */
+/** haversineKm(lat1, lng1, lat2, lng2). */
 class GeoDistanceTest {
 
     @ParameterizedTest(name = "({0},{1}) -> ({2},{3}) = {4} km")

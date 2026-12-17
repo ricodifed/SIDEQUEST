@@ -12,10 +12,7 @@ import it.unina.sidequest.user.domain.User;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Missioni dimostrative a Napoli. Luoghi e prove sono simulati: nessuno deve spostarsi
- * per provarle. Le risposte AUTO sono documentate nel README per la demo.
- */
+/** Missioni dimostrative a Napoli. */
 final class DemoMissions {
 
     private DemoMissions() {
@@ -86,8 +83,8 @@ final class DemoMissions {
     }
 
     /**
-     * Missioni lontane da Napoli, per provare "Vicino a me": Pompei e Caserta stanno a circa 25 km, Roma, Firenze e
-     * Milano molto oltre il raggio massimo di 50 km.
+     * Missioni lontane da Napoli, per provare "Vicino a me": Pompei e Caserta stanno a circa 25 km, Roma,
+     * Firenze e Milano molto oltre il raggio massimo di 50 km.
      */
     static List<Mission> outsideNaples(User curator, User explorer, User wanderer, Instant now) {
         Mission pompeii = published(wanderer, now, new MissionContent(

@@ -22,10 +22,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Casi d'uso del partecipante (R04). L'istante corrente viene sempre dal {@link Clock}
- * del server: nessun parametro della richiesta influisce su accettazione o scadenza.
- */
+/** Casi d'uso del partecipante (R04). */
 @Service
 public class ParticipationService {
 
@@ -49,10 +46,7 @@ public class ParticipationService {
         this.clock = clock;
     }
 
-    /**
-     * Accetta una missione: per le segrete il conto alla rovescia parte adesso.
-     * L'indice unico sulle partecipazioni attive copre il caso di due richieste simultanee.
-     */
+    /** Accetta una missione: per le segrete il conto alla rovescia parte adesso. */
     @Transactional
     public ParticipationView accept(SessionUser actor, Long missionId) {
         Mission mission = missions.findByIdForUpdate(missionId).orElseThrow(() -> ApiException.notFound("Missione non trovata"));
@@ -91,10 +85,7 @@ public class ParticipationService {
         });
     }
 
-    /**
-     * Chi ha accettato una missione, con stato e punteggio: solo per l'autore. Le partecipazioni scadute si
-     * chiudono prima di rispondere, cosi' l'esito mostrato e' quello attuale.
-     */
+    /** Chi ha accettato una missione, con stato e punteggio: solo per l'autore. */
     public List<MissionParticipant> ofMission(SessionUser actor, Long missionId) {
         Boolean author = tx.execute(s -> missions.findById(missionId).map(m -> m.isAuthoredBy(actor.id())).orElse(null));
         if (author == null) {

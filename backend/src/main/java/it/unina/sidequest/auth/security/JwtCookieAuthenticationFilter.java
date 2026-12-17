@@ -16,12 +16,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * Legge il cookie di sessione, verifica il JWT e ricarica l'utente dal database.
- * Se il token e' assente la richiesta prosegue come anonima. Se e' scaduto, manomesso o
- * l'utente e' stato disabilitato, il cookie viene cancellato e la richiesta prosegue
- * come anonima: le pagine pubbliche restano raggiungibili, quelle protette rispondono 401.
- */
+/** Legge il cookie di sessione, verifica il JWT e ricarica l'utente dal database. */
 public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;

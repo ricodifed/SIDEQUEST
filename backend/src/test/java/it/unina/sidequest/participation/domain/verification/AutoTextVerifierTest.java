@@ -5,11 +5,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * matches(expected, given): confronto testuale con trim e senza distinzione maiuscole/minuscole.
- * Classi: uguale, differenza solo di maiuscole, solo di spazi ai bordi, spazi interni diversi,
- * testo diverso, valori nulli.
- */
+/** matches(expected, given): confronto testuale con trim e senza distinzione maiuscole/minuscole. */
 class AutoTextVerifierTest {
 
     @ParameterizedTest(name = "''{0}'' vs ''{1}'' -> {2}")

@@ -28,11 +28,7 @@ export function geolocationErrorMessage(code: number | 'unsupported'): string {
   }
 }
 
-/**
- * Missioni vicine (R20). La posizione si chiede solo quando l'utente preme il pulsante; la
- * distanza e l'ordinamento li calcola il server (Haversine). Se il permesso e' negato o la
- * geolocalizzazione non e' disponibile, si sceglie il punto con un clic sulla mappa.
- */
+/** Missioni vicine (R20). */
 @Component({
   selector: 'app-nearby',
   imports: [FormsModule, RouterLink, MissionsMap],

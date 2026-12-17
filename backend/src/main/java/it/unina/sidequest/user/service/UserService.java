@@ -51,8 +51,8 @@ public class UserService {
     }
 
     /**
-     * Il nickname e' libero? Per chi ha gia' una sessione, il proprio nickname attuale e' libero
-     * (anche con maiuscole diverse). La stessa regola e' ricontrollata al salvataggio.
+     * Il nickname e' libero? Per chi ha gia' una sessione, il proprio nickname attuale e' libero (anche con
+     * maiuscole diverse).
      */
     @Transactional(readOnly = true)
     public NicknameAvailability nicknameAvailability(SessionUser current, String nickname) {
