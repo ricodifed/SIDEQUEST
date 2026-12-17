@@ -3,25 +3,25 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \input{stile}
-% Righe di codice (asse sinistro) e tasso di duplicazione (asse destro) nelle analisi A-E.
+% Righe di codice (asse sinistro) e tasso di duplicazione (asse destro) nelle analisi A-D.
 \begin{document}
 \begin{tikzpicture}
-\begin{axis}[width=11cm, height=5cm, ymin=0, ymax=6000, xmin=0.6, xmax=5.4,
-  xtick={1,2,3,4,5}, xticklabels={A,B,C,D,E}, ylabel={righe di codice}, xlabel={analisi},
+\begin{axis}[width=11cm, height=5cm, ymin=0, ymax=6000, xmin=0.6, xmax=4.4,
+  xtick={1,2,3,4}, xticklabels={A,B,C,D}, ylabel={righe di codice}, xlabel={analisi},
   tick label style={font=\scriptsize}, label style={font=\small}, scaled y ticks=false,
   yticklabel style={/pgf/number format/.cd, 1000 sep={.}}, axis y line*=left,
   axis line style={uline}, ymajorgrids, grid style={ugray!25},
   legend style={font=\scriptsize, at={(0.98,0.5)}, anchor=east}]
-\addplot[uline, very thick, mark=*, mark options={fill=white}] coordinates {(1,3871) (2,3871) (3,4649) (4,4964) (5,5052)};
+\addplot[uline, very thick, mark=*, mark options={fill=white}] coordinates {(1,3871) (2,3871) (3,4649) (4,4964)};
 \addlegendentry{righe di codice}
 \addlegendimage{ugray, very thick, dashed, mark=square*}
 \addlegendentry{duplicazioni}
 \end{axis}
-\begin{axis}[width=11cm, height=5cm, ymin=0, ymax=5, xmin=0.6, xmax=5.4,
+\begin{axis}[width=11cm, height=5cm, ymin=0, ymax=5, xmin=0.6, xmax=4.4,
   axis y line*=right, axis x line=none, ylabel={duplicazioni (\%)}, label style={font=\small},
   tick label style={font=\scriptsize}, axis line style={uline},
   yticklabel style={/pgf/number format/.cd, use comma}]
-\addplot[ugray, very thick, dashed, mark=square*] coordinates {(1,0) (2,0) (3,1.0) (4,0.9) (5,0.9)};
+\addplot[ugray, very thick, dashed, mark=square*] coordinates {(1,0) (2,0) (3,1.0) (4,0.9)};
 \end{axis}
 \end{tikzpicture}
 \end{document}
