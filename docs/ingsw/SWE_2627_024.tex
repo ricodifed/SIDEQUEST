@@ -1338,7 +1338,7 @@ TP-12 & Dopo il ricaricamento il conto alla rovescia continua dal valore del ser
 
 \subsection{Test di unità automatici}\label{sec:unit}
 
-Sono stati testati con JUnit 5 quattro metodi non banali con almeno due parametri. Quasi tutti i test sono \emph{parametrizzati} (\code{@ParameterizedTest} con \code{@CsvSource}, \code{@ValueSource} o \code{@EnumSource}): ogni riga dei dati è un caso di test eseguito e riportato separatamente. Per ogni metodo si riportano la specifica, le classi di equivalenza e i casi di test; per il metodo 2 si riporta anche un estratto del codice. Il codice completo è nelle classi di test del repository (\code{AcceptancePolicyTest}, \code{TimerCalculatorTest}, \code{ScoreCalculatorTest}, \code{GeoDistanceTest}).
+Sono stati testati con JUnit 5 quattro metodi non banali con almeno due parametri. Quasi tutti i test sono \emph{parametrizzati} (\code{@ParameterizedTest} con \code{@CsvSource}, \code{@ValueSource} o \code{@EnumSource}): ogni riga dei dati è un caso di test eseguito e riportato separatamente. Per ogni metodo si riportano la specifica, le classi di equivalenza, i casi di test e un estratto del codice del test. Il codice completo è nelle classi di test del repository (\code{AcceptancePolicyTest}, \code{TimerCalculatorTest}, \code{ScoreCalculatorTest}, \code{GeoDistanceTest}).
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
@@ -1401,6 +1401,25 @@ CE11 & modalità & segreta (con tentativi non vuoti diventa non valida) & valida
 \end{table}
 
 I casi 15--20 verificano anche l'\emph{ordine} delle regole: con una missione archiviata deve vincere \code{MISSION\_NOT\_AVAILABLE} qualunque sia la storia dell'utente, anche quella che da sola produrrebbe un altro codice.
+
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java]
+@ParameterizedTest(name = "secret={0}, user={1}, previous=[{2}] -> {3}")
+@CsvSource({
+        "false, 1, '',                OWN_MISSION",
+        "false, 2, ACCEPTED,          ALREADY_ACTIVE",
+        "false, 2, COMPLETED,         ALREADY_COMPLETED",
+        "true,  2, ABANDONED,         SECRET_ALREADY_ATTEMPTED",
+        // ... altri casi della tabella
+})
+void invalidCombinationsAreRejectedWithTheirCode(boolean secretMode, long userId, String previous, String code) {
+    Mission mission = mission(secretMode);
+    assertThatThrownBy(() -> AcceptancePolicy.check(mission, userId, parse(previous)))
+            .isInstanceOf(DomainRuleException.class)
+            .extracting("code").isEqualTo(code);
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
 
 \subsubsection{Metodo 2: \code{TimerCalculator.remaining}}
 
@@ -1504,6 +1523,23 @@ CE6 & verificati & contiene obiettivi di un'altra missione & non valida (ignorat
 
 Il caso 3 distingue ``completabile'' da ``ha punti'': un obbligatorio da zero punti conta per il completamento anche se non cambia il punteggio. Il caso 4 è il simmetrico.
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java]
+@ParameterizedTest(name = "verificati [{0}] -> punti {1}, obbligatori completi {2}")
+@CsvSource({
+        "'',       0,    false",  // nessuno verificato
+        "0;1,      10,   true",   // tutti gli obbligatori, l'ultimo vale 0 punti
+        "2;3,      1005, false",  // solo facoltativi: punti ma non completabile
+        "0;1;2;3,  1015, true"    // tutti
+})
+void scoreAndCompletionDependOnVerifiedObjectives(String verifiedIndexes, int expectedScore, boolean completable) {
+    Set<Objective> verified = pick(verifiedIndexes);
+    assertThat(ScoreCalculator.score(objectives, verified)).isEqualTo(expectedScore);
+    assertThat(ScoreCalculator.allMandatoryVerified(objectives, verified)).isEqualTo(completable);
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
 \subsubsection{Metodo 4: \code{GeoDistance.haversineKm} e \code{boundingBox}}
 
 \paragraph{Specifica.} \code{haversineKm} restituisce la distanza in km tra due punti WGS84 e rifiuta coordinate fuori intervallo o \code{NaN}. \code{boundingBox} restituisce un rettangolo che contiene tutti i punti entro il raggio, allargando la longitudine a tutto l'intervallo vicino ai poli e all'antimeridiano.
@@ -1540,7 +1576,17 @@ CE7 & coordinata & \code{NaN} & non valida\\ \hline
 \end{tabularx}
 \end{center}
 
-\newpage
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java]
+@ParameterizedTest(name = "({0},{1}) non valido")
+@CsvSource({"90.0001, 0", "-90.0001, 0", "0, 180.0001", "0, -180.0001", "NaN, 0", "0, NaN"})
+void coordinatesOutsideWgs84AreRejected(double lat, double lng) {
+    assertThatIllegalArgumentException().isThrownBy(() -> GeoDistance.haversineKm(lat, lng, 0, 0));
+    assertThatIllegalArgumentException().isThrownBy(() -> GeoDistance.haversineKm(0, 0, lat, lng));
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
 \subsection{Strategie e criteri di copertura}
 
 La tabella riassume le tecniche usate per ciascun metodo; i paragrafi seguenti le descrivono.
