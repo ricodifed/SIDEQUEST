@@ -276,19 +276,13 @@ I requisiti non-funzionali descrivono le caratteristiche qualitative del sistema
 
 \subsubsection{Requisiti Non-Funzionali}
 
-\begin{longtable}{|p{1.6cm}|p{12.4cm}|}
-\caption{Requisiti Non-Funzionali del Sistema SideQuest}
-\label{tab:rnf}\\
+\begin{table}[H]
+\centering
+\caption{Requisiti Non-Funzionali del Sistema SideQuest}\label{tab:rnf}
+\begin{tabular}{|p{1.6cm}|p{12.4cm}|}
 \hline
 \textbf{ID} & \textbf{Descrizione} \\
 \hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{Descrizione} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 RNF-1 & \textbf{Sicurezza:} password salvate solo come hash BCrypt; sessione in un token firmato conservato in un cookie non leggibile da JavaScript; autorizzazioni verificate sempre dal back-end; gli obiettivi delle missioni segrete non arrivano al client prima dell'accettazione. \\
 \hline
 RNF-2 & \textbf{Integrità del timer:} il tempo residuo è calcolato solo dal server; ricaricare la pagina, cambiare dispositivo o spostare l'orologio locale non allunga il tempo a disposizione. \\
@@ -305,23 +299,19 @@ RNF-7 & \textbf{Manutenibilità:} architettura modulare per funzionalità, dipen
 \hline
 RNF-8 & \textbf{Portabilità:} l'intero sistema si avvia con un solo comando tramite Docker Compose, senza installare altri runtime. \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
 \subsubsection{Requisiti di Dominio}
 
-\begin{longtable}{|p{1.2cm}|p{12.8cm}|}
-\caption{Requisiti di Dominio del Sistema SideQuest}
-\label{tab:rd}\\
+\begin{table}[H]
+\centering\small
+\caption{Requisiti di Dominio del Sistema SideQuest}\label{tab:rd}
+\begin{tabular}{|p{1.2cm}|p{12.8cm}|}
 \hline
 \textbf{ID} & \textbf{Descrizione} \\
 \hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{Descrizione} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 RD-1 & Ogni utente ha email e nickname univoci, ruolo \texttt{utente} o \texttt{amministratore} e uno stato abilitato o disabilitato. Ogni nuovo account ha ruolo \texttt{utente}. \\
 \hline
 RD-2 & Una missione ha titolo (max 100 caratteri), presentazione (max 500), categoria, modalità ordinaria o segreta a tempo, luogo e condizioni di partecipazione facoltativi. \\
@@ -346,25 +336,21 @@ RD-11 & Un percorso ha da 2 a 10 missioni pubblicate distinte; una tappa si sblo
 \hline
 RD-12 & Le missioni vicine si cercano entro un raggio da 0,1 a 50 km e sono ordinate per distanza. \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
 \subsubsection{Assunzioni}
 
 Per i punti non specificati nei requisiti sono state adottate le seguenti assunzioni.
 
-\begin{longtable}{|p{1.2cm}|p{12.8cm}|}
-\caption{Assunzioni adottate}
-\label{tab:assunzioni}\\
+\begin{table}[H]
+\centering
+\caption{Assunzioni adottate}\label{tab:assunzioni}
+\begin{tabular}{|p{1.2cm}|p{12.8cm}|}
 \hline
 \textbf{ID} & \textbf{Assunzione} \\
 \hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{Assunzione} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 AS-1 & I ruoli sono due, \texttt{utente} e \texttt{amministratore}; ``autore'' non è un ruolo ma la relazione con un contenuto creato. \\
 \hline
 AS-2 & Una missione è ``iniziata'' quando qualcuno l'ha accettata almeno una volta: da quel momento non è più modificabile. \\
@@ -381,7 +367,9 @@ AS-7 & Luoghi e prove possono essere simulati: non c'è alcun controllo della po
 \hline
 AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se il permesso è negato, il punto si sceglie sulla mappa. \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
 \newpage
 
@@ -390,19 +378,13 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \subsubsection{Template di A. Cockburn}
 
 % ---------------------------------------------------------------- UC-1
-\begin{longtable}{|p{4cm}|p{10cm}|}
-\caption{Caso d'uso: Creare e pubblicare una missione}
-\label{tab:uc_crea_missione}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Creare e pubblicare una missione}\label{tab:uc_crea_missione}
+\begin{tabular}{|p{4cm}|p{10cm}|}
 \hline
 \multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-1: Creare e pubblicare una missione}} \\
 \hline
-\endfirsthead
-\hline
-\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-1: Creare e pubblicare una missione - Continua}} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 \textbf{Goal in Context} & Permettere a un utente registrato di creare una missione e renderla visibile nel catalogo. \\
 \hline
 \textbf{Preconditions} & L'utente ha effettuato l'accesso con un account abilitato. \\
@@ -414,20 +396,17 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \textbf{Primary Actor} & Utente registrato \\
 \hline
 \textbf{Trigger} & L'utente preme ``Crea missione'' nella barra in alto. \\
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
-\caption{Caso d'uso: Creare e pubblicare una missione - Flusso principale}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Creare e pubblicare una missione - Flusso principale}
+\begin{tabular}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
 \hline
 \textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
 \hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 1 & Preme ``Crea missione'' & \\
 \hline
 2 & & Mostra la pagina ``Nuova missione'' con un primo obiettivo vuoto \\
@@ -446,20 +425,17 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \hline
 9 & & Porta a ``Le mie missioni'', dove la missione risulta ``Pubblicata'' \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
-\caption{Caso d'uso: Creare e pubblicare una missione - Flussi alternativi}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Creare e pubblicare una missione - Flussi alternativi}
+\begin{tabular}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
 \hline
 \textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
 \hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 \multicolumn{3}{|l|}{\textbf{4a: Il servizio di ricerca dei luoghi non risponde}} \\
 \hline
 4.1 & & Segnala che la ricerca non è disponibile \\
@@ -484,22 +460,18 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \hline
 ... & Si riprende dal passo 6 & \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------- UC-2
-\begin{longtable}{|p{4cm}|p{10cm}|}
-\caption{Caso d'uso: Accettare una missione segreta a tempo}
-\label{tab:uc_accetta}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Accettare una missione segreta a tempo}\label{tab:uc_accetta}
+\begin{tabular}{|p{4cm}|p{10cm}|}
 \hline
 \multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-2: Accettare una missione segreta a tempo}} \\
 \hline
-\endfirsthead
-\hline
-\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-2: Accettare una missione segreta a tempo - Continua}} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 \textbf{Goal in Context} & Permettere a un utente di accettare una missione segreta, scoprirne gli obiettivi e iniziare a svolgerla entro il tempo previsto. \\
 \hline
 \textbf{Preconditions} & L'utente ha effettuato l'accesso; la missione è pubblicata, non è sua e non l'ha mai tentata. \\
@@ -511,20 +483,17 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \textbf{Primary Actor} & Utente registrato \\
 \hline
 \textbf{Trigger} & L'utente preme ``Accetta e avvia il timer'' nel dettaglio di una missione segreta. \\
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
-\caption{Caso d'uso: Accettare una missione segreta a tempo - Flusso principale}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Accettare una missione segreta a tempo - Flusso principale}
+\begin{tabular}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
 \hline
 \textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
 \hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 1 & Apre il dettaglio di una missione segreta & \\
 \hline
 2 & & Mostra presentazione, numero di obiettivi, punti massimi, tempo a disposizione e luogo, senza gli obiettivi \\
@@ -539,20 +508,17 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \hline
 7 & & Notifica l'autore e apre la pagina della partecipazione con obiettivi e conto alla rovescia \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
-\caption{Caso d'uso: Accettare una missione segreta a tempo - Flussi alternativi}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Accettare una missione segreta a tempo - Flussi alternativi}
+\begin{tabular}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
 \hline
 \textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
 \hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 \multicolumn{3}{|l|}{\textbf{3a: L'utente non ha effettuato l'accesso}} \\
 \hline
 3.1 & & Mostra ``Accedi per partecipare'' \\
@@ -577,22 +543,18 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \hline
 7.1 & & Ricalcola il tempo residuo dalla scadenza salvata: il conto alla rovescia non riparte \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------- UC-3
-\begin{longtable}{|p{4cm}|p{10cm}|}
-\caption{Caso d'uso: Inviare una prova per un obiettivo}
-\label{tab:uc_prova}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Inviare una prova per un obiettivo}\label{tab:uc_prova}
+\begin{tabular}{|p{4cm}|p{10cm}|}
 \hline
 \multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-3: Inviare una prova per un obiettivo}} \\
 \hline
-\endfirsthead
-\hline
-\multicolumn{2}{|>{\centering\arraybackslash}p{\dimexpr14cm+2\tabcolsep\relax}|}{\textbf{UC-3: Inviare una prova per un obiettivo - Continua}} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 \textbf{Goal in Context} & Permettere al partecipante di dimostrare di aver svolto un obiettivo e avanzare verso il completamento della missione. \\
 \hline
 \textbf{Preconditions} & Il partecipante ha una partecipazione in corso; per le missioni segrete la scadenza non è passata. \\
@@ -604,20 +566,17 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \textbf{Primary Actor} & Utente registrato (partecipante) \\
 \hline
 \textbf{Trigger} & Il partecipante preme ``Invia prova'' su un obiettivo. \\
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
-\caption{Caso d'uso: Inviare una prova per un obiettivo - Flusso principale}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Inviare una prova per un obiettivo - Flusso principale}
+\begin{tabular}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
 \hline
 \textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
 \hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 1 & Apre la pagina della partecipazione & \\
 \hline
 2 & & Mostra obiettivi, stato di ciascuno e tempo residuo \\
@@ -634,20 +593,17 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \hline
 8 & & Segna l'obiettivo come verificato e notifica il partecipante; se tutti gli obiettivi sono verificati completa la missione (RD-8) \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
-\caption{Caso d'uso: Inviare una prova per un obiettivo - Flussi alternativi}\\
+\begin{table}[H]
+\centering
+\caption{Caso d'uso: Inviare una prova per un obiettivo - Flussi alternativi}
+\begin{tabular}{|p{1cm}|p{5.5cm}|p{6.5cm}|}
 \hline
 \textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
 \hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Utente} & \textbf{Sistema} \\
-\hline
-\endhead
-\hline
-\endlastfoot
 \multicolumn{3}{|l|}{\textbf{3a: L'obiettivo ha verifica automatica}} \\
 \hline
 3.1 & Scrive la risposta & \\
@@ -674,7 +630,9 @@ AS-8 & La posizione del dispositivo si chiede solo su richiesta dell'utente; se 
 \hline
 ... & Si riprende dal passo 4 & \\
 \hline
-\end{longtable}
+\hline
+\end{tabular}
+\end{table}
 
 \newpage
 
@@ -1106,6 +1064,7 @@ Il back-end è diviso in moduli per area funzionale (\code{mission}, \codebr{par
 \paragraph{Repository.}
 L'accesso al database è incapsulato in interfacce che estendono \code{JpaRepository} di Spring Data: i service chiedono gli oggetti di dominio senza scrivere SQL né gestire connessioni. Dove serve, il repository dichiara anche il blocco di riga necessario per gestire richieste concorrenti:
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java]
 public interface ParticipationRepository extends JpaRepository<Participation, Long> {
 
@@ -1114,6 +1073,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     Optional<Participation> findByIdForUpdate(@Param("id") Long id);
 }
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 \emph{Vantaggi:}
 \begin{itemize}
@@ -1125,11 +1085,13 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
 \paragraph{Dependency Injection.}
 Ogni classe riceve i collaboratori dal costruttore e non li crea da sé; è Spring a costruire e collegare gli oggetti. Anche l'orologio è una dipendenza iniettata: nessuna classe legge direttamente l'ora di sistema.
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java]
 public ParticipationService(ParticipationRepository participations, MissionRepository missions,
                             UserRepository users, ParticipationAccess access,
                             ParticipationDeadlines deadlines, TransactionTemplate tx, Clock clock) { ... }
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 \emph{Vantaggi:}
 \begin{itemize}
@@ -1143,6 +1105,7 @@ public ParticipationService(ParticipationRepository participations, MissionRepos
 \paragraph{Strategy: verifica delle prove.}
 Un obiettivo può essere verificato in automatico (confronto con la risposta attesa) oppure manualmente dall'autore. Ogni modalità è una strategia che implementa l'interfaccia \codebr{ProofVerifier}; il registro \codebr{ProofVerifiers} sceglie quella del tipo richiesto e all'avvio controlla che ogni tipo ne abbia esattamente una.
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java]
 public interface ProofVerifier {
     VerificationType supports();
@@ -1152,6 +1115,7 @@ public interface ProofVerifier {
 // in Participation.submitProof(...)
 ProgressStatus outcome = verifiers.forType(objective.getVerificationType()).verify(objective, proof);
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 \emph{Vantaggi:}
 \begin{itemize}
@@ -1162,6 +1126,7 @@ ProgressStatus outcome = verifiers.forType(objective.getVerificationType()).veri
 \paragraph{Observer: eventi di dominio e notifiche.}
 Quando cambia lo stato di una partecipazione o di una missione, l'aggregato registra un evento (\codebr{ParticipationEvent}, \codebr{MissionEvent}) che Spring pubblica al salvataggio. Il \codebr{NotificationListener} li ascolta e crea le notifiche, solo dopo il commit della transazione.
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java]
 // nel dominio, alla fine di una transizione di stato
 registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.ACCEPTED, this, null));
@@ -1170,6 +1135,7 @@ registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.ACCEPTED, this, null
 @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
 public void on(ParticipationEvent e) { ... }
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 \emph{Vantaggi:}
 \begin{itemize}
@@ -1180,6 +1146,7 @@ public void on(ParticipationEvent e) { ... }
 \paragraph{Specification: filtri del catalogo.}
 Ogni filtro del catalogo (parola chiave, categoria, ``solo quelle che posso accettare'') è una \code{Specification} JPA. I filtri si combinano con \code{and} e diventano un'unica query SQL paginata; un filtro non impostato restituisce \code{null} e viene ignorato.
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java]
 Specification<Mission> spec = Specification.where(MissionSpecifications.published())
         .and(MissionSpecifications.matches(filters.text()))
@@ -1188,6 +1155,7 @@ if (filters.onlyAvailable() && viewer != null) {
     spec = spec.and(MissionSpecifications.acceptableBy(viewer.id()));
 }
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 \emph{Vantaggi:}
 \begin{itemize}
@@ -1241,8 +1209,8 @@ Questo workflow garantisce:
 \small\renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
-\textbf{Dato} & \textbf{Valore (ramo \code{main}, al 16 dicembre 2026)}\\ \hline
-Commit & 123, dall'8 al 16 dicembre 2026\\ \hline
+\textbf{Dato} & \textbf{Valore}\\ \hline
+Commit & 123\\ \hline
 Contributori & 1\\ \hline
 Rami di attività uniti in \code{main} & 21\\ \hline
 Pull request & nessuna (un solo sviluppatore)\\ \hline
@@ -1256,36 +1224,92 @@ I primi due giorni (73 commit) raccolgono scheletro, nucleo funzionale ed esplor
 \section{Qualità del codice e analisi statica}\label{sec:sonar}
 % =====================================================================
 
-La qualità del back-end è stata controllata con SonarQube Community Build 26.12, eseguito in locale come servizio Docker con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto dall'esecuzione di tutti i test di unità e di integrazione. L'analisi è stata ripetuta dopo ogni fase importante dello sviluppo; la tabella riporta i risultati dell'ultima.
+Per controllare la qualità del codice durante lo sviluppo, il back-end di SideQuest è stato analizzato con SonarQube Community Build 26.12, uno strumento di analisi statica eseguito in locale come servizio Docker, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura dei test arriva dal report JaCoCo prodotto dall'esecuzione di tutti i test di unità e di integrazione. L'analisi è stata ripetuta dopo ogni fase importante dello sviluppo: questo ha permesso di individuare subito problemi di sicurezza, affidabilità e manutenibilità e di correggerli prima di andare avanti.
 
-\subsection{Report di qualità}
+\subsection{Metriche di qualità complessive}
 
-\begin{center}
+SonarQube valuta il progetto su tre aspetti principali: Security, Reliability e Maintainability. La tabella riporta lo stato del codice nella versione consegnata.
+
+\begin{table}[H]
+\centering
 \small\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|X|}
+\caption{Metriche di qualità del back-end (ultima analisi)}
+\begin{tabular}{|l|l|}
 \hline
 \textbf{Metrica} & \textbf{Valore}\\ \hline
 Quality gate & superato\\ \hline
-Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0\\ \hline
-Code smell & 0\\ \hline
-Rating di sicurezza, affidabilità e manutenibilità & A / A / A\\ \hline
-Copertura & 92,3\,\% (righe 95,2\,\%, rami 83,9\,\%)\\ \hline
-Duplicazioni & 0,9\,\%\\ \hline
+Security: vulnerabilità e security hotspot & 0 e 0 (rating A)\\ \hline
+Reliability: bug & 0 (rating A)\\ \hline
+Maintainability: code smell & 0 (rating A)\\ \hline
+Copertura complessiva & 92,3\,\% (righe 95,2\,\%, rami 83,9\,\%)\\ \hline
+Duplicazioni & 0,9\,\% (60 righe in 4 blocchi, 2 file)\\ \hline
 Righe di codice & 5.052\\ \hline
-\end{tabularx}
-\end{center}
+Classi / metodi & 147 / 494\\ \hline
+\end{tabular}
+\end{table}
 
-\subsection{Principali criticità rilevate}
+\paragraph{Security (sicurezza).} Il progetto ha rating \textbf{A} per la sicurezza, con 0 vulnerabilità e 0 security hotspot aperti. Le segnalazioni delle prime analisi sono state corrette oppure esaminate e motivate (sezioni~\ref{sec:sonar-criticita} e \ref{sec:sonar-hotspot}).
 
-La prima analisi aveva segnalato 7 issue (2 blocker, 1 critical e 4 major), con rating E per la sicurezza e C per l'affidabilità. Sono state tutte corrette o motivate:
+\paragraph{Reliability (affidabilità).} Anche l'affidabilità ha rating \textbf{A}, con 0 bug aperti. L'unico bug segnalato, un \emph{record} che confrontava un array per riferimento invece che per contenuto, è stato corretto.
+
+\paragraph{Maintainability (manutenibilità).} La manutenibilità ha rating \textbf{A}, con 0 code smell. Nessun metodo supera la soglia di complessità cognitiva: le regole di dominio più articolate, come la scadenza di una partecipazione e le regole di accettazione, sono suddivise in metodi brevi e coperte da test parametrizzati.
+
+\paragraph{Copertura.} La copertura complessiva è del 92,3\,\%. I rami non coperti (16,1\,\%) sono soprattutto controlli difensivi, come argomenti nulli ed errori di lettura o scrittura delle immagini sul disco, e alcune varianti dei testi delle notifiche.
+
+\subsection{Andamento delle issue e delle duplicazioni}
+
+Sono state eseguite cinque analisi, una per ogni fase dello sviluppo:
+
+\begin{table}[H]
+\centering
+\small\renewcommand{\arraystretch}{1.2}
+\caption{Analisi SonarQube eseguite durante lo sviluppo}
+\begin{tabular}{|c|l|c|c|c|c|}
+\hline
+ & \textbf{Fase} & \textbf{Issue aperte} & \textbf{Righe} & \textbf{Copertura} & \textbf{Duplicazioni}\\ \hline
+A & Nucleo funzionale, prima analisi & 7 & 3.871 & -- & 0,0\,\%\\ \hline
+B & Nucleo dopo le correzioni & 0 & 3.871 & 91,2\,\% & 0,0\,\%\\ \hline
+C & Dopo l'esplorazione avanzata & 0 & 4.649 & 91,8\,\% & 1,0\,\%\\ \hline
+D & Revisioni e funzioni aggiuntive & 0 & 4.964 & 92,2\,\% & 0,9\,\%\\ \hline
+E & Versione finale & 0 & 5.052 & 92,3\,\% & 0,9\,\%\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11cm]{diagrammi/sonar-issue.pdf}
+  \caption{Andamento del numero di issue aperte nelle analisi A--E}
+\end{figure}
+
+Come si vede dalla figura, le 7 issue della prima analisi sono state tutte risolte prima di proseguire, e da allora il numero di issue è rimasto a zero. Ogni nuova funzionalità è stata analizzata subito dopo essere stata completata, così i problemi non si sono accumulati.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11cm]{diagrammi/sonar-righe.pdf}
+  \caption{Evoluzione delle righe di codice e del tasso di duplicazione}
+\end{figure}
+
+Le righe di codice sono cresciute da circa 3.900 a oltre 5.000 con il modulo di esplorazione avanzata e le funzioni aggiunte dopo le revisioni. La copertura è salita leggermente a ogni fase, perché ogni nuova funzionalità è arrivata insieme ai suoi test. Il tasso di duplicazione è comparso con il modulo di esplorazione avanzata ed è rimasto sempre sotto l'1\,\%.
+
+\subsection{Criticità rilevate e correzioni}\label{sec:sonar-criticita}
+
+La prima analisi aveva già superato il quality gate, ma con rating bassi per sicurezza (E) e affidabilità (C): 7 issue, di cui 2 blocker, 1 critical e 4 major.
 \begin{itemize}
-\item \textbf{Password nel codice (2 blocker, 1 major).} L'hash fittizio usato nel login per rendere uguali i tempi di risposta derivava da una stringa fissa: ora deriva da un valore casuale generato all'avvio. La password degli account dimostrativi è diventata una proprietà di configurazione.
+\item \textbf{Password nel codice (2 blocker, 1 major).} Nel login, l'hash fittizio usato per rendere uguali i tempi di risposta derivava da una stringa fissa: ora deriva da un valore casuale generato all'avvio. La password degli account dimostrativi è diventata una proprietà di configurazione.
 \item \textbf{Record con un array (major, bug).} \codebr{ProofService.StoredImage} confrontava l'array delle immagini per riferimento: \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
 \item \textbf{``PASSWORD'' in una costante (2 major).} Falso positivo: le costanti sono l'espressione regolare del formato della password e il suo messaggio d'errore. La segnalazione è stata chiusa con un commento che lo spiega.
-\item \textbf{Protezione CSRF disattivata (critical, security hotspot).} Scelta progettuale: la sessione è un token in un cookie \code{HttpOnly} con \code{SameSite=Strict}, e front-end e API stanno sulla stessa origine. Il browser non allega quel cookie alle richieste che partono da altri siti, quindi un attacco CSRF non ha effetto. La segnalazione è stata chiusa con questa motivazione.
+\item \textbf{Protezione CSRF disattivata (critical).} Scelta progettuale, discussa nella sezione~\ref{sec:sonar-hotspot}.
 \end{itemize}
 
-Le duplicazioni residue (0,9\,\%) sono tra le classi \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita (bozza, pubblicata, archiviata). Sono state accettate per non modificare \code{Mission}, classe del nucleo già stabile e coperta da test, per un'esigenza del solo modulo di esplorazione avanzata.
+\subsection{Duplicazioni}
+
+Il tasso di duplicazione è dello 0,9\,\% (60 righe in 4 blocchi), ben sotto le soglie generalmente accettate del 3--5\,\%. Le righe duplicate sono tutte tra le classi \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita (bozza, pubblicata, archiviata) con metodi di pubblicazione e archiviazione quasi uguali. Unificarle avrebbe richiesto di modificare \code{Mission}, classe del nucleo già stabile e coperta da test, per un'esigenza del solo modulo di esplorazione avanzata: la duplicazione è stata quindi accettata. Nel resto del codice le soluzioni comuni stanno in un solo punto, per esempio i controlli di permesso sulle partecipazioni e le regole sul contenuto delle missioni.
+
+\subsection{Security hotspots}\label{sec:sonar-hotspot}
+
+SonarQube ha segnalato come security hotspot la disattivazione della protezione CSRF in \code{SecurityConfig}. Dopo un'analisi dell'architettura la segnalazione è stata contrassegnata come sicura, con una motivazione scritta nel codice.
+
+La sessione è un token firmato conservato in un cookie \code{HttpOnly} con attributo \code{SameSite=Strict}, e front-end e API stanno sulla stessa origine. Un attacco CSRF sfrutta l'invio automatico dei cookie da parte del browser quando una richiesta parte da un altro sito: con \code{SameSite=Strict} il browser non allega il cookie a quelle richieste, quindi l'attacco non ha effetto. Resta scoperto solo il caso di browser molto vecchi che ignorano l'attributo \code{SameSite}; un token CSRF dedicato è una possibile evoluzione.
 
 \newpage
 % =====================================================================
@@ -1316,32 +1340,30 @@ Questo capitolo riporta il test plan di una funzionalità significativa, i test 
 
 \paragraph{Casi di test.}
 
-\begin{center}
-\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|l|L{5.06cm}|l|L{5.06cm}|}
+\begin{table}[H]
+\centering
+\footnotesize\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|L{7.6cm}|l|L{4.6cm}|}
 \hline
 \textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
-\endfirsthead
-\hline\textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
-\endhead
 TP-01 & Combinazioni ammesse e non ammesse di stato, proprietà, tentativi e modalità: eccezione con il codice previsto. & F1 & Unità: \codebr{AcceptancePolicyTest} (20 casi)\\ \hline
 TP-02 & Tempo residuo ai bordi dell'intervallo e oltre; limite non positivo e istante precedente rifiutati. & F2, F4 & Unità: \codebr{TimerCalculatorTest} (15 casi)\\ \hline
-TP-03 & Accettando una segreta la risposta contiene \code{deadline} = accettazione + durata e gli obiettivi. & F2 & Integrazione: \codebr{acceptingASecretMissionStartsTheServerTimerAndRevealsObjectives}\\ \hline
-TP-04 & Campi aggiuntivi nella richiesta (istanti, durate) non cambiano la scadenza. & F2 & Integrazione: \codebr{theClientCannotExtendTheTimer}\\ \hline
-TP-05 & Spostato l'orologio oltre la scadenza, la lettura restituisce lo stato chiuso e lo salva. & F4 & Integrazione: \codebr{expiryIsAppliedWhenTheParticipationIsRead}\\ \hline
-TP-06 & Una partecipazione scaduta che nessuno apre viene chiusa dal job. & F4 & Integrazione: \codebr{scheduledJobClosesExpiredParticipationsThatNobodyReads}\\ \hline
-TP-07 & Accettazione della propria missione (409), senza accesso (401), di una missione inesistente (404); partecipazione visibile all'autore ma non ad altri utenti (403), abbandono vietato all'autore. & F1 & Integrazione: \codebr{acceptanceAndVisibilityRules}\\ \hline
-TP-08 & Dopo l'abbandono di una missione ordinaria si può riprovare. & F1 & Integrazione: \codebr{abandoningAnOrdinaryMissionAllowsANewAttempt}\\ \hline
+TP-03 & Accettando una segreta la risposta contiene \code{deadline} = accettazione + durata e gli obiettivi. & F2 & Integrazione: \codebr{ParticipationIntegrationTest}\\ \hline
+TP-04 & Campi aggiuntivi nella richiesta (istanti, durate) non cambiano la scadenza. & F2 & Integrazione: \codebr{ParticipationIntegrationTest}\\ \hline
+TP-05 & Spostato l'orologio oltre la scadenza, la lettura restituisce lo stato chiuso e lo salva. & F4 & Integrazione: \codebr{ParticipationIntegrationTest}\\ \hline
+TP-06 & Una partecipazione scaduta che nessuno apre viene chiusa dal job. & F4 & Integrazione: \codebr{ParticipationIntegrationTest}\\ \hline
+TP-07 & Accettazione della propria missione (409), senza accesso (401), di una missione inesistente (404); partecipazione visibile all'autore ma non ad altri utenti (403), abbandono vietato all'autore. & F1 & Integrazione: \codebr{ParticipationIntegrationTest}\\ \hline
+TP-08 & Dopo l'abbandono di una missione ordinaria si può riprovare. & F1 & Integrazione: \codebr{ParticipationIntegrationTest}\\ \hline
 TP-09 & Molte letture simultanee allo scadere: tutte rispondono 200 e la chiusura avviene una sola volta. & F5 & Integrazione: \codebr{DeadlineConcurrencyIntegrationTest}\\ \hline
 TP-10 & Un'accettazione durante il salvataggio di una modifica aspetta la fine della modifica. & F5 & Integrazione: \codebr{AcceptWhileEditingIntegrationTest}\\ \hline
-TP-11 & La risposta HTTP grezza del dettaglio di una segreta non contiene gli obiettivi. & F3 & E2E: \code{01-catalog}, ``gli obiettivi di una missione segreta non arrivano al browser prima dell'accettazione''\\ \hline
-TP-12 & Dopo il ricaricamento il conto alla rovescia continua dal valore del server. & F6 & E2E: \code{04-participation}, ``il conto alla rovescia di una missione segreta non riparte ricaricando la pagina''\\ \hline
-\end{longtable}
-\end{center}
+TP-11 & La risposta HTTP grezza del dettaglio di una segreta non contiene gli obiettivi. & F3 & E2E: \code{01-catalog}\\ \hline
+TP-12 & Dopo il ricaricamento il conto alla rovescia continua dal valore del server. & F6 & E2E: \code{04-participation}\\ \hline
+\end{tabular}
+\end{table}
 
 \subsection{Test di unità automatici}\label{sec:unit}
 
-Sono stati testati con JUnit 5 quattro metodi non banali con almeno due parametri. Tutti i test sono \emph{parametrizzati} (\code{@ParameterizedTest} con \code{@CsvSource}, \code{@ValueSource} o \code{@EnumSource}): ogni riga della tabella è un caso di test eseguito e riportato separatamente.
+Sono stati testati con JUnit 5 quattro metodi non banali con almeno due parametri. Quasi tutti i test sono \emph{parametrizzati} (\code{@ParameterizedTest} con \code{@CsvSource}, \code{@ValueSource} o \code{@EnumSource}): ogni riga dei dati è un caso di test eseguito e riportato separatamente. Per ogni metodo si riportano la specifica, le classi di equivalenza, i casi di test e un estratto del codice del test.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
@@ -1383,14 +1405,12 @@ CE11 & modalità & segreta (con tentativi non vuoti diventa non valida) & valida
 
 \paragraph{Casi di test.} Con la strategia \emph{weak equivalence class testing} si coprono tutte le classi valide con pochi casi, e ogni classe non valida con un caso dedicato in cui le altre dimensioni sono valide. Ci sono poi casi aggiuntivi per l'interazione tra modalità e tentativi e per l'ordine delle regole.
 
-\begin{center}
+\begin{table}[H]
+\centering
 \footnotesize\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|l|L{2.35cm}|l|L{3.0cm}|L{3.2cm}|L{1.4cm}|}
+\begin{tabular}{|l|L{2.35cm}|l|L{3.0cm}|L{3.2cm}|L{1.4cm}|}
 \hline
 \textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
-\endfirsthead
-\hline\textbf{TC} & \textbf{Stato} & \textbf{Utente} & \textbf{Precedenti} & \textbf{Atteso} & \textbf{Classi}\\ \hline
-\endhead
 1 & PUBLISHED, ord. & altro & -- & ammessa & 1,4,6,10\\ \hline
 2 & PUBLISHED, segr. & altro & -- & ammessa & 1,4,6,11\\ \hline
 3 & PUBLISHED, ord. & altro & ABANDONED & ammessa & 7\\ \hline
@@ -1402,16 +1422,50 @@ CE11 & modalità & segreta (con tentativi non vuoti diventa non valida) & valida
 12--13 & PUBLISHED, segr. & altro & ABANDONED / EXPIRED & SECRET\_\allowbreak ALREADY\_\allowbreak ATTEMPTED & 7 + 11\\ \hline
 14 & DRAFT & altro & -- & MISSION\_NOT\_ AVAILABLE & 2\\ \hline
 15--20 & ARCHIVED & altro & uno qualsiasi dei 6 stati & MISSION\_NOT\_ AVAILABLE & 3 (vince sulle altre)\\ \hline
-\end{longtable}
-\end{center}
+\end{tabular}
+\end{table}
 
 I casi 15--20 verificano anche l'\emph{ordine} delle regole: con una missione archiviata deve vincere \code{MISSION\_NOT\_AVAILABLE} qualunque sia la storia dell'utente, anche quella che da sola produrrebbe un altro codice.
+
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java]
+@ParameterizedTest(name = "secret={0}, user={1}, previous=[{2}] -> {3}")
+@CsvSource({
+        "false, 1, '',                OWN_MISSION",
+        "false, 2, ACCEPTED,          ALREADY_ACTIVE",
+        "false, 2, COMPLETED,         ALREADY_COMPLETED",
+        "true,  2, ABANDONED,         SECRET_ALREADY_ATTEMPTED",
+        // ... altri casi della tabella
+})
+void invalidCombinationsAreRejectedWithTheirCode(boolean secretMode, long userId, String previous, String code) {
+    Mission mission = mission(secretMode);
+    assertThatThrownBy(() -> AcceptancePolicy.check(mission, userId, parse(previous)))
+            .isInstanceOf(DomainRuleException.class)
+            .extracting("code").isEqualTo(code);
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
 
 \subsubsection{Metodo 2: \code{TimerCalculator.remaining}}
 
 \paragraph{Specifica.} Dati l'istante di accettazione, la durata e l'istante corrente, restituisce il tempo residuo, compreso tra zero e la durata. Rifiuta con \codebr{IllegalArgumentException} una durata nulla o negativa e un istante corrente precedente all'accettazione. \code{isExpired} è vero quando il residuo è zero; \code{deadline} restituisce accettazione + durata.
 
-\paragraph{Classi di equivalenza e valori limite.} Con accettazione alle 10:00:00 e durata di 30 minuti, l'istante corrente si divide in tre classi rispetto all'intervallo $[\,\mathit{acc},\ \mathit{acc}+\mathit{limit}\,]$: prima (non valida), dentro (residuo positivo), dalla scadenza in poi (residuo zero, scaduta). La durata si divide in positiva (valida), zero e negativa (non valide). I valori limite sono scelti a $\pm 1$ secondo da entrambi gli estremi dell'intervallo.
+\paragraph{Classi di equivalenza.} Con accettazione alle 10:00:00 e durata di 30 minuti, l'istante corrente si confronta con l'intervallo $[\,\mathit{acc},\ \mathit{acc}+\mathit{durata}\,]$.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|L{3.00cm}|X|l|}
+\hline
+\textbf{ID} & \textbf{Dimensione} & \textbf{Classe} & \textbf{Tipo}\\ \hline
+CE1 & istante corrente & prima dell'accettazione & non valida\\ \hline
+CE2 & istante corrente & dentro l'intervallo (residuo positivo) & valida\\ \hline
+CE3 & istante corrente & dalla scadenza in poi (residuo zero, scaduta) & valida\\ \hline
+CE4 & durata & positiva & valida\\ \hline
+CE5 & durata & zero o negativa & non valida\\ \hline
+\end{tabularx}
+\end{center}
+
+\paragraph{Casi di test e valori limite.} I valori limite sono scelti a $\pm 1$ secondo da entrambi gli estremi dell'intervallo.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.15}
@@ -1433,6 +1487,7 @@ I casi 15--20 verificano anche l'\emph{ordine} delle regole: con una missione ar
 
 Il caso 5 fissa una scelta del dominio: \emph{allo scoccare esatto} della scadenza la missione è già scaduta. Un confronto stretto al posto di quello largo lascerebbe un istante di margine dopo la scadenza: è esattamente il tipo di errore che i casi 4, 5 e 6 intercettano. Il test, nella forma in cui è scritto:
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Java]
 @ParameterizedTest(name = "dopo {0}s restano {1}s, scaduta={2}")
 @CsvSource({
@@ -1450,16 +1505,33 @@ void remainingIsClampedBetweenZeroAndLimit(long elapsedSeconds, long expectedSec
     assertThat(TimerCalculator.isExpired(ACCEPTED, LIMIT, now)).isEqualTo(expired);
 }
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 \subsubsection{Metodo 3: \code{ScoreCalculator.score} e \code{allMandatoryVerified}}
 
 \paragraph{Specifica.} \code{score} somma i punti degli obiettivi della missione presenti nell'insieme dei verificati, ignorando obiettivi di altre missioni. \codebr{allMandatoryVerified} è vero se ogni obiettivo obbligatorio è verificato.
 
-\paragraph{Progettazione.} La missione di riferimento ha quattro obiettivi scelti per toccare i valori limite dei punti: o0 obbligatorio da 10 punti, o1 obbligatorio da \textbf{0} punti (limite inferiore), o2 facoltativo da \textbf{1000} punti (limite superiore), o3 facoltativo da 5 punti. Le classi di equivalenza riguardano l'insieme dei verificati: vuoto, solo una parte degli obbligatori, tutti gli obbligatori, solo facoltativi, misto senza tutti gli obbligatori, tutti; più la classe ``contiene obiettivi estranei''.
+\paragraph{Progettazione.} La missione di riferimento ha quattro obiettivi scelti per toccare i valori limite dei punti: o0 obbligatorio da 10 punti, o1 obbligatorio da \textbf{0} punti (limite inferiore), o2 facoltativo da \textbf{1000} punti (limite superiore), o3 facoltativo da 5 punti. Le classi di equivalenza riguardano l'insieme degli obiettivi verificati.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|L{3.00cm}|X|l|}
+\hline
+\textbf{ID} & \textbf{Dimensione} & \textbf{Classe} & \textbf{Tipo}\\ \hline
+CE1 & verificati & nessuno & valida\\ \hline
+CE2 & verificati & solo una parte degli obbligatori & valida\\ \hline
+CE3 & verificati & tutti gli obbligatori (con o senza facoltativi) & valida\\ \hline
+CE4 & verificati & solo facoltativi & valida\\ \hline
+CE5 & verificati & misto, senza tutti gli obbligatori & valida\\ \hline
+CE6 & verificati & contiene obiettivi di un'altra missione & non valida (ignorati)\\ \hline
+\end{tabularx}
+\end{center}
+
+\paragraph{Casi di test.}
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|l|l|r|l|X|}
+\begin{tabularx}{\textwidth}{|l|L{4.2cm}|r|c|X|}
 \hline
 \textbf{TC} & \textbf{Verificati} & \textbf{Punti} & \textbf{Obbl. completi} & \textbf{Motivo}\\ \hline
 1 & nessuno & 0 & no & insieme vuoto\\ \hline
@@ -1476,11 +1548,45 @@ void remainingIsClampedBetweenZeroAndLimit(long elapsedSeconds, long expectedSec
 
 Il caso 3 distingue ``completabile'' da ``ha punti'': un obbligatorio da zero punti conta per il completamento anche se non cambia il punteggio. Il caso 4 è il simmetrico.
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java]
+@ParameterizedTest(name = "verificati [{0}] -> punti {1}, obbligatori completi {2}")
+@CsvSource({
+        "'',       0,    false",  // nessuno verificato
+        "0;1,      10,   true",   // tutti gli obbligatori, l'ultimo vale 0 punti
+        "2;3,      1005, false",  // solo facoltativi: punti ma non completabile
+        "0;1;2;3,  1015, true"    // tutti
+})
+void scoreAndCompletionDependOnVerifiedObjectives(String verifiedIndexes, int expectedScore, boolean completable) {
+    Set<Objective> verified = pick(verifiedIndexes);
+    assertThat(ScoreCalculator.score(objectives, verified)).isEqualTo(expectedScore);
+    assertThat(ScoreCalculator.allMandatoryVerified(objectives, verified)).isEqualTo(completable);
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
 \subsubsection{Metodo 4: \code{GeoDistance.haversineKm} e \code{boundingBox}}
 
 \paragraph{Specifica.} \code{haversineKm} restituisce la distanza in km tra due punti WGS84 e rifiuta coordinate fuori intervallo o \code{NaN}. \code{boundingBox} restituisce un rettangolo che contiene tutti i punti entro il raggio, allargando la longitudine a tutto l'intervallo vicino ai poli e all'antimeridiano.
 
-\paragraph{Classi di equivalenza e valori limite.} Per le coppie di punti: stesso punto, punti vicini, lontani, a cavallo dell'antimeridiano, poli e antipodi. Per ogni coordinata: dentro l'intervallo (valida), oltre il massimo, sotto il minimo, \code{NaN} (non valide). I valori limite sono $\pm 90$ e $\pm 180$ (validi, usati nei casi ``da polo a polo'' e ``antipodi'') e $\pm 90{,}0001$, $\pm 180{,}0001$ (non validi). Gli oracoli sono distanze note con una tolleranza adeguata (Napoli--Roma 188,4 km, un grado di latitudine 111,2 km, mezza circonferenza 20.015,1 km); ogni caso verifica anche la simmetria scambiando i punti.
+\paragraph{Classi di equivalenza.}
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|L{3.00cm}|X|l|}
+\hline
+\textbf{ID} & \textbf{Dimensione} & \textbf{Classe} & \textbf{Tipo}\\ \hline
+CE1 & coppia di punti & stesso punto & valida\\ \hline
+CE2 & coppia di punti & punti vicini o lontani & valida\\ \hline
+CE3 & coppia di punti & a cavallo dell'antimeridiano & valida\\ \hline
+CE4 & coppia di punti & poli o antipodi & valida\\ \hline
+CE5 & coordinata & dentro l'intervallo ($\pm 90$, $\pm 180$) & valida\\ \hline
+CE6 & coordinata & oltre il massimo o sotto il minimo & non valida\\ \hline
+CE7 & coordinata & \code{NaN} & non valida\\ \hline
+\end{tabularx}
+\end{center}
+
+\paragraph{Casi di test e valori limite.} I valori limite sono $\pm 90$ e $\pm 180$ (validi, usati nei casi ``da polo a polo'' e ``antipodi'') e $\pm 90{,}0001$, $\pm 180{,}0001$ (non validi). Gli oracoli sono distanze note con una tolleranza (Napoli--Roma 188,4 km, un grado di latitudine 111,2 km, mezza circonferenza 20.015,1 km); ogni caso verifica anche la simmetria scambiando i punti.
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.15}
@@ -1495,7 +1601,33 @@ Il caso 3 distingue ``completabile'' da ``ha punti'': un obbligatorio da zero pu
 \end{tabularx}
 \end{center}
 
+\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Java]
+@ParameterizedTest(name = "({0},{1}) non valido")
+@CsvSource({"90.0001, 0", "-90.0001, 0", "0, 180.0001", "0, -180.0001", "NaN, 0", "0, NaN"})
+void coordinatesOutsideWgs84AreRejected(double lat, double lng) {
+    assertThatIllegalArgumentException().isThrownBy(() -> GeoDistance.haversineKm(lat, lng, 0, 0));
+    assertThatIllegalArgumentException().isThrownBy(() -> GeoDistance.haversineKm(0, 0, lat, lng));
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
 \subsection{Strategie e criteri di copertura}
+
+La tabella riassume le tecniche usate per ciascun metodo; i paragrafi seguenti le descrivono.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|X|X|X|}
+\hline
+\textbf{Metodo} & \textbf{Classi di equivalenza} & \textbf{Valori limite} & \textbf{Copertura strutturale}\\ \hline
+\code{check} & 11 classi su 4 dimensioni, copertura \emph{weak} & -- & i 5 \code{if}, sia veri sia falsi\\ \hline
+\code{remaining} & 5 classi su 2 dimensioni & $\pm 1$ s dagli estremi dell'intervallo & tutte le decisioni\\ \hline
+\code{score} & 6 classi sull'insieme dei verificati & punti 0 e 1000 & nessuna decisione oltre ai controlli sui nulli\\ \hline
+\code{haversineKm} & 7 classi su punti e coordinate & $\pm 90$, $\pm 180$ e appena fuori & tutte le decisioni, comprese quelle di \code{boundingBox} (poli, antimeridiano, raggio)\\ \hline
+\end{tabularx}
+\end{center}
+
 
 \paragraph{Black box: classi di equivalenza e valori limite.} I casi sono derivati dalla specifica, non dal codice. Per i metodi con più dimensioni (\code{check}, \code{remaining}) si è usata la copertura \emph{weak} delle classi valide più un caso per ogni classe non valida, con le altre dimensioni fissate su valori validi; i valori limite sono presi a $\pm 1$ unità (secondo, grado decimale, punto) dagli estremi.
 

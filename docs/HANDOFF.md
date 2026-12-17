@@ -209,7 +209,7 @@ Tutte le decisioni sono in `docs/ASSUNZIONI.md`, nelle sezioni D (dominio), S (s
       - statechart di `Participation`;
       - scelte di design: pattern architetturali (livelli, Repository, Dependency Injection), pattern di design (Strategy, Observer, Specification) con estratti di codice, altre scelte per modularità e riutilizzo.
    4. **Strumenti di versioning e collaborazione** (capitolo a sé, come nel documento di riferimento): Git workflow, pull request, statistiche del repository in tabella, senza grafici (richiesta dell'utente).
-   5. **Qualità del codice e analisi statica** (capitolo a sé): solo cio' che chiede la traccia (3.g): report delle metriche dell'ultima analisi e breve analisi delle criticità (CSRF e duplicazioni comprese).
+   5. **Qualità del codice e analisi statica** (capitolo a sé): struttura come il documento di riferimento: metriche con paragrafi Security/Reliability/Maintainability/Copertura, andamento delle cinque analisi con due grafici (`diagrammi/sonar-issue.tex`, `diagrammi/sonar-righe.tex`), criticità, duplicazioni, security hotspot. Niente date nel testo. Tabelle come `table` [H] e codice in minipage: nessuna tabella o blocco di codice spezzato tra due pagine.
    6. **Testing:** solo i punti 4.a-c della traccia: test plan di una funzionalità; i 4 metodi testati con xUnit; strategie (classi di equivalenza, valori limite, copertura); breve paragrafo sull'usabilità. Nessuna nota gialla nei diagrammi (richiesta dell'utente).
    - Strumenti UML/CASE e formato: **da chiedere all'utente**.
 4. **[Sospeso] Archivi di consegna:**
