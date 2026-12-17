@@ -871,6 +871,12 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{AdminUserService}{Service}{Riservare agli amministratori la ricerca degli utenti, il cambio di ruolo e l'abilitazione; impedire a un amministratore di modificare il proprio account.}{UserRepository, Clock}
 \crc{UserRepository}{JpaRepository}{Cercare utenti per email, controllare email e nickname già usati, cercare per testo con paginazione.}{User}
 \crc{User}{entity}{Rappresentare un account. Normalizzare l'email. Aggiornare nickname, nome, cognome e presentazione con le relative regole. Cambiare ruolo e abilitazione.}{Role}
+\crc{Role}{enumeration}{Definire i ruoli USER e ADMIN.}{--}
+\crc{SessionUser}{record}{Rappresentare l'utente della richiesta (id, email, nickname, ruolo) e dire se è amministratore.}{User, Role}
+\crc{SessionAuthentication}{authentication}{Portare il \code{SessionUser} nel contesto di sicurezza di Spring con le autorità del suo ruolo.}{SessionUser}
+\crc{SecurityProperties}{record (configurazione)}{Leggere segreto, durata del token e attributo \code{Secure} del cookie dalla configurazione, rifiutando un segreto troppo corto.}{--}
+\crc{ProblemJsonWriter}{Component}{Scrivere in formato Problem Details le risposte 401 e 403 generate dal filtro di sicurezza, prima dei controller.}{Problems}
+\crc{UserDtos}{record (DTO)}{Definire richieste e risposte di registrazione, accesso, profilo e sessione con le regole di validazione su nickname e password.}{User, Role}
 
 \subsubsection{Missioni (mission)}
 
@@ -890,6 +896,12 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{Objective}{entity}{Descrivere un compito della missione con punti, obbligatorietà, tipo di verifica e risposta attesa. Identità basata sull'id.}{Mission, VerificationType}
 \crc{GeoPoint}{embeddable}{Rappresentare una coppia di coordinate e rifiutare valori fuori da WGS84.}{--}
 \crc{MissionStatus / PathStatus}{enumeration}{Definire gli stati DRAFT, PUBLISHED e ARCHIVED e la tabella delle transizioni ammesse (\code{allowedNext}, \codebr{canTransitionTo}).}{--}
+\crc{MissionMode}{enumeration}{Distinguere le missioni ordinarie (ORDINARY) da quelle segrete a tempo (TIMED\_SECRET).}{--}
+\crc{MissionCategory}{enumeration}{Definire le categorie usate nella creazione e nei filtri del catalogo.}{--}
+\crc{VerificationType}{enumeration}{Distinguere gli obiettivi a risposta automatica (AUTO) da quelli approvati dall'autore (REVIEW).}{--}
+\crc{ObjectiveSpec}{record}{Descrivere e validare un obiettivo prima che diventi un \code{Objective}: titolo, punti tra 0 e 1000, risposta attesa solo per AUTO.}{VerificationType}
+\crc{MissionEvent}{record (evento)}{Portare all'esterno del modulo il cambio di stato di una missione, per esempio l'archiviazione, con titolo e autore.}{MissionStatus}
+\crc{MissionAuthoringDtos}{record (DTO)}{Definire richieste e viste dell'autore; sono le uniche che contengono la risposta attesa degli obiettivi.}{Mission, MissionContent, Objective}
 
 \subsubsection{Ricerca del luogo (place)}
 
@@ -915,6 +927,7 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{ExploreController}{RestController}{Esporre elenco con filtri, punti per la mappa e dettaglio delle missioni.}{ExploreService}
 \crc{ExploreService}{Service}{Cercare le missioni pubblicate con filtri e paginazione; costruire schede e dettaglio indicando a chi guarda se può accettare; per le missioni segrete non includere mai gli obiettivi.}{MissionRepository, MissionSpecifications, ParticipationRepository}
 \crc{MissionSpecifications}{utility}{Fornire i filtri componibili del catalogo: pubblicate, testo, categoria, con luogo, accettabili da un utente.}{Mission}
+\crc{ExploreDtos}{record (DTO)}{Definire schede, punti della mappa e dettaglio pubblico delle missioni con lo stato di disponibilità per chi guarda; per le segrete non contengono gli obiettivi.}{Mission, Objective}
 
 \subsubsection{Partecipazioni e prove (participation)}
 
@@ -941,7 +954,8 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{DeadlineJob}{Component}{Ogni 30 secondi cercare le partecipazioni scadute ancora aperte e chiuderle.}{ParticipationRepository, ParticipationDeadlines, Clock}
 \crc{ParticipationMissionUsage}{Component}{Contare per il package \code{mission} le partecipazioni di una missione.}{ParticipationRepository, MissionUsage}
 \crc{ParticipationRepository}{JpaRepository}{Leggere e salvare partecipazioni; restituire gli stati dei tentativi precedenti; cercare le scadute, anche di una sola missione; elencare le partecipazioni di una missione; caricare con blocco pessimistico.}{Participation}
-\crc{ParticipationView e DTO}{record}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese.}{Participation}
+\crc{ParticipationDtos / ProofDtos}{record (DTO)}{Rappresentare la partecipazione verso il client con \code{serverNow} e \codebr{remainingSeconds}, senza mai includere le risposte attese; definire la richiesta di revisione e le prove in attesa per l'autore.}{Participation, ObjectiveProgress}
+\crc{ObjectiveProgressRepository}{JpaRepository}{Elencare le prove in attesa di revisione sulle missioni di un autore, solo per partecipazioni ancora aperte.}{ObjectiveProgress}
 \crc{Participation}{aggregate root}{Nascere solo se \codebr{AcceptancePolicy} lo consente, con la scadenza calcolata. Calcolare il tempo residuo. Applicare la scadenza con l'esito corretto. Ricevere prove, delegarne la verifica e registrare le revisioni. Completare, abbandonare. Rifiutare transizioni non ammesse. Calcolare il punteggio finale. Registrare gli eventi per le notifiche.}{Mission, User, ObjectiveProgress, ProofVerifiers, AcceptancePolicy, TimerCalculator, ScoreCalculator, ParticipationStatus}
 \crc{ObjectiveProgress}{entity}{Conservare l'ultima prova di un obiettivo, il numero di tentativi, l'esito e l'eventuale nota di revisione. Rifiutare un nuovo invio se la prova è in revisione o già verificata.}{Participation, Objective, Proof, ProgressStatus}
 \crc{Proof}{record}{Rappresentare una prova (testo e/o nome dell'immagine) e rifiutare prove vuote o troppo lunghe.}{--}
@@ -950,6 +964,11 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{TimerCalculator}{utility}{Calcolare scadenza, tempo residuo (mai negativo) e stato di scadenza a partire da istanti del server; rifiutare limiti non positivi e istanti precedenti l'accettazione.}{--}
 \crc{ScoreCalculator}{utility}{Calcolare il punteggio come somma dei punti degli obiettivi verificati della missione; dire se tutti gli obbligatori, o tutti gli obiettivi, sono verificati.}{Objective}
 \crc{ProofVerifiers / ProofVerifier}{registry, strategy}{Associare a ogni tipo di verifica una strategia; \codebr{AutoTextVerifier} confronta la risposta normalizzata, \codebr{ReviewVerifier} lascia la prova in attesa.}{Objective, Proof, ProgressStatus}
+\crc{AutoTextVerifier}{strategy}{Verificare una risposta automatica confrontandola con quella attesa, senza distinguere maiuscole e spazi ai bordi.}{Objective, Proof}
+\crc{ReviewVerifier}{strategy}{Lasciare la prova in attesa della revisione dell'autore.}{Objective, Proof}
+\crc{VerificationConfig}{Configuration}{Creare il registro \code{ProofVerifiers} con le due strategie.}{AutoTextVerifier, ReviewVerifier}
+\crc{ProgressStatus}{enumeration}{Definire gli esiti di una prova: in revisione, verificata, rifiutata.}{--}
+\crc{ParticipationEvent}{record (evento)}{Descrivere un fatto della partecipazione (accettazione, prova da revisionare, approvata o rifiutata, cambio di stato) da notificare dopo il commit.}{Participation}
 
 \subsubsection{Notifiche (notification)}
 
@@ -966,6 +985,8 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{NotificationRepository}{JpaRepository}{Leggere le notifiche di un destinatario dalla più recente e contare quelle non lette.}{Notification}
 \crc{NotificationListener}{Component}{Ascoltare gli eventi di partecipazione e di missione dopo il commit e decidere chi avvisare e con quale messaggio.}{NotificationService, ParticipationRepository}
 \crc{Notification}{entity}{Rappresentare un messaggio per un destinatario; segnarsi come letta; dire a chi è indirizzata.}{User, NotificationType}
+\crc{NotificationType}{enumeration}{Definire i tipi di notifica: accettazione, prova inviata, verificata o rifiutata, cambio di stato della partecipazione o della missione.}{--}
+\crc{NotificationView}{record (DTO)}{Rappresentare una notifica verso il client, sia nelle risposte REST sia nei messaggi SSE.}{Notification}
 
 \subsubsection{Esplorazione avanzata (exploration)}
 
@@ -983,6 +1004,9 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 \crc{PathStep}{entity}{Legare una missione a una posizione del percorso.}{Path, Mission}
 \crc{PathProgress}{record}{Calcolare dallo stato delle missioni lo stato di ogni tappa, il numero di tappe completate e contabili, la prossima tappa e la percentuale.}{StepInput, StepState}
 \crc{GeoDistance}{utility}{Calcolare la distanza Haversine tra due punti e il rettangolo che contiene il cerchio di ricerca, gestendo poli e antimeridiano.}{GeoPoint}
+\crc{PathRepository}{JpaRepository}{Leggere i percorsi pubblicati con paginazione e quelli di un autore.}{Path}
+\crc{ExplorationPublicEndpoints}{Component}{Dichiarare come pubbliche le rotte di lettura dei percorsi e delle missioni vicine.}{PublicEndpoints}
+\crc{ExplorationDtos}{record (DTO)}{Definire richieste e viste dei percorsi con il progresso delle tappe e il risultato della ricerca per distanza.}{Path, PathProgress, ExploreDtos}
 
 \subsubsection{Classi comuni (common)}
 
@@ -995,11 +1019,25 @@ Le dipendenze vanno in un solo verso, dai moduli che usano le funzionalità a qu
 
 \crc{SecurityConfig}{Configuration}{Definire le regole di accesso per URL, registrare il filtro JWT e il codificatore BCrypt delle password.}{JwtCookieAuthenticationFilter, PublicEndpoints}
 \crc{GlobalExceptionHandler}{RestControllerAdvice}{Tradurre ogni eccezione in una risposta Problem Details con stato e codice corretti: regole di dominio, validazione, accesso negato, conflitti di concorrenza e di integrità, file troppo grandi.}{ApiException, DomainRuleException}
-\crc{ApiException / DomainRuleException}{exception}{Portare un codice d'errore stabile: la prima con lo stato HTTP (404, 403, 409\ldots), la seconda per le regole di dominio violate.}{--}
+\crc{ApiException / DomainRuleException / InvalidTransitionException}{exception}{Portare un codice d'errore stabile: la prima con lo stato HTTP (404, 403, 409\ldots), la seconda per le regole di dominio violate, la terza per una transizione di stato non ammessa.}{--}
 \crc{ImageStorage}{Component}{Riconoscere il formato reale dell'immagine, salvarla con un nome UUID fuori dalla cartella pubblica, risolverne il percorso e cancellarla senza propagare errori.}{ImageType}
 \crc{ImageType}{enumeration}{Riconoscere il formato reale di un'immagine dai primi byte e fornire tipo MIME ed estensione dei formati ammessi.}{--}
 \crc{PageResponse}{record}{Rappresentare una pagina di risultati con elementi, numero di pagina e totali, uguale per tutte le API paginate.}{--}
 \crc{PublicEndpoints}{interface}{Permettere ai moduli aggiuntivi di dichiarare le proprie rotte pubbliche senza modificare la configurazione di sicurezza.}{--}
+\crc{Problems}{utility}{Costruire una risposta Problem Details con stato, codice e messaggio, uguale per tutte le API.}{--}
+\crc{Texts}{utility}{Validare e ripulire i testi in ingresso controllandone la lunghezza minima e massima.}{--}
+\crc{OpenApiConfig}{Configuration}{Descrivere le API per la documentazione OpenAPI, con il cookie di sessione come schema di autenticazione.}{--}
+\crc{TimeConfig}{Configuration}{Fornire l'orologio del server, con precisione al millisecondo, a tutte le classi che usano il tempo.}{--}
+\crc{SideQuestApplication}{applicazione}{Avviare l'applicazione Spring Boot e abilitare i job schedulati.}{--}
+
+\subsubsection{Dati dimostrativi (demo)}
+
+Le classi seguenti sono attive solo con il profilo \code{demo} e popolano il database all'avvio; non hanno un diagramma proprio perché usano soltanto i repository e le classi di dominio già descritte.
+
+\crc{DemoDataSeeder}{ApplicationRunner}{Creare gli account dimostrativi e le missioni che mancano, senza duplicarli a ogni avvio.}{UserRepository, MissionRepository, DemoMissions}
+\crc{DemoMissions}{utility}{Costruire le missioni dimostrative, a Napoli e in altre città.}{Mission, MissionContent}
+\crc{ParticipationDemoSeeder}{ApplicationRunner}{Creare partecipazioni dimostrative con tutti gli esiti, se il database non ne ha.}{ParticipationRepository, MissionRepository, UserRepository, Participation}
+\crc{ExplorationDemoSeeder}{ApplicationRunner}{Creare due percorsi dimostrativi, se il database non ne contiene.}{PathRepository, MissionRepository, UserRepository, Path}
 
 \subsection{Diagrammi di sequenza}\label{sec:sequenza}
 
