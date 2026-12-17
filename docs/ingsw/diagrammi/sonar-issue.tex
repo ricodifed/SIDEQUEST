@@ -1,0 +1,17 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{stile}
+% Issue aperte nelle analisi SonarQube del back-end (A = prima analisi del nucleo ... E = versione finale).
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5cm, ymin=-0.6, ymax=8, xmin=0.6, xmax=5.4,
+  xtick={1,2,3,4,5}, xticklabels={A,B,C,D,E}, ytick={0,2,4,6,8}, ylabel={issue aperte}, xlabel={analisi},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  axis line style={uline}, ymajorgrids, grid style={ugray!25}, point meta=explicit symbolic, nodes near coords,
+  nodes near coords style={font=\scriptsize, above}]
+\addplot[uline, very thick, mark=*, mark options={fill=white}] coordinates {(1,7)[7] (2,0)[0] (3,0)[0] (4,0)[0] (5,0)[0]};
+\end{axis}
+\end{tikzpicture}
+\end{document}
