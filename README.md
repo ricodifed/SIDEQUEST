@@ -3,6 +3,7 @@
 Applicazione web per creare, scoprire e completare missioni esplorative sul territorio.
 
 - **Gruppo:** 2627_024, individuale, consegna ordinaria
+- **Componente:** Federico Caiazzo, matricola N86004990
 - **Progetto:** integrato, Tecnologie Web e Ingegneria del Software (Università di Napoli Federico II, a.a. 2026/27)
 - **Requisiti:** nucleo R01–R06 e pacchetto E (R19, R20)
 
@@ -82,6 +83,6 @@ powershell -ExecutionPolicy Bypass -File e2e\run-isolated.ps1   # Windows
 
 ## Documentazione
 
-- [docs/SCHEDA.md](docs/SCHEDA.md): scheda sintetica del progetto.
+- [docs/scheda/scheda-sintetica.pdf](docs/scheda/scheda-sintetica.pdf): scheda sintetica del progetto.
 - [docs/ASSUNZIONI.md](docs/ASSUNZIONI.md): assunzioni e decisioni di progetto.
 - [docs/api/openapi.json](docs/api/openapi.json): specifica OpenAPI.
