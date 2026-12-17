@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>SideQuest – Scheda sintetica (Tecnologie Web)</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 14mm; }
+  :root { --or: #e8701a; --or-scuro: #a94c08; --or-chiaro: #fff3e8; --bordo: #f3d2b6; --testo: #2b2b2b; --grigio: #6b6b6b; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--testo); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+
+  .testata { background: var(--or); color: #fff; border-radius: 10px; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; }
+  .testata h1 { margin: 0; font-size: 23pt; letter-spacing: .5px; }
+  .testata .sotto { margin-top: 2px; font-size: 10.5pt; opacity: .95; }
+  .testata .id { text-align: right; font-size: 9.5pt; line-height: 1.3; }
+  .testata .id b { display: block; font-size: 17pt; letter-spacing: 1px; }
+
+  h2 { font-size: 13pt; color: var(--or-scuro); margin: 16px 0 7px; padding-left: 10px; border-left: 4px solid var(--or); line-height: 1.15; }
+
+  .griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .scheda { border: 1px solid var(--bordo); border-radius: 8px; overflow: hidden; }
+  .riga { display: flex; border-top: 1px solid var(--bordo); }
+  .riga:first-child { border-top: none; }
+  .riga .k { width: 34%; background: var(--or-chiaro); color: var(--or-scuro); font-weight: 600; padding: 6px 10px; }
+  .riga .v { flex: 1; padding: 6px 10px; }
+  .larga .riga .k { width: 19%; }
+
+  .req { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .req div { border: 1px solid var(--bordo); border-radius: 6px; padding: 5px 9px; }
+  .req b { color: var(--or-scuro); margin-right: 4px; }
+
+  table.api { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--bordo); border-radius: 8px; overflow: hidden; font-size: 9.2pt; }
+  table.api th { background: var(--or); color: #fff; text-align: left; padding: 6px 9px; font-weight: 600; }
+  table.api td { padding: 5px 9px; border-top: 1px solid var(--bordo); vertical-align: top; }
+  table.api tr:nth-child(even) td { background: #fffaf5; }
+  table.api td:first-child { color: var(--or-scuro); font-weight: 600; white-space: nowrap; }
+  table.api td:last-child { color: var(--grigio); white-space: nowrap; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; }
+  .m { display: inline-block; font-family: Consolas, monospace; font-size: 7.6pt; font-weight: 700; color: #fff; border-radius: 3px; padding: 0 4px; margin-right: 3px; }
+  .get { background: #2e8b57; } .post { background: var(--or); } .put { background: #3b6fb6; } .patch { background: #7a52b3; }
+  .ep { white-space: nowrap; }
+
+  .nota { font-size: 9pt; color: var(--grigio); margin: 5px 2px 0; }
+  ul { margin: 4px 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  li::marker { color: var(--or); }
+  .blocco { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="testata">
+  <div>
+    <h1>SideQuest</h1>
+    <div class="sotto">Scheda sintetica · Tecnologie Web · a.a. 2026/27<br>Università degli Studi di Napoli Federico II</div>
+  </div>
+  <div class="id">Gruppo<b>2627_024</b></div>
+</div>
+
+<div class="blocco">
+<h2>Dati dello studente e del gruppo</h2>
+<div class="griglia">
+  <div class="scheda">
+    <div class="riga"><div class="k">Nome</div><div class="v">Federico</div></div>
+    <div class="riga"><div class="k">Cognome</div><div class="v">Caiazzo</div></div>
+    <div class="riga"><div class="k">Matricola</div><div class="v">N86004990</div></div>
+    <div class="riga"><div class="k">Traccia</div><div class="v">SideQuest</div></div>
+  </div>
+  <div class="scheda">
+    <div class="riga"><div class="k">Gruppo</div><div class="v">2627_024</div></div>
+    <div class="riga"><div class="k">Componenti</div><div class="v">1 (individuale)</div></div>
+    <div class="riga"><div class="k">Tipologia</div><div class="v">Progetto integrato TW + INGSW, consegna ordinaria</div></div>
+    <div class="riga"><div class="k">Pacchetti</div><div class="v">R01–R06 + pacchetto E (R19, R20)</div></div>
+  </div>
+</div>
+<p class="nota">Pacchetto E: ultima cifra dell'identificativo 4, e 4 mod 5 = 4. Per un gruppo individuale con consegna ordinaria si richiedono i primi due requisiti del pacchetto.</p>
+</div>
+
+<div class="blocco">
+<h2>Funzionalità realizzate</h2>
+<div class="req">
+  <div><b>R01</b>Account, accesso, profilo e area admin</div>
+  <div><b>R02</b>Creazione e pubblicazione delle missioni</div>
+  <div><b>R03</b>Esplorazione, ricerca e mappa delle missioni</div>
+  <div><b>R04</b>Accettazione e timer delle missioni segrete</div>
+  <div><b>R05</b>Prove, progressi e completamento</div>
+  <div><b>R06</b>Area personale e notifiche in tempo reale</div>
+  <div><b>R19</b>Percorsi di missioni con tappe</div>
+  <div><b>R20</b>Missioni vicine alla posizione</div>
+</div>
+</div>
+
+<div class="blocco">
+<h2>Tecnologie utilizzate</h2>
+<div class="scheda larga">
+  <div class="riga"><div class="k">Back-end</div><div class="v">Java 21 e Spring Boot 3.5; API REST; Spring Data JPA con PostgreSQL 17 e migrazioni Flyway; autenticazione JWT in cookie <code>HttpOnly</code> con Spring Security; password protette con BCrypt.</div></div>
+  <div class="riga"><div class="k">Front-end</div><div class="v">Single Page Application con Angular 22 e TypeScript; Router, Forms e Signals; mappa con Leaflet e OpenStreetMap; notifiche senza refresh con Server-Sent Events; interfaccia responsive.</div></div>
+  <div class="riga"><div class="k">Ambiente e test</div><div class="v">Docker e Docker Compose; nginx per servire il front-end; JUnit 5 e Testcontainers (back-end), Vitest (front-end), Playwright per 20 test End-to-End.</div></div>
+  <div class="riga"><div class="k">Avvio</div><div class="v"><code>docker compose up --build</code> → <code>http://localhost:8081</code>; account demo e istruzioni nel README.</div></div>
+</div>
+</div>
+
+<div class="blocco">
+<h2>API principali</h2>
+<table class="api">
+  <tr><th>Area</th><th>Endpoint</th><th>Accesso</th></tr>
+  <tr><td>Sessione</td><td><span class="ep"><span class="m post">POST</span><code>/api/auth/register</code></span>, <code>/login</code>, <code>/logout</code> &nbsp;<span class="ep"><span class="m get">GET</span><code>/api/auth/session</code></span></td><td>pubblico</td></tr>
+  <tr><td>Profilo</td><td><span class="ep"><span class="m get">GET</span><span class="m put">PUT</span><code>/api/users/me</code></span></td><td>autenticato</td></tr>
+  <tr><td>Amministrazione</td><td><span class="ep"><span class="m get">GET</span><code>/api/admin/users</code></span> &nbsp;<span class="ep"><span class="m patch">PATCH</span><code>/api/admin/users/{id}/role</code></span>, <code>/enabled</code></td><td>ADMIN</td></tr>
+  <tr><td>Catalogo</td><td><span class="ep"><span class="m get">GET</span><code>/api/missions</code></span>, <code>/api/missions/map</code>, <code>/api/missions/{id}</code></td><td>pubblico</td></tr>
+  <tr><td>Missioni</td><td><span class="ep"><span class="m post">POST</span><code>/api/missions</code></span> &nbsp;<span class="ep"><span class="m put">PUT</span><code>/api/missions/{id}</code></span> &nbsp;<span class="ep"><span class="m post">POST</span><code>/api/missions/{id}/publish</code></span>, <code>/archive</code></td><td>autore</td></tr>
+  <tr><td>Partecipazione</td><td><span class="ep"><span class="m post">POST</span><code>/api/missions/{id}/participations</code></span> &nbsp;<span class="ep"><span class="m get">GET</span><code>/api/participations/{id}</code></span> &nbsp;<span class="ep"><span class="m post">POST</span><code>/api/participations/{id}/abandon</code></span></td><td>partecipante</td></tr>
+  <tr><td>Prove</td><td><span class="ep"><span class="m post">POST</span><code>/api/participations/{id}/objectives/{o}/proof</code></span>, <code>.../review</code> &nbsp;<span class="ep"><span class="m post">POST</span><code>/api/participations/{id}/complete</code></span></td><td>partecipante, autore</td></tr>
+  <tr><td>Percorsi (R19)</td><td><span class="ep"><span class="m get">GET</span><code>/api/paths</code></span>, <code>/api/paths/{id}</code> &nbsp;<span class="ep"><span class="m post">POST</span><code>/api/paths</code></span>, <code>/api/paths/{id}/publish</code></td><td>lettura pubblica</td></tr>
+  <tr><td>Vicine (R20)</td><td><span class="ep"><span class="m get">GET</span><code>/api/missions/nearby?lat&amp;lng&amp;radiusKm</code></span></td><td>pubblico</td></tr>
+  <tr><td>Notifiche</td><td><span class="ep"><span class="m get">GET</span><code>/api/notifications/stream</code></span> (SSE), <code>/api/notifications</code> &nbsp;<span class="ep"><span class="m post">POST</span><code>/api/notifications/{id}/read</code></span></td><td>destinatario</td></tr>
+</table>
+<p class="nota">Le operazioni riservate richiedono autenticazione e sono autorizzate dal back-end. Documentazione completa delle API su <code>/api/swagger-ui.html</code> (OpenAPI 3); errori in formato Problem Details (RFC 7807).</p>
+</div>
+
+<div class="blocco">
+<h2>Test End-to-End</h2>
+<ul>
+  <li><b>20 test Playwright</b> indipendenti, eseguiti su uno stack Docker separato con database proprio: <code>e2e/run-isolated.ps1</code> (Windows) o <code>e2e/run-isolated.sh</code> (Linux, macOS).</li>
+  <li>Coprono R01–R06, R19 e R20, con <b>casi negativi</b> (obiettivi segreti mai inviati al browser, login errato, timer che non riparte ricaricando) e di <b>controllo autorizzativo</b> (area admin, partecipazioni altrui, account disabilitato).</li>
+</ul>
+</div>
+
+</body>
+</html>
