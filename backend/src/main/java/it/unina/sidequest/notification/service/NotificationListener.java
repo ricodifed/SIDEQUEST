@@ -13,11 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/**
- * Trasforma gli eventi di dominio in notifiche (R06). Ascolta solo dopo il commit della
- * transazione che li ha generati: se l'operazione fallisce, nessuna notifica parte.
- * Le notifiche si scrivono in una transazione nuova.
- */
+/** Trasforma gli eventi di dominio in notifiche (R06). */
 @Component
 public class NotificationListener {
 

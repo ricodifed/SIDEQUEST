@@ -25,10 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * Catalogo pubblico (R03): accessibile anche senza login. Con la sessione, ogni missione
- * riporta la situazione dell'utente e si puo' filtrare per quelle che puo' accettare.
- */
+/** Catalogo pubblico (R03): accessibile anche senza login. */
 @RestController
 @Validated
 @RequestMapping("/api/missions")

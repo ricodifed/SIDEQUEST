@@ -5,13 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/**
- * Configurazione della sessione (sidequest.security.*), letta da variabili d'ambiente.
- *
- * @param jwtSecret      chiave HMAC-SHA256: almeno 32 byte, mai nel repository per la produzione
- * @param jwtTtlMinutes  durata del token e del cookie
- * @param cookieSecure   flag Secure del cookie: true nel profilo prod (HTTPS)
- */
+/** Configurazione della sessione (sidequest.security.*), letta da variabili d'ambiente. */
 @ConfigurationProperties(prefix = "sidequest.security")
 public record SecurityProperties(String jwtSecret, int jwtTtlMinutes, boolean cookieSecure) {
 

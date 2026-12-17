@@ -8,12 +8,7 @@ interface NicknameAvailability {
   available: boolean;
 }
 
-/**
- * Verifica mentre si scrive che il nickname sia libero (GET /api/auth/nickname-availability).
- * Attende 400 ms di pausa nella digitazione prima di chiamare il server. E' solo un aiuto
- * per l'utente: il server ricontrolla l'unicita' al salvataggio e il database la garantisce.
- * Se il server non risponde non blocca il modulo.
- */
+/** Verifica mentre si scrive che il nickname sia libero (GET /api/auth/nickname-availability). */
 export function nicknameAvailableValidator(http: HttpClient): AsyncValidatorFn {
   return (control: AbstractControl): Observable<ValidationErrors | null> =>
     timer(400).pipe(

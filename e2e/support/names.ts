@@ -1,7 +1,6 @@
 /**
- * Dati realistici per i test: nomi e cognomi italiani e titoli di missioni plausibili,
- * al posto di stringhe casuali. Ogni worker di Playwright parte da un indice diverso,
- * cosi' nella stessa esecuzione i valori non si ripetono.
+ * Dati realistici per i test: nomi e cognomi italiani e titoli di missioni plausibili, al posto di stringhe
+ * casuali.
  */
 const FIRST_NAMES = [
   'Giulia', 'Marco', 'Sara', 'Luca', 'Chiara', 'Andrea', 'Francesca', 'Matteo', 'Martina', 'Davide',

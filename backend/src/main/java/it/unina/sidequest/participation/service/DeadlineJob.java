@@ -10,12 +10,7 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.Instant;
 
-/**
- * Chiude periodicamente le partecipazioni scadute anche se nessuno le apre (R04).
- * Ogni partecipazione si aggiorna nella propria transazione: un conflitto con una
- * richiesta dell'utente (versione ottimistica) salta solo quella, che verra' chiusa
- * alla lettura successiva o al giro dopo.
- */
+/** Chiude periodicamente le partecipazioni scadute anche se nessuno le apre (R04). */
 @Component
 public class DeadlineJob {
 

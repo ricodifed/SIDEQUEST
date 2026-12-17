@@ -38,9 +38,7 @@ import static it.unina.sidequest.support.Fixtures.secret;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Mapping JPA contro lo schema Flyway reale (ddl-auto=validate) e vincoli del database.
- */
+/** Mapping JPA contro lo schema Flyway reale (ddl-auto=validate) e vincoli del database. */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(PostgresTestcontainersConfig.class)

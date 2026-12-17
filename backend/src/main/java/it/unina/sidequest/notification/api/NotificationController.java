@@ -36,10 +36,7 @@ public class NotificationController {
         this.hub = hub;
     }
 
-    /**
-     * Stream Server-Sent Events. Il browser lo apre con {@code new EventSource('/api/notifications/stream')}:
-     * essendo sulla stessa origine, il cookie di sessione viene inviato in automatico.
-     */
+    /** Stream Server-Sent Events. */
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "Notifiche in tempo reale (text/event-stream, eventi 'ready' e 'notification')")
     public SseEmitter stream(@AuthenticationPrincipal SessionUser actor) {

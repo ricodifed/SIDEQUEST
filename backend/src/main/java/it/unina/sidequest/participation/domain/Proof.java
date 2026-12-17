@@ -1,11 +1,6 @@
 package it.unina.sidequest.participation.domain;
 
-/**
- * Prova inviata per un obiettivo: un testo breve, un'immagine gia' salvata, o entrambi.
- *
- * @param text      testo libero o risposta (obbligatorio per gli obiettivi AUTO)
- * @param imageName nome del file salvato dal servizio di upload, mai un percorso fornito dal client
- */
+/** Prova inviata per un obiettivo: un testo breve, un'immagine gia' salvata, o entrambi. */
 public record Proof(String text, String imageName) {
 
     public static final int MAX_TEXT = 1000;

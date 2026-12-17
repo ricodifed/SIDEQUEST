@@ -2,10 +2,7 @@ package it.unina.sidequest.exploration.domain;
 
 import it.unina.sidequest.mission.domain.GeoPoint;
 
-/**
- * Distanze sulla superficie terrestre (R20). Formula dell'emisenoverso (Haversine) su una
- * sfera di raggio medio: errore sotto lo 0,5 %, piu' che sufficiente per "missioni vicine".
- */
+/** Distanze sulla superficie terrestre (R20). */
 public final class GeoDistance {
 
     /** Raggio medio della Terra (IUGG), in km. */
@@ -14,11 +11,7 @@ public final class GeoDistance {
     private GeoDistance() {
     }
 
-    /**
-     * Distanza in km tra due punti espressi in gradi decimali.
-     *
-     * @throws IllegalArgumentException se una coordinata e' fuori dall'intervallo WGS84
-     */
+    /** Distanza in km tra due punti espressi in gradi decimali. */
     public static double haversineKm(double lat1, double lng1, double lat2, double lng2) {
         GeoPoint.requireValid(lat1, lng1);
         GeoPoint.requireValid(lat2, lng2);
@@ -33,10 +26,7 @@ public final class GeoDistance {
     public record BoundingBox(double minLat, double maxLat, double minLng, double maxLng) {
     }
 
-    /**
-     * Rettangolo di lat/lng che contiene tutti i punti entro {@code radiusKm}. Vicino ai poli o
-     * all'antimeridiano la longitudine si allarga all'intero intervallo (il filtro esatto resta Haversine).
-     */
+    /** Rettangolo di lat/lng che contiene tutti i punti entro {@code radiusKm}. */
     public static BoundingBox boundingBox(double lat, double lng, double radiusKm) {
         GeoPoint.requireValid(lat, lng);
         if (radiusKm <= 0) {

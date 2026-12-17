@@ -20,11 +20,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 
-/**
- * Emette e verifica i token di sessione: JWT firmati HMAC-SHA256 con soggetto = id utente
- * e scadenza. Il token non contiene il ruolo: ruolo e abilitazione si rileggono dal
- * database a ogni richiesta, cosi' un cambio fatto dall'admin vale subito.
- */
+/** Emette e verifica i token di sessione: JWT firmati HMAC-SHA256 con soggetto = id utente e scadenza. */
 @Service
 public class JwtService {
 

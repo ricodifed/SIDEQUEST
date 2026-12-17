@@ -34,12 +34,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Aggregato partecipazione: un utente che svolge una missione.
- * Contiene il timer autorevole (accettazione e scadenza fissate dal server una sola volta),
- * i progressi sugli obiettivi e il ciclo di vita descritto in {@link ParticipationStatus}.
- * Ogni cambio di stato passa da {@link #transitionTo}, che rifiuta le transizioni non previste.
- */
+/** Aggregato partecipazione: un utente che svolge una missione. */
 @Entity
 @Table(name = "participations")
 public class Participation extends AbstractAggregateRoot<Participation> {
@@ -90,11 +85,7 @@ public class Participation extends AbstractAggregateRoot<Participation> {
         this.deadline = mission.timeLimit().map(limit -> TimerCalculator.deadline(now, limit)).orElse(null);
     }
 
-    /**
-     * Accetta la missione. Per le missioni segrete qui parte il conto alla rovescia.
-     *
-     * @param previousAttempts stati delle partecipazioni precedenti dello stesso utente alla missione
-     */
+    /** Accetta la missione. */
     public static Participation accept(Mission mission, User participant,
                                        Collection<ParticipationStatus> previousAttempts, Instant now) {
         Objects.requireNonNull(participant, "participant");
@@ -103,15 +94,10 @@ public class Participation extends AbstractAggregateRoot<Participation> {
         return new Participation(mission, participant, now);
     }
 
-    /**
-     * Registra l'evento di accettazione. Si chiama dopo il primo salvataggio, quando
-     * la partecipazione ha un id; il salvataggio successivo lo pubblica.
-     */
+    /** Registra l'evento di accettazione. */
     public void markAccepted() {
         registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.ACCEPTED, this, null));
     }
-
-    // ---- Timer ----------------------------------------------------------------------------
 
     /** Tempo residuo calcolato sull'istante del server; vuoto per le missioni senza timer. */
     public Optional<Duration> remaining(Instant now) {
@@ -128,11 +114,7 @@ public class Participation extends AbstractAggregateRoot<Participation> {
         return deadline != null && TimerCalculator.isExpired(acceptedAt, Duration.between(acceptedAt, deadline), now);
     }
 
-    /**
-     * Applica la scadenza se e' passata. Va chiamato a ogni lettura e dal job schedulato.
-     *
-     * @return {@code true} se lo stato e' cambiato
-     */
+    /** Applica la scadenza se e' passata. */
     public boolean applyDeadline(Instant now) {
         if (!status.acceptsSubmissions() || !isPastDeadline(now)) {
             return false;
@@ -147,8 +129,6 @@ public class Participation extends AbstractAggregateRoot<Participation> {
         }
         return true;
     }
-
-    // ---- Prove ----------------------------------------------------------------------------
 
     /** Invia una prova per un obiettivo. La verifica immediata e' delegata alla strategia del suo tipo. */
     public ObjectiveProgress submitProof(Objective objective, Proof proof, ProofVerifiers verifiers, Instant now) {
@@ -209,8 +189,6 @@ public class Participation extends AbstractAggregateRoot<Participation> {
         return entry;
     }
 
-    // ---- Esiti ----------------------------------------------------------------------------
-
     /** Il partecipante chiude la missione dopo aver completato tutti gli obiettivi obbligatori. */
     public void complete(Instant now) {
         if (isPastDeadline(now)) {
@@ -242,8 +220,6 @@ public class Participation extends AbstractAggregateRoot<Participation> {
             registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.STATUS_CHANGED, this, null));
         }
     }
-
-    // ---- Supporto -------------------------------------------------------------------------
 
     private List<Objective> objectives() {
         return mission.getObjectives();

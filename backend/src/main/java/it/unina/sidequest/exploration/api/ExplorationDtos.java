@@ -18,8 +18,6 @@ public final class ExplorationDtos {
     private ExplorationDtos() {
     }
 
-    // ---- R19 percorsi ---------------------------------------------------------------------
-
     public record PathRequest(
             @NotBlank @Size(min = 3, max = 100) String title,
             @NotBlank @Size(min = 10, max = 500) String summary,
@@ -30,29 +28,18 @@ public final class ExplorationDtos {
                               int stepsCount, Instant publishedAt) {
     }
 
-    /**
-     * Tappa di un percorso: solo dati pubblici della missione (mai gli obiettivi delle segrete).
-     *
-     * @param participationId partecipazione piu' recente di chi guarda alla missione, se esiste
-     */
+    /** Tappa di un percorso: solo dati pubblici della missione (mai gli obiettivi delle segrete). */
     public record PathStepView(int position, Long missionId, String missionTitle, MissionCategory category,
                                MissionMode mode, Integer durationMinutes, String placeName, boolean missionAvailable,
                                StepState state, Long participationId) {
     }
 
-    /**
-     * Dettaglio con il progresso di chi guarda. Per un visitatore anonimo nessuna tappa e' iniziata.
-     *
-     * @param nextStep indice della prossima tappa da svolgere, null se non ce ne sono
-     * @param blocked  una tappa non e' piu' completabile: il percorso non si puo' terminare
-     */
+    /** Dettaglio con il progresso di chi guarda. */
     public record PathDetail(Long id, String title, String summary, String authorNickname, PathStatus status,
                              boolean own, Instant publishedAt, List<PathStepView> steps, int completedSteps,
                              int countableSteps, int percent, Integer nextStep, boolean pathCompleted,
                              boolean blocked) {
     }
-
-    // ---- R20 missioni vicine --------------------------------------------------------------
 
     public record NearbyMission(MissionCard mission, double distanceKm) {
     }

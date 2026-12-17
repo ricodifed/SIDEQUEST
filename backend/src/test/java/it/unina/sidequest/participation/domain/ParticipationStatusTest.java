@@ -14,11 +14,7 @@ import java.util.stream.Stream;
 import static it.unina.sidequest.participation.domain.ParticipationStatus.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * canTransitionTo(from, to): copertura completa della matrice 6x6 degli stati.
- * Ogni coppia appartiene a una delle due classi (transizione ammessa / non ammessa),
- * confrontata con lo statechart di riferimento scritto qui sotto.
- */
+/** canTransitionTo(from, to): copertura completa della matrice 6x6 degli stati. */
 class ParticipationStatusTest {
 
     private static final Map<ParticipationStatus, Set<ParticipationStatus>> STATECHART = Map.of(

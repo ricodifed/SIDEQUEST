@@ -17,10 +17,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Clock;
 
-/**
- * Crea, legge e segna come lette le notifiche (R06). Ogni notifica viene prima salvata e
- * poi, a transazione confermata, inviata in tempo reale alle connessioni SSE del destinatario.
- */
+/** Crea, legge e segna come lette le notifiche (R06). */
 @Service
 public class NotificationService {
 

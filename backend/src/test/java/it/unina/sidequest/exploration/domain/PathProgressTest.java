@@ -11,14 +11,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * evaluate(steps): stato di ogni tappa e progresso complessivo.
- *
- * <p>Ogni tappa e' scritta come prefisso facoltativo + esito: W = missione ritirata,
- * O = missione dell'utente; N = non iniziata, I = in corso, C = completata, F = fallita.
- * Classi coperte: percorso intatto, completamento parziale e totale, tappa in corso, fallita,
- * ritirata (completata prima o no), propria, completamento fuori ordine, nessuna tappa svolgibile.
- */
+/** evaluate(steps): stato di ogni tappa e progresso complessivo. */
 class PathProgressTest {
 
     private static List<StepInput> parse(String spec) {

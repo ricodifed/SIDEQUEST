@@ -10,10 +10,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 
-/**
- * DTO di account e profilo. Le regole di validazione sono le stesse usate dal front-end
- * (vedi frontend/src/app/core/validation.ts).
- */
+/** DTO di account e profilo. */
 public final class UserDtos {
 
     public static final String NICKNAME_PATTERN = "^[A-Za-z0-9_.-]{3,30}$";
@@ -45,12 +42,7 @@ public final class UserDtos {
             @Size(max = 500) String bio) {
     }
 
-    /**
-     * Esito della verifica di un nickname.
-     *
-     * @param valid     rispetta il formato
-     * @param available nessun altro account lo usa (senza distinzione maiuscole/minuscole)
-     */
+    /** Esito della verifica di un nickname. */
     public record NicknameAvailability(String nickname, boolean valid, boolean available) {
     }
 

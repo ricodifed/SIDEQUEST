@@ -21,8 +21,10 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
-    /** Hash di una password qualsiasi: si confronta anche quando l'email non esiste,
-     *  cosi' il tempo di risposta non rivela quali email sono registrate. */
+    /**
+     * Hash di una password qualsiasi: si confronta anche quando l'email non esiste, cosi' il tempo di
+     * risposta non rivela quali email sono registrate.
+     */
     private final String dummyHash;
 
     private final UserRepository users;

@@ -13,8 +13,8 @@ import java.util.EnumSet;
 import java.util.Locale;
 
 /**
- * Filtri del catalogo pubblico (R03) come Specification JPA: si combinano tra loro e
- * diventano un'unica query SQL con paginazione.
+ * Filtri del catalogo pubblico (R03) come Specification JPA: si combinano tra loro e diventano un'unica query
+ * SQL con paginazione.
  */
 final class MissionSpecifications {
 
@@ -46,9 +46,8 @@ final class MissionSpecifications {
     }
 
     /**
-     * Missioni che l'utente puo' accettare adesso, con le stesse regole di
-     * {@code AcceptancePolicy}: non sue, nessun tentativo attivo o completato e,
-     * per le segrete, nessun tentativo precedente.
+     * Missioni che l'utente puo' accettare adesso, con le stesse regole di {@code AcceptancePolicy}: non sue,
+     * nessun tentativo attivo o completato e, per le segrete, nessun tentativo precedente.
      */
     static Specification<Mission> acceptableBy(Long userId) {
         return (root, query, cb) -> {

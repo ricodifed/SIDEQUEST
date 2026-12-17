@@ -5,9 +5,8 @@ import { catchError, throwError } from 'rxjs';
 import { SessionService } from './session.service';
 
 /**
- * Se il server risponde 401 a una chiamata fatta da un utente che credevamo autenticato,
- * la sessione e' scaduta o revocata: si torna anonimi e si porta l'utente al login.
- * Le chiamate di autenticazione gestiscono da sole i propri errori.
+ * Se il server risponde 401 a una chiamata fatta da un utente che credevamo autenticato, la sessione e'
+ * scaduta o revocata: si torna anonimi e si porta l'utente al login.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const session = inject(SessionService);

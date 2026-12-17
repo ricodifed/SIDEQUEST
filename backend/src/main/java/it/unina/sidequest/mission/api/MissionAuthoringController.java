@@ -20,10 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * Gestione delle missioni da parte dell'autore (R02). Tutte le operazioni richiedono
- * autenticazione; l'ownership si controlla nel service.
- */
+/** Gestione delle missioni da parte dell'autore (R02). */
 @RestController
 @Tag(name = "Missioni - autore", description = "Creazione, modifica, pubblicazione e archiviazione")
 public class MissionAuthoringController {

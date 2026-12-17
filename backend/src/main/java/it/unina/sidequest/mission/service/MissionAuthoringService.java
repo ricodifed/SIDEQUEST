@@ -16,10 +16,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Casi d'uso dell'autore (R02). Le regole sul contenuto e sugli stati sono nel dominio
- * ({@link Mission}); qui si caricano i dati e si controlla chi sta agendo.
- */
+/** Casi d'uso dell'autore (R02). */
 @Service
 public class MissionAuthoringService {
 
@@ -59,10 +56,7 @@ public class MissionAuthoringService {
         return view(missions.save(mission));
     }
 
-    /**
-     * L'autore archivia le proprie missioni; un admin puo' archiviare qualsiasi missione.
-     * Restituisce il riepilogo, senza obiettivi: le risposte attese le vede solo l'autore (D18).
-     */
+    /** L'autore archivia le proprie missioni; un admin puo' archiviare qualsiasi missione. */
     @Transactional
     public AuthorMissionSummary archive(SessionUser actor, Long missionId) {
         Mission mission = load(missionId);

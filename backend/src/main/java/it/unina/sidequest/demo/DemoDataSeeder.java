@@ -23,10 +23,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Crea gli account e le missioni dimostrative documentati nel README. Attivo solo con il profilo
- * "demo" ed idempotente: a ogni avvio crea soltanto gli account che mancano, le missioni di Napoli
- * solo se il database non ne contiene ancora, e quelle fuori Napoli se manca il loro titolo.
- * Le password sono credenziali di test pubbliche, non segreti.
+ * Crea gli account e le missioni dimostrative documentati nel README. Attivo solo con il profilo "demo" ed
+ * idempotente: a ogni avvio crea soltanto gli account che mancano, le missioni di Napoli solo se il database
+ * non ne contiene ancora, e quelle fuori Napoli se manca il loro titolo.
  */
 @Component
 @Profile("demo")

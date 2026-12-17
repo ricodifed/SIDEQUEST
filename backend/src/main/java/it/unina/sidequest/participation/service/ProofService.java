@@ -26,13 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Prove, verifica e completamento (R05).
- *
- * <p>Ogni operazione applica prima l'eventuale scadenza in una transazione separata:
- * cosi' lo stato SCADUTA resta salvato anche quando la richiesta viene poi rifiutata
- * (per esempio una prova inviata oltre il tempo).
- */
+/** Prove, verifica e completamento (R05). */
 @Service
 public class ProofService {
 

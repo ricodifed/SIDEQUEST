@@ -14,8 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Ogni errore, anche quelli generati da Spring prima dei controller, risponde con un
- * Problem Details con stato corretto e codice stabile: mai un 500 per un errore del client.
+ * Ogni errore, anche quelli generati da Spring prima dei controller, risponde con un Problem Details con
+ * stato corretto e codice stabile: mai un 500 per un errore del client.
  */
 class ErrorHandlingIntegrationTest extends ApiTestSupport {
 

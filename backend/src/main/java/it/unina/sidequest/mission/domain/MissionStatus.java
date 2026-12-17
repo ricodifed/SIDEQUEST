@@ -3,14 +3,7 @@ package it.unina.sidequest.mission.domain;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Ciclo di vita di una missione.
- * <pre>
- * DRAFT --publish--> PUBLISHED --archive--> ARCHIVED
- *   \______________archive_______________/
- * </pre>
- * Le transizioni ammesse sono dichiarate qui e solo qui.
- */
+/** Ciclo di vita di una missione. */
 public enum MissionStatus {
     DRAFT,
     PUBLISHED,

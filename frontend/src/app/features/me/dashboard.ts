@@ -12,8 +12,8 @@ import { ACTIVE_STATUSES, PARTICIPATION_LABELS, ParticipationSummary } from '../
 import { format } from '../../shared/countdown';
 
 /**
- * Area personale (R06): missioni create e missioni a cui si partecipa con il loro stato,
- * piu' le ultime notifiche, che si aggiornano da sole quando ne arriva una nuova.
+ * Area personale (R06): missioni create e missioni a cui si partecipa con il loro stato, piu' le ultime
+ * notifiche, che si aggiornano da sole quando ne arriva una nuova.
  */
 @Component({
   selector: 'app-dashboard',

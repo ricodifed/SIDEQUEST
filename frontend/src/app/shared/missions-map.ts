@@ -15,13 +15,7 @@ import { MapPoint } from '../core/explore-models';
 import { CATEGORY_LABELS, GeoLocation, MODE_LABELS } from '../core/mission-models';
 import { DEFAULT_CENTER, clickedPoint, osmTileLayer } from './osm';
 
-/**
- * Mappa interattiva delle missioni georeferenziate (R03). I popup si costruiscono con
- * nodi DOM e textContent, mai con HTML concatenato: i titoli sono scritti dagli utenti.
- *
- * Opzionalmente (R20) mostra un punto di riferimento con il cerchio del raggio di ricerca e,
- * con {@code pickable}, emette il punto cliccato (alternativa manuale alla geolocalizzazione).
- */
+/** Mappa interattiva delle missioni georeferenziate (R03). */
 @Component({
   selector: 'app-missions-map',
   host: { class: 'map-frame' },

@@ -54,11 +54,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     List<Long> findDueIdsOfMission(@Param("missionId") Long missionId, @Param("now") Instant now,
                                    @Param("statuses") Collection<ParticipationStatus> statuses);
 
-    /**
-     * Blocca la riga fino alla fine della transazione, per chi sta per modificarla. Le prove stanno in un'altra
-     * tabella: senza blocco due revisioni simultanee non vedrebbero l'una l'esito dell'altra e nessuna delle due
-     * concluderebbe la partecipazione.
-     */
+    /** Blocca la riga fino alla fine della transazione, per chi sta per modificarla. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Participation p where p.id = :id")
     Optional<Participation> findByIdForUpdate(@Param("id") Long id);

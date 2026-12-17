@@ -20,10 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * R04: accettazione e timer autorevole lato server. Il tempo avanza solo con il Clock
- * del server ({@code clock.advance}); nulla di cio' che il client invia lo modifica.
- */
+/** R04: accettazione e timer autorevole lato server. */
 class ParticipationIntegrationTest extends ApiTestSupport {
 
     private static final int DURATION_MINUTES = 30;
@@ -112,8 +109,8 @@ class ParticipationIntegrationTest extends ApiTestSupport {
         long afterOtherDevice = remaining(mvc.perform(get("/api/participations/{id}", id).cookie(otherDevice))
                 .andExpect(jsonPath("$.deadline").value(deadline)).andReturn());
 
-        // Sono passati 10 minuti (piu' i pochi millisecondi reali del test): il tempo residuo
-        // e' al massimo 20 minuti e non risale mai tra una lettura e l'altra.
+        // Sono passati 10 minuti (piu' i pochi millisecondi reali del test): il tempo residuo e' al massimo
+        // 20 minuti e non risale mai tra una lettura e l'altra.
         assertThat(afterForgedHeaders).isBetween(20L * 60 - 5, 20L * 60);
         assertThat(afterReload).isLessThanOrEqualTo(afterForgedHeaders);
         assertThat(afterOtherDevice).isLessThanOrEqualTo(afterReload);

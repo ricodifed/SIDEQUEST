@@ -16,10 +16,7 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
-/**
- * Stato di un obiettivo dentro una partecipazione, con l'ultima prova inviata.
- * Parte dell'aggregato Participation: si modifica solo tramite essa.
- */
+/** Stato di un obiettivo dentro una partecipazione, con l'ultima prova inviata. */
 @Entity
 @Table(name = "objective_progress")
 public class ObjectiveProgress {

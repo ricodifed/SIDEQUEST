@@ -4,14 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Progresso di un utente lungo un percorso (R19) e sblocco delle tappe.
- *
- * <p>Regola di sblocco (default della traccia): una tappa non ancora iniziata e' disponibile se e'
- * la prima o se la tappa precedente e' stata completata con successo. Le tappe che l'utente non
- * puo' svolgere per motivi non suoi (missione ritirata, missione creata da lui stesso) vengono
- * saltate: non bloccano la successiva e non entrano nel conteggio.
- */
+/** Progresso di un utente lungo un percorso (R19) e sblocco delle tappe. */
 public record PathProgress(List<StepState> states, int completed, int countable, Integer nextStep,
                            boolean pathCompleted, boolean blocked) {
 
@@ -39,12 +32,7 @@ public record PathProgress(List<StepState> states, int completed, int countable,
         OWN
     }
 
-    /**
-     * Dati di una tappa.
-     *
-     * @param missionAvailable la missione e' ancora pubblicata
-     * @param ownMission       la missione e' stata creata dall'utente che guarda
-     */
+    /** Dati di una tappa. */
     public record StepInput(boolean missionAvailable, boolean ownMission, Outcome outcome) {
         public StepInput {
             Objects.requireNonNull(outcome, "outcome");

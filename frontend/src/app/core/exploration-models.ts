@@ -1,8 +1,6 @@
 import { MissionCard } from './explore-models';
 import { MissionCategory, MissionMode } from './mission-models';
 
-// ---- R19 percorsi ----------------------------------------------------------------------------
-
 export type PathStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 type StepState = 'COMPLETED' | 'IN_PROGRESS' | 'AVAILABLE' | 'LOCKED' | 'FAILED' | 'WITHDRAWN' | 'OWN';
 
@@ -70,8 +68,6 @@ export interface PathInput {
 
 /** Limiti condivisi con il backend (Path.MIN_STEPS / MAX_STEPS). */
 export const PATH_LIMITS = { minSteps: 2, maxSteps: 10 };
-
-// ---- R20 missioni vicine ---------------------------------------------------------------------
 
 export interface NearbyMission {
   mission: MissionCard;

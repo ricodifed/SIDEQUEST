@@ -12,10 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/**
- * Obiettivo di una missione. Fa parte dell'aggregato Mission: si crea e si sostituisce
- * solo attraverso la missione. La risposta attesa non deve mai finire in un DTO.
- */
+/** Obiettivo di una missione. */
 @Entity
 @Table(name = "objectives")
 public class Objective {
@@ -75,10 +72,7 @@ public class Objective {
     /** Solo per i verificatori lato server. */
     public String getExpectedAnswer() { return expectedAnswer; }
 
-    /**
-     * Uguaglianza per id una volta persistito, per identita' prima. Usa {@code getId()}
-     * e {@code instanceof} cosi' funziona anche con i proxy lazy di Hibernate.
-     */
+    /** Uguaglianza per id una volta persistito, per identita' prima. */
     @Override
     public boolean equals(Object o) {
         if (this == o) {

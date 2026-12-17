@@ -1,13 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
 
-/**
- * Conto alla rovescia di una missione segreta.
- *
- * Il valore di partenza sono i secondi residui calcolati dal server. Il tempo che passa
- * si misura con performance.now(), un orologio monotono: cambiare l'ora del dispositivo
- * non lo sposta. E' solo una visualizzazione: il server decide comunque se una prova e'
- * in tempo, e la pagina si risincronizza con il server a intervalli regolari.
- */
+/** Conto alla rovescia di una missione segreta. */
 @Component({
   selector: 'app-countdown',
   template: `

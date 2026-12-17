@@ -1,8 +1,8 @@
 import { DestroyRef, ErrorHandler, Injectable, inject, signal } from '@angular/core';
 
 /**
- * Stato globale dell'interfaccia: connessione di rete (API navigator.onLine ed eventi
- * online/offline del browser) ed eventuale errore imprevisto da mostrare all'utente.
+ * Stato globale dell'interfaccia: connessione di rete (API navigator.onLine ed eventi online/offline del
+ * browser) ed eventuale errore imprevisto da mostrare all'utente.
  */
 @Injectable({ providedIn: 'root' })
 export class AppStatus {
@@ -22,8 +22,8 @@ export class AppStatus {
 }
 
 /**
- * Errori JavaScript non gestiti: si registrano in console e si avvisa l'utente con un
- * messaggio generico, invece di lasciare l'interfaccia in uno stato incoerente senza spiegazioni.
+ * Errori JavaScript non gestiti: si registrano in console e si avvisa l'utente con un messaggio generico,
+ * invece di lasciare l'interfaccia in uno stato incoerente senza spiegazioni.
  */
 @Injectable()
 export class AppErrorHandler implements ErrorHandler {
@@ -39,8 +39,8 @@ export class AppErrorHandler implements ErrorHandler {
 }
 
 /**
- * Dopo un aggiornamento dell'app, una scheda rimasta aperta puo' chiedere file JavaScript
- * che non esistono piu' (i nomi contengono un hash). In quel caso si ricarica la pagina.
+ * Dopo un aggiornamento dell'app, una scheda rimasta aperta puo' chiedere file JavaScript che non esistono
+ * piu' (i nomi contengono un hash).
  */
 export function isStaleChunkError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);

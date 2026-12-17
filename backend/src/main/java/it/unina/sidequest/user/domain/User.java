@@ -14,11 +14,7 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
 
-/**
- * Account della piattaforma. Il costruttore e i metodi di modifica fanno rispettare
- * gli invarianti (email normalizzata, nickname non vuoto, hash sempre presente):
- * nessun altro strato deve scrivere i campi direttamente.
- */
+/** Account della piattaforma. */
 @Entity
 @Table(name = "users")
 public class User {

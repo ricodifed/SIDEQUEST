@@ -7,10 +7,7 @@ import it.unina.sidequest.participation.domain.ProgressStatus;
 
 import java.util.Locale;
 
-/**
- * Verifica AUTO (assunzione D5): confronto testuale che ignora maiuscole/minuscole e
- * spazi iniziali e finali. Nessuna somiglianza approssimata.
- */
+/** Verifica AUTO (assunzione D5): confronto testuale che ignora maiuscole/minuscole e spazi iniziali e finali. */
 public class AutoTextVerifier implements ProofVerifier {
 
     @Override

@@ -24,11 +24,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Traduce le eccezioni in risposte Problem Details coerenti. Ogni risposta ha un campo
- * {@code code} stabile che il front-end usa per scegliere il messaggio; per gli errori
- * di validazione c'e' anche {@code errors} (campo -> messaggio).
- */
+/** Traduce le eccezioni in risposte Problem Details coerenti. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -114,9 +110,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Ultima rete: le eccezioni standard di Spring MVC (Content-Type non supportato, parametro
-     * o parte multipart mancante, validazione dei parametri...) portano gia' il proprio stato
-     * HTTP e lo si rispetta; tutto il resto e' un errore interno, registrato nel log.
+     * Ultima rete: le eccezioni standard di Spring MVC (Content-Type non supportato, parametro o parte
+     * multipart mancante, validazione dei parametri...) portano gia' il proprio stato HTTP e lo si rispetta;
+     * tutto il resto e' un errore interno, registrato nel log.
      */
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception e) {

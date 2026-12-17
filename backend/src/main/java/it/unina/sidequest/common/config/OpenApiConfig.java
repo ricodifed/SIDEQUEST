@@ -12,11 +12,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-/**
- * Documentazione OpenAPI 3 generata da springdoc (Swagger UI su /api/swagger-ui.html).
- * La sessione e' un cookie HttpOnly: dalla Swagger UI basta eseguire prima POST /api/auth/login,
- * il browser allega il cookie alle chiamate successive.
- */
+/** Documentazione OpenAPI 3 generata da springdoc (Swagger UI su /api/swagger-ui.html). */
 @Configuration
 public class OpenApiConfig {
 

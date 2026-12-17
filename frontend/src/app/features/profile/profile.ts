@@ -9,11 +9,7 @@ import { nicknameAvailableValidator } from '../../core/nickname-validator';
 import { SessionService } from '../../core/session.service';
 import { NICKNAME_HINT, NICKNAME_PATTERN, errorMessage } from '../../core/validation';
 
-/**
- * Profilo (R01): nickname e dati personali modificabili. Il nickname e' unico: lo si verifica
- * mentre si scrive e il server lo ricontrolla al salvataggio. L'email identifica l'account e non
- * si modifica.
- */
+/** Profilo (R01): nickname e dati personali modificabili. */
 @Component({
   selector: 'app-profile',
   imports: [ReactiveFormsModule],

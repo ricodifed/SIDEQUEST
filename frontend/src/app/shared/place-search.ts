@@ -11,10 +11,7 @@ export interface FoundPlace {
   longitude: number;
 }
 
-/**
- * Cerca l'indirizzo scritto nel campo "Nome del luogo" e lo mette sulla mappa. Si cerca solo quando l'utente lo
- * chiede (pulsante o Invio), mai mentre scrive: lo richiede la policy d'uso di Nominatim.
- */
+/** Cerca l'indirizzo scritto nel campo "Nome del luogo" e lo mette sulla mappa. */
 @Component({
   selector: 'app-place-search',
   template: `

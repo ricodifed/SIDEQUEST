@@ -1,8 +1,8 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 /**
- * Regole di validazione condivise con il backend (UserDtos.java): il client controlla
- * per dare feedback immediato, il server ricontrolla sempre.
+ * Regole di validazione condivise con il backend (UserDtos.java): il client controlla per dare feedback
+ * immediato, il server ricontrolla sempre.
  */
 export const NICKNAME_PATTERN = /^[A-Za-z0-9_.-]{3,30}$/;
 export const NICKNAME_HINT = '3-30 caratteri: lettere, numeri, punto, trattino o underscore';

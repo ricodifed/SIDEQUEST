@@ -21,10 +21,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * DTO per l'autore di una missione (R02). Sono gli unici che contengono gli obiettivi
- * completi di risposta attesa: si restituiscono solo all'autore, mai in liste pubbliche.
- */
+/** DTO per l'autore di una missione (R02). */
 public final class MissionAuthoringDtos {
 
     private MissionAuthoringDtos() {
@@ -55,8 +52,8 @@ public final class MissionAuthoringDtos {
     }
 
     /**
-     * Le regole che incrociano piu' campi (durata solo per le segrete, risposta solo per AUTO,
-     * almeno un obiettivo obbligatorio) le applica {@link MissionContent}: un errore diventa 400.
+     * Le regole che incrociano piu' campi (durata solo per le segrete, risposta solo per AUTO, almeno un
+     * obiettivo obbligatorio) le applica {@link MissionContent}: un errore diventa 400.
      */
     public record MissionRequest(
             @NotBlank @Size(min = 3, max = 100) String title,
@@ -84,11 +81,7 @@ public final class MissionAuthoringDtos {
         }
     }
 
-    /**
-     * Vista completa per l'autore.
-     *
-     * @param editable falso se qualcuno ha gia' accettato la missione o se e' archiviata
-     */
+    /** Vista completa per l'autore. */
     public record AuthorMissionView(Long id, String title, String summary, MissionCategory category,
                                     MissionMode mode, Integer durationMinutes, LocationDto location,
                                     String placeName, String conditions, MissionStatus status,

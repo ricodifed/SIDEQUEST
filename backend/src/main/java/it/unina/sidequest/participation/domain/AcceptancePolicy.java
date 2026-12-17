@@ -6,10 +6,7 @@ import it.unina.sidequest.mission.domain.Mission;
 import java.util.Collection;
 import java.util.Objects;
 
-/**
- * Chi puo' accettare una missione (assunzioni D2, D3, D9). Le regole sono controllate
- * in quest'ordine e la prima violata decide l'errore.
- */
+/** Chi puo' accettare una missione (assunzioni D2, D3, D9). */
 public final class AcceptancePolicy {
 
     public static final String MISSION_NOT_AVAILABLE = "MISSION_NOT_AVAILABLE";
@@ -21,10 +18,6 @@ public final class AcceptancePolicy {
     private AcceptancePolicy() {
     }
 
-    /**
-     * @param previousAttempts stati delle partecipazioni precedenti dello stesso utente alla stessa missione
-     * @throws DomainRuleException con uno dei codici pubblici di questa classe
-     */
     public static void check(Mission mission, Long userId, Collection<ParticipationStatus> previousAttempts) {
         Objects.requireNonNull(mission, "mission");
         Objects.requireNonNull(userId, "userId");

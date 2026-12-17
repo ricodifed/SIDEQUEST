@@ -10,12 +10,7 @@ import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Chiude una partecipazione scaduta, in un solo punto per letture, prove e job schedulato.
- * Usa una transazione propria, cosi' l'esito resta salvato anche se la richiesta viene poi rifiutata,
- * e blocca la riga: se piu' richieste arrivano insieme allo scadere del tempo, la prima chiude e le
- * altre trovano la partecipazione gia' chiusa, senza errori di concorrenza.
- */
+/** Chiude una partecipazione scaduta, in un solo punto per letture, prove e job schedulato. */
 @Component
 public class ParticipationDeadlines {
 

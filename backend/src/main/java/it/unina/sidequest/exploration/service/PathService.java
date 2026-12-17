@@ -36,10 +36,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Casi d'uso dei percorsi (R19). Il progresso non e' salvato: si calcola dalle partecipazioni
- * dell'utente, cosi' resta sempre coerente con gli esiti delle missioni (nessuna doppia fonte).
- */
+/** Casi d'uso dei percorsi (R19). */
 @Service
 public class PathService {
 
@@ -114,8 +111,6 @@ public class PathService {
         return detail(path, viewer);
     }
 
-    // ---- supporto -----------------------------------------------------------------------------
-
     private PathDetail detail(Path path, SessionUser viewer) {
         List<Mission> stepMissions = path.getSteps().stream().map(PathStep::getMission).toList();
         Map<Long, List<Participation>> attempts = viewer == null ? Map.of()
@@ -145,9 +140,9 @@ public class PathService {
     }
 
     /**
-     * Esito dell'utente su una missione: completata se almeno un tentativo lo e'; in corso se ne ha
-     * uno attivo; fallita se la missione e' segreta e l'ha gia' tentata senza successo (D9: non si
-     * riprova); altrimenti non iniziata (anche dopo un abbandono di una missione ordinaria).
+     * Esito dell'utente su una missione: completata se almeno un tentativo lo e'; in corso se ne ha uno
+     * attivo; fallita se la missione e' segreta e l'ha gia' tentata senza successo (D9: non si riprova);
+     * altrimenti non iniziata (anche dopo un abbandono di una missione ordinaria).
      */
     static Outcome outcomeOf(Mission mission, List<Participation> attempts) {
         if (attempts.stream().anyMatch(p -> p.getStatus() == ParticipationStatus.COMPLETED)) {

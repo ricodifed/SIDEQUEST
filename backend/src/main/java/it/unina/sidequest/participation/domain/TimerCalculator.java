@@ -4,11 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * Calcoli del timer delle missioni segrete. Funzioni pure: tutti gli istanti vengono
- * dal Clock del server, mai dal client, quindi ricaricare la pagina, cambiare dispositivo
- * o spostare l'orologio locale non cambia il risultato.
- */
+/** Calcoli del timer delle missioni segrete. */
 public final class TimerCalculator {
 
     private TimerCalculator() {
@@ -19,11 +15,7 @@ public final class TimerCalculator {
         return acceptedAt.plus(limit);
     }
 
-    /**
-     * Tempo che resta, sempre compreso tra zero e {@code limit}.
-     *
-     * @throws IllegalArgumentException se {@code now} precede l'accettazione o il limite non e' positivo
-     */
+    /** Tempo che resta, sempre compreso tra zero e {@code limit}. */
     public static Duration remaining(Instant acceptedAt, Duration limit, Instant now) {
         requireValid(acceptedAt, limit);
         Objects.requireNonNull(now, "now");

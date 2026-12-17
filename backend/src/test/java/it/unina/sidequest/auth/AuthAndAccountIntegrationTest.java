@@ -19,20 +19,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * R01 end-to-end lato API: sessione via cookie, profilo, ruoli e controlli autorizzativi.
- * Ogni test che modifica dati usa un account appena registrato, cosi' i test sono indipendenti.
- */
+/** R01 end-to-end lato API: sessione via cookie, profilo, ruoli e controlli autorizzativi. */
 class AuthAndAccountIntegrationTest extends ApiTestSupport {
 
-
-    // ---- helper ----------------------------------------------------------------------------
 
     private Cookie admin() throws Exception {
         return demoAdmin();
     }
-
-    // ---- sessione --------------------------------------------------------------------------
 
     @Test
     void registrationOpensAnHttpOnlyStrictSessionCookie() throws Exception {
@@ -98,8 +91,6 @@ class AuthAndAccountIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.authenticated").value(false));
     }
 
-    // ---- validazione e conflitti -----------------------------------------------------------
-
     @Test
     void invalidRegistrationReturnsFieldErrors() throws Exception {
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
@@ -122,8 +113,6 @@ class AuthAndAccountIntegrationTest extends ApiTestSupport {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("EMAIL_TAKEN"));
     }
-
-    // ---- profilo ---------------------------------------------------------------------------
 
     @Test
     void profileUpdateKeepsTheNicknameUnique() throws Exception {
@@ -167,8 +156,6 @@ class AuthAndAccountIntegrationTest extends ApiTestSupport {
                         .param("nickname", other.nickname()))
                 .andExpect(jsonPath("$.available").value(false));
     }
-
-    // ---- autorizzazione e amministrazione ---------------------------------------------------
 
     @Test
     void anonymousGets401AndPlainUserGets403OnAdminApi() throws Exception {

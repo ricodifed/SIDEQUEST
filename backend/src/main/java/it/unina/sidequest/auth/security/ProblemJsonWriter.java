@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 
 /**
- * Risposte 401 e 403 generate dal filtro di sicurezza (prima dei controller), nello
- * stesso formato Problem Details del resto delle API.
+ * Risposte 401 e 403 generate dal filtro di sicurezza (prima dei controller), nello stesso formato Problem
+ * Details del resto delle API.
  */
 @Component
 public class ProblemJsonWriter {

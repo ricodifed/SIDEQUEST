@@ -22,10 +22,7 @@ function baseURL(): string {
   return process.env.E2E_BASE_URL ?? 'http://localhost:8081';
 }
 
-/**
- * Registra un utente nuovo con nome e cognome realistici (gia' loggato nel suo contesto).
- * Se il nickname esiste gia' (database non vuoto) passa alla persona successiva.
- */
+/** Registra un utente nuovo con nome e cognome realistici (gia' loggato nel suo contesto). */
 export async function registerUser(): Promise<TestUser> {
   const api = await request.newContext({ baseURL: baseURL() });
   for (let attempt = 0; attempt < 50; attempt++) {
