@@ -1087,31 +1087,124 @@ Lettura del diagramma:
 \item Da ACCEPTED non si va mai direttamente a COMPLETED: serve almeno una prova, che porta prima in IN\_PROGRESS. Nessuna transizione esce da COMPLETED, ABANDONED o EXPIRED.
 \end{itemize}
 
-\subsection{Scelte di software design}
+\subsection{Scelte di software design}\label{sec:scelte-design}
 
-La tabella riassume le soluzioni adottate per favorire modularità, estensibilità e riutilizzo, indicando dove sono applicate nel codice.
+Questa sezione descrive i pattern e le scelte di design adottati per favorire modularità, estensibilità e riutilizzo del codice. Per ognuno si indicano dove è applicato, un estratto del codice e i vantaggi ottenuti.
 
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|L{3.3cm}|L{5.15cm}|L{5.15cm}|}
-\hline
-\textbf{Soluzione} & \textbf{Dove} & \textbf{Effetto}\\ \hline
-\endfirsthead
-\hline\textbf{Soluzione} & \textbf{Dove} & \textbf{Effetto}\\ \hline
-\endhead
-Livelli dentro moduli per funzionalità & Ogni modulo ha \code{api}, \code{service}, \code{domain} e \code{repository}; i controller chiamano solo i service & Modularità: il dominio non conosce HTTP né Spring ed è verificato da 212 test di unità che non avviano Spring.\\ \hline
-Aggregati del dominio & \code{Mission}, \codebr{Participation}, \code{Path} & Le transizioni di stato passano solo dai metodi dell'aggregato, che controllano le regole.\\ \hline
-Strategy & \codebr{ProofVerifier} con \codebr{AutoTextVerifier} e \codebr{ReviewVerifier}, scelti da \codebr{ProofVerifiers} & Estensibilità: un nuovo tipo di verifica è una nuova classe, senza modificare \codebr{Participation} (aperto/chiuso).\\ \hline
-Inversione delle dipendenze & Interfaccia \codebr{MissionUsage} di \code{mission}, implementata in \codebr{participation} & \code{mission} non dipende da \codebr{participation}: le dipendenze restano in un solo verso.\\ \hline
-Eventi di dominio (Observer) & \codebr{MissionEvent} e \codebr{ParticipationEvent}, ascoltati da \codebr{NotificationListener} dopo il commit & Il nucleo non conosce le notifiche; un'operazione annullata non genera notifiche.\\ \hline
-Funzioni pure & \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{ScoreCalculator}, \code{GeoDistance} & Regole delicate verificabili con tabelle di casi e riusate da dominio e service.\\ \hline
-Dependency Injection & Collaboratori passati dal costruttore; \code{Clock} iniettato & Le scadenze si verificano nei test spostando l'orologio, senza attese reali.\\ \hline
-DTO come confine & Record nelle cartelle \code{api} di ogni modulo & Nessuna entità esce dalle API: risposte attese e obiettivi segreti non compaiono mai per errore.\\ \hline
-Gestione centralizzata degli errori & \codebr{GlobalExceptionHandler}, \code{ApiException}, \codebr{DomainRuleException} & Tutti i moduli restituiscono errori nello stesso formato, con un codice stabile.\\ \hline
-Estensione senza modifiche & Modulo \code{exploration}: tabelle proprie, rotte pubbliche tramite \codebr{PublicEndpoints} & Il modulo di esplorazione avanzata è stato aggiunto senza modificare le classi del nucleo.\\ \hline
-Riutilizzo & Package \code{common} (\code{ImageStorage}, \code{PageResponse}), \emph{Specification} del catalogo, componenti \code{shared} del front-end & Le soluzioni comuni sono scritte una volta e usate da più moduli o pagine.\\ \hline
-\end{longtable}
-\end{center}
+\subsubsection{Pattern architetturali}
+
+\paragraph{Architettura a livelli dentro moduli funzionali.}
+Il back-end è diviso in moduli per area funzionale (\code{mission}, \codebr{participation}, \code{explore}, \codebr{notification}, \codebr{exploration}, \ldots) e ogni modulo ha gli stessi quattro livelli: \code{api} (controller e DTO), \code{service} (un metodo per caso d'uso), \code{domain} (entità e regole) e \code{repository} (accesso ai dati). Ogni livello chiama solo quello sottostante: i controller non contengono logica e le classi del dominio non conoscono HTTP.
+
+\emph{Vantaggi:}
+\begin{itemize}
+\item una modifica resta di solito dentro un solo modulo e un solo livello;
+\item le regole di dominio si verificano con test di unità veloci, senza avviare Spring;
+\item il codice di un requisito si trova subito, perché il package porta il nome dell'area funzionale.
+\end{itemize}
+
+\paragraph{Repository.}
+L'accesso al database è incapsulato in interfacce che estendono \code{JpaRepository} di Spring Data: i service chiedono gli oggetti di dominio senza scrivere SQL né gestire connessioni. Dove serve, il repository dichiara anche il blocco di riga necessario per gestire richieste concorrenti:
+
+\begin{lstlisting}[language=Java]
+public interface ParticipationRepository extends JpaRepository<Participation, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Participation p where p.id = :id")
+    Optional<Participation> findByIdForUpdate(@Param("id") Long id);
+}
+\end{lstlisting}
+
+\emph{Vantaggi:}
+\begin{itemize}
+\item la logica applicativa è separata dai dettagli della persistenza;
+\item le query sono dichiarate in un solo punto e riusate da più service;
+\item i vincoli di concorrenza (blocchi, indici unici) restano vicini ai dati che proteggono.
+\end{itemize}
+
+\paragraph{Dependency Injection.}
+Ogni classe riceve i collaboratori dal costruttore e non li crea da sé; è Spring a costruire e collegare gli oggetti. Anche l'orologio è una dipendenza iniettata: nessuna classe legge direttamente l'ora di sistema.
+
+\begin{lstlisting}[language=Java]
+public ParticipationService(ParticipationRepository participations, MissionRepository missions,
+                            UserRepository users, ParticipationAccess access,
+                            ParticipationDeadlines deadlines, TransactionTemplate tx, Clock clock) { ... }
+\end{lstlisting}
+
+\emph{Vantaggi:}
+\begin{itemize}
+\item le dipendenze di ogni classe sono esplicite nel costruttore;
+\item nei test si sostituisce un collaboratore senza modificare la classe: con un \codebr{MutableClock} le scadenze si verificano spostando l'orologio, senza attese reali;
+\item i collaboratori sono campi \code{final}, quindi gli oggetti sono pronti all'uso appena creati.
+\end{itemize}
+
+\subsubsection{Pattern di design}
+
+\paragraph{Strategy: verifica delle prove.}
+Un obiettivo può essere verificato in automatico (confronto con la risposta attesa) oppure manualmente dall'autore. Ogni modalità è una strategia che implementa l'interfaccia \codebr{ProofVerifier}; il registro \codebr{ProofVerifiers} sceglie quella del tipo richiesto e all'avvio controlla che ogni tipo ne abbia esattamente una.
+
+\begin{lstlisting}[language=Java]
+public interface ProofVerifier {
+    VerificationType supports();
+    ProgressStatus verify(Objective objective, Proof proof);
+}
+
+// in Participation.submitProof(...)
+ProgressStatus outcome = verifiers.forType(objective.getVerificationType()).verify(objective, proof);
+\end{lstlisting}
+
+\emph{Vantaggi:}
+\begin{itemize}
+\item un nuovo tipo di verifica (per esempio il controllo della posizione di una foto) è una nuova classe, senza modificare \codebr{Participation} (principio aperto/chiuso);
+\item ogni strategia è piccola e si testa da sola (\codebr{AutoTextVerifier}, \codebr{ReviewVerifier}).
+\end{itemize}
+
+\paragraph{Observer: eventi di dominio e notifiche.}
+Quando cambia lo stato di una partecipazione o di una missione, l'aggregato registra un evento (\codebr{ParticipationEvent}, \codebr{MissionEvent}) che Spring pubblica al salvataggio. Il \codebr{NotificationListener} li ascolta e crea le notifiche, solo dopo il commit della transazione.
+
+\begin{lstlisting}[language=Java]
+// nel dominio, alla fine di una transizione di stato
+registerEvent(ParticipationEvent.of(ParticipationEvent.Kind.ACCEPTED, this, null));
+
+// nel modulo notification
+@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+public void on(ParticipationEvent e) { ... }
+\end{lstlisting}
+
+\emph{Vantaggi:}
+\begin{itemize}
+\item il dominio non conosce le notifiche: si possono aggiungere altri ascoltatori (per esempio badge o classifiche) senza toccarlo;
+\item un'operazione annullata non genera notifiche, perché l'evento si consegna solo dopo il commit.
+\end{itemize}
+
+\paragraph{Specification: filtri del catalogo.}
+Ogni filtro del catalogo (parola chiave, categoria, ``solo quelle che posso accettare'') è una \code{Specification} JPA. I filtri si combinano con \code{and} e diventano un'unica query SQL paginata; un filtro non impostato restituisce \code{null} e viene ignorato.
+
+\begin{lstlisting}[language=Java]
+Specification<Mission> spec = Specification.where(MissionSpecifications.published())
+        .and(MissionSpecifications.matches(filters.text()))
+        .and(MissionSpecifications.inCategory(filters.category()));
+if (filters.onlyAvailable() && viewer != null) {
+    spec = spec.and(MissionSpecifications.acceptableBy(viewer.id()));
+}
+\end{lstlisting}
+
+\emph{Vantaggi:}
+\begin{itemize}
+\item aggiungere un filtro vuol dire scrivere un nuovo metodo, senza riscrivere le query esistenti;
+\item lo stesso meccanismo è riusato dalla vista a mappa del catalogo e dalla ricerca delle missioni vicine (R20), che aggiunge solo il proprio filtro geografico.
+\end{itemize}
+
+\subsubsection{Altre scelte per modularità, estensibilità e riutilizzo}
+
+\begin{itemize}
+\item \textbf{Inversione delle dipendenze tra moduli.} Il modulo \code{mission} deve sapere se una missione ha partecipanti, ma non può dipendere da \codebr{participation}, che dipende già da lui. Per questo definisce l'interfaccia \codebr{MissionUsage}, implementata nel modulo \codebr{participation}: le dipendenze tra moduli restano in un solo verso.
+\item \textbf{DTO come confine delle API.} Le API restituiscono \emph{record} costruiti apposta e mai le entità: le risposte attese e gli obiettivi delle missioni segrete non possono uscire per errore, e il modello interno può cambiare senza cambiare il contratto delle API.
+\item \textbf{Gestione centralizzata degli errori.} \codebr{GlobalExceptionHandler} traduce eccezioni applicative (\code{ApiException}) e di dominio (\codebr{DomainRuleException}) in risposte \emph{Problem Details} con un codice stabile, uguali per tutti i moduli.
+\item \textbf{Regole come funzioni pure.} \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{ScoreCalculator} e \code{GeoDistance} non hanno stato né dipendenze: sono riusate da dominio e service e verificate con tabelle di casi (Sezione~\ref{sec:unit}).
+\item \textbf{Estensione senza modifiche.} Il modulo di esplorazione avanzata (R19--R20) è stato aggiunto con tabelle proprie e senza modificare le classi del nucleo, usando i punti di estensione già presenti: le \code{Specification} del catalogo e l'interfaccia \codebr{PublicEndpoints}, con cui ogni modulo dichiara le proprie rotte pubbliche.
+\item \textbf{Riutilizzo nel front-end.} I servizi di \code{core} (sessione, notifiche, conferme) sono iniettati nelle pagine; i componenti di \code{shared} (mappa, ricerca del luogo, conto alla rovescia, finestra di conferma) sono scritti una volta e usati da più pagine.
+\end{itemize}
 
 \newpage
 % =====================================================================
@@ -1127,9 +1220,8 @@ Il flusso di lavoro usa un ramo principale stabile e un ramo breve per ogni atti
 \item \textbf{\code{main}}: contiene solo lavoro completato e verificato; in qualunque momento si può avviare e consegnare;
 \item \textbf{rami \code{feat/\ldots}}: una nuova funzionalità ciascuno (per esempio \code{feat/\allowbreak ricerca-indirizzo});
 \item \textbf{rami \code{fix/\ldots}}: correzioni emerse dalle revisioni complete dell'applicazione;
-\item \textbf{rami \code{refactor/\ldots}, \code{docs/\ldots}, \code{chore/\ldots}}: riorganizzazione del codice, documentazione e manutenzione del progetto.
 \end{itemize}
-Ogni ramo viene unito in \code{main} con un merge esplicito (\code{--no-ff}) solo quando tutte le suite di test sono verdi. I messaggi seguono la convenzione \emph{Conventional Commits} (\code{feat}, \code{fix}, \code{docs}, \code{refactor}, \code{test}, \code{chore}), seguita da una descrizione breve.
+Ogni ramo viene unito in \code{main} con un merge esplicito (\code{--no-ff}) solo quando tutte le suite di test sono verdi. I messaggi seguono la convenzione \emph{Conventional Commits}: un tipo (per esempio \code{feat} o \code{fix}) seguito da una descrizione breve.
 
 Questo workflow garantisce:
 \begin{itemize}
@@ -1149,127 +1241,68 @@ Questo workflow garantisce:
 \small\renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
-\textbf{Dato} & \textbf{Valore (ramo \code{main}, al 14 dicembre 2026)}\\ \hline
-Commit & 121, dall'8 al 14 dicembre 2026 (in media 17 al giorno)\\ \hline
+\textbf{Dato} & \textbf{Valore (ramo \code{main}, al 16 dicembre 2026)}\\ \hline
+Commit & 123, dall'8 al 16 dicembre 2026\\ \hline
 Contributori & 1\\ \hline
-Rami di attività uniti in \code{main} & 20: 7 \code{feat}, 8 \code{fix}, 3 \code{docs}, 1 \code{refactor}, 1 \code{chore}\\ \hline
+Rami di attività uniti in \code{main} & 21\\ \hline
 Pull request & nessuna (un solo sviluppatore)\\ \hline
 \end{tabularx}
 \end{center}
 
 \begin{figure}[H]
   \centering
-  \makebox[\textwidth][c]{\includegraphics[width=15cm]{diagrammi/git-stats.pdf}}
-  \caption{Commit per giorno e per tipo nel repository di SideQuest}
+  \includegraphics[width=10cm]{diagrammi/git-stats.pdf}
+  \caption{Commit per giorno nel repository di SideQuest}
 \end{figure}
 
-I primi due giorni (73 commit) raccolgono scheletro, nucleo funzionale ed esplorazione avanzata; poi prevalgono le correzioni delle revisioni (\code{fix}) e la documentazione (\code{docs}).
+I primi due giorni (73 commit) raccolgono scheletro, nucleo funzionale ed esplorazione avanzata; nei giorni successivi i commit sono meno numerosi e riguardano soprattutto correzioni, funzioni aggiuntive e documentazione.
 
 \newpage
 % =====================================================================
 \section{Qualità del codice e analisi statica}\label{sec:sonar}
 % =====================================================================
 
-Per controllare la qualità del back-end è stato usato SonarQube Community Build 26.12, eseguito in locale come servizio Docker, con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto dall'esecuzione di tutti i test di unità e di integrazione (287 test, su un database PostgreSQL reale). L'analisi è stata ripetuta dopo ogni fase importante dello sviluppo.
+La qualità del back-end è stata controllata con SonarQube Community Build 26.12, eseguito in locale come servizio Docker con il profilo di regole predefinito ``Sonar way'' per Java. La copertura arriva dal report JaCoCo prodotto dall'esecuzione di tutti i test di unità e di integrazione. L'analisi è stata ripetuta dopo ogni fase importante dello sviluppo; la tabella riporta i risultati dell'ultima.
 
-\subsection{Metriche di qualità complessive}
+\subsection{Report di qualità}
 
 \begin{center}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
-\textbf{Metrica} & \textbf{Valore (14 dicembre 2026)}\\ \hline
+\textbf{Metrica} & \textbf{Valore}\\ \hline
 Quality gate & superato\\ \hline
 Bug / Vulnerabilità / Security hotspot & 0 / 0 / 0\\ \hline
 Code smell & 0\\ \hline
 Rating di sicurezza, affidabilità e manutenibilità & A / A / A\\ \hline
-Copertura complessiva & 92,3\,\% (righe 95,2\,\%, rami 83,9\,\%)\\ \hline
-Duplicazioni & 0,9\,\% (60 righe in 4 blocchi, 2 file)\\ \hline
+Copertura & 92,3\,\% (righe 95,2\,\%, rami 83,9\,\%)\\ \hline
+Duplicazioni & 0,9\,\%\\ \hline
 Righe di codice & 5.052\\ \hline
-Classi / metodi & 147 / 494\\ \hline
-Complessità cognitiva totale & 301\\ \hline
 \end{tabularx}
 \end{center}
 
-\paragraph{Security (sicurezza).} Rating \textbf{A}, con 0 vulnerabilità e 0 security hotspot aperti. Le segnalazioni delle prime analisi sono state corrette o valutate e motivate (sezioni~\ref{sec:sonar-criticita} e \ref{sec:sonar-hotspot}).
+\subsection{Principali criticità rilevate}
 
-\paragraph{Reliability (affidabilità).} Rating \textbf{A}, con 0 bug aperti. L'unico bug segnalato, un \emph{record} che confrontava un array per riferimento, è stato corretto.
-
-\paragraph{Maintainability (manutenibilità).} Rating \textbf{A}, con 0 code smell. Nessun metodo supera la soglia di complessità cognitiva: le regole di dominio più articolate, come la scadenza di una partecipazione e le regole di accettazione, sono suddivise in metodi brevi e coperte da test parametrizzati.
-
-\paragraph{Copertura.} I rami non coperti (16,1\,\%) sono soprattutto controlli difensivi, come argomenti nulli ed errori di lettura o scrittura delle immagini sul disco, e alcune varianti dei testi delle notifiche.
-
-\subsection{Andamento delle issue e delle metriche}
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|c|c|c|c|}
-\hline
- & \textbf{Analisi} & \textbf{Issue aperte} & \textbf{Righe} & \textbf{Copertura} & \textbf{Duplicazioni}\\ \hline
-A & Nucleo funzionale, prima analisi (9 dicembre) & 7 & 3.871 & -- & 0,0\,\%\\ \hline
-B & Nucleo dopo le correzioni (9 dicembre) & 0 & 3.871 & 91,2\,\% & 0,0\,\%\\ \hline
-C & Dopo l'esplorazione avanzata (9 dicembre) & 0 & 4.649 & 91,8\,\% & 1,0\,\%\\ \hline
-D & Revisioni e funzioni aggiuntive (13 dicembre) & 0 & 4.964 & 92,2\,\% & 0,9\,\%\\ \hline
-E & Versione finale (14 dicembre) & 0 & 5.052 & 92,3\,\% & 0,9\,\%\\ \hline
-\end{tabularx}
-\end{center}
-
-\begin{figure}[H]
-  \centering
-  \makebox[\textwidth][c]{\includegraphics[width=15cm]{diagrammi/sonar-trend.pdf}}
-  \caption{Issue aperte, righe di codice e duplicazioni nelle analisi A--E}
-\end{figure}
-
-Dopo le correzioni della prima analisi il numero di issue è rimasto a zero, mentre il codice è cresciuto da circa 3.900 a oltre 5.000 righe. La copertura è salita leggermente a ogni fase, perché ogni nuova funzionalità è arrivata insieme ai suoi test. Le duplicazioni sono comparse con il modulo di esplorazione avanzata e sono rimaste sotto l'1\,\%.
-
-\subsection{Criticità rilevate e correzioni}\label{sec:sonar-criticita}
-
-La prima analisi aveva già superato il quality gate, ma con rating bassi per sicurezza (E) e affidabilità (C): 7 issue, di cui 2 blocker, 1 critical e 4 major.
+La prima analisi aveva segnalato 7 issue (2 blocker, 1 critical e 4 major), con rating E per la sicurezza e C per l'affidabilità. Sono state tutte corrette o motivate:
 \begin{itemize}
-\item \textbf{Password nel codice (2 blocker, 1 major).} Nel login, l'hash fittizio usato per rendere uguali i tempi di risposta derivava da una stringa fissa: ora deriva da un valore casuale generato all'avvio. La password degli account dimostrativi è diventata una proprietà di configurazione.
+\item \textbf{Password nel codice (2 blocker, 1 major).} L'hash fittizio usato nel login per rendere uguali i tempi di risposta derivava da una stringa fissa: ora deriva da un valore casuale generato all'avvio. La password degli account dimostrativi è diventata una proprietà di configurazione.
 \item \textbf{Record con un array (major, bug).} \codebr{ProofService.StoredImage} confrontava l'array delle immagini per riferimento: \code{equals}, \code{hashCode} e \code{toString} ora lavorano sul contenuto.
 \item \textbf{``PASSWORD'' in una costante (2 major).} Falso positivo: le costanti sono l'espressione regolare del formato della password e il suo messaggio d'errore. La segnalazione è stata chiusa con un commento che lo spiega.
-\item \textbf{Protezione CSRF disattivata (critical).} Scelta progettuale, discussa nella sezione~\ref{sec:sonar-hotspot}.
+\item \textbf{Protezione CSRF disattivata (critical, security hotspot).} Scelta progettuale: la sessione è un token in un cookie \code{HttpOnly} con \code{SameSite=Strict}, e front-end e API stanno sulla stessa origine. Il browser non allega quel cookie alle richieste che partono da altri siti, quindi un attacco CSRF non ha effetto. La segnalazione è stata chiusa con questa motivazione.
 \end{itemize}
 
-\subsection{Duplicazioni}
-
-Il tasso di duplicazione è dello 0,9\,\% (60 righe in 4 blocchi), ben sotto le soglie normalmente accettate del 3--5\,\%. Le righe duplicate sono tutte tra le classi \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita (bozza, pubblicata, archiviata) con metodi di pubblicazione e archiviazione quasi uguali. Unificarle avrebbe richiesto di modificare \code{Mission}, classe del nucleo già stabile e coperta da test, per un'esigenza del solo modulo di esplorazione avanzata: la duplicazione è stata quindi accettata. Nel resto del codice le soluzioni comuni stanno in un solo punto, per esempio i controlli di permesso sulle partecipazioni e le regole sul contenuto delle missioni.
-
-\subsection{Security hotspots}\label{sec:sonar-hotspot}
-
-SonarQube ha segnalato la disattivazione della protezione CSRF in \code{SecurityConfig}. Dopo un'analisi dell'architettura la segnalazione è stata considerata sicura e chiusa con una motivazione scritta nel codice.
-
-La sessione è un token firmato conservato in un cookie \code{HttpOnly} con attributo \code{SameSite=Strict}, e front-end e API stanno sulla stessa origine. Un attacco CSRF sfrutta l'invio automatico dei cookie da parte del browser quando una richiesta parte da un altro sito: con \code{SameSite=Strict} il browser non allega il cookie a quelle richieste, quindi l'attacco non ha effetto. Resta scoperto solo il caso di browser molto vecchi che ignorano l'attributo \code{SameSite}; un token CSRF dedicato è una possibile evoluzione.
+Le duplicazioni residue (0,9\,\%) sono tra le classi \code{Mission} e \code{Path}, che hanno lo stesso ciclo di vita (bozza, pubblicata, archiviata). Sono state accettate per non modificare \code{Mission}, classe del nucleo già stabile e coperta da test, per un'esigenza del solo modulo di esplorazione avanzata.
 
 \newpage
 % =====================================================================
 \section{Testing e valutazione}\label{sec:testing}
 % =====================================================================
 
-\subsection{Livelli di test}
-
-SideQuest è verificato su quattro livelli, riassunti nella tabella. I test di integrazione usano un PostgreSQL reale (Testcontainers); i test end-to-end usano un browser vero contro l'applicazione completa, su un database separato.
-
-\begin{center}
-\small\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{|l|L{3.94cm}|r|X|}
-\hline
-\textbf{Livello} & \textbf{Strumento} & \textbf{Test} & \textbf{Cosa copre}\\ \hline
-Unità & JUnit 5, test parametrizzati, AssertJ & 212 & timer, punteggio, transizioni di stato, accettazione, verifica delle prove, formato delle immagini, percorsi, distanze\\ \hline
-Integrazione & Spring Boot Test, MockMvc, Testcontainers & 75 & API REST, sicurezza, persistenza e vincoli, concorrenza, notifiche e SSE\\ \hline
-Front-end & Vitest & 48 & gestione errori, sessione, pagine di partecipazione e notifiche, validazioni, geolocalizzazione\\ \hline
-End-to-end & Playwright (Chromium) & 19 & flussi completi nel browser, casi negativi e autorizzativi, viewport mobile\\ \hline
-\end{tabularx}
-\end{center}
-
-Ultima esecuzione completa: 14 dicembre 2026, tutti i test superati.
+Questo capitolo riporta il test plan di una funzionalità significativa, i test di unità automatici di quattro metodi non banali e le strategie usate per progettarli. Il sistema è inoltre coperto da test di integrazione su un PostgreSQL reale (Testcontainers), test del front-end (Vitest) e test end-to-end nel browser (Playwright).
 
 \subsection{Test plan: accettazione e timer delle missioni segrete}
 
 \paragraph{Funzionalità scelta.} Il test plan riguarda R04, \emph{accettazione e gestione delle missioni a tempo}. È la funzionalità con il rischio più alto: un errore permetterebbe di vedere gli obiettivi segreti prima del tempo, di allungare il timer o di ottenere punti fuori tempo, e alcuni difetti emergono solo con richieste concorrenti o al confine esatto della scadenza.
-
-\paragraph{Elementi sotto test.} \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{Participation} (accettazione, \codebr{applyDeadline}), \codebr{ParticipationService}, \codebr{ParticipationDeadlines}, \code{DeadlineJob}, \codebr{ParticipationRepository} (blocchi e indice unico), DTO delle missioni e delle partecipazioni, pagina di partecipazione del front-end.
 
 \paragraph{Funzionalità da verificare.}
 \begin{enumerate}[label=F\arabic*.]
@@ -1283,11 +1316,9 @@ Ultima esecuzione completa: 14 dicembre 2026, tutti i test superati.
 
 \paragraph{Fuori ambito.} Prestazioni sotto carico, browser diversi da Chromium, precisione dell'orologio del sistema operativo.
 
-\paragraph{Approccio.} Strategia a più livelli. Le regole sono funzioni pure e si verificano con test di unità progettati con classi di equivalenza e valori limite (Sezione~\ref{sec:unit}). I comportamenti che dipendono dal database (blocchi, indice parziale, transazioni) si verificano con test di integrazione su PostgreSQL reale, perché un database in memoria non riprodurrebbe l'indice parziale né il \code{FOR UPDATE}. Il tempo è controllato da un \codebr{MutableClock} iniettato al posto dell'orologio di sistema: si può portare l'orologio esattamente alla scadenza, un millisecondo prima o un'ora dopo, senza attese. Gli scenari visibili all'utente si verificano end-to-end con Playwright.
+\paragraph{Approccio.} Le regole sono funzioni pure e si verificano con test di unità (Sezione~\ref{sec:unit}). I comportamenti che dipendono dal database (blocchi di riga, indice unico parziale) si verificano con test di integrazione su PostgreSQL reale. Il tempo è controllato da un orologio iniettato (\codebr{MutableClock}), così si può portare esattamente alla scadenza senza attese. Gli scenari visibili all'utente si verificano end-to-end con Playwright.
 
-\paragraph{Ambiente.} JDK 21 e Maven in container \codebr{maven:3.9-eclipse-temurin-21}; PostgreSQL 17 avviato da Testcontainers; per gli E2E, stack Compose separato (progetto \code{sidequest-e2e}) con Chromium.
-
-\paragraph{Criteri di superamento.} Tutti i casi passano; nessuna regressione nelle suite esistenti; quality gate SonarQube superato.
+\paragraph{Criteri di superamento.} Tutti i casi passano e nessun test esistente fallisce.
 
 \paragraph{Casi di test.}
 
@@ -1313,8 +1344,6 @@ TP-11 & La risposta HTTP grezza del dettaglio di una segreta non contiene gli ob
 TP-12 & Dopo il ricaricamento il conto alla rovescia continua dal valore del server. & F6 & E2E: \code{04-participation}, ``il conto alla rovescia di una missione segreta non riparte ricaricando la pagina''\\ \hline
 \end{longtable}
 \end{center}
-
-\paragraph{Rischi e mitigazioni.} I test di concorrenza possono essere instabili per natura: lanciano le richieste in parallelo da un pool di thread e verificano lo stato finale, non i tempi. I test E2E creano i propri utenti e girano su un database separato, così non dipendono dai dati dimostrativi.
 
 \subsection{Test di unità automatici}\label{sec:unit}
 
@@ -1472,20 +1501,14 @@ Il caso 3 distingue ``completabile'' da ``ha punti'': un obbligatorio da zero pu
 \end{tabularx}
 \end{center}
 
-I casi 15--20 sono nati da un difetto reale: la prima versione calcolava la larghezza in longitudine con un semplice rapporto e, ad alte latitudini, il rettangolo tagliava una parte del cerchio. Il test percorre il bordo del rettangolo e controlla che nessun punto escluso sia dentro il raggio.
-
 \subsection{Strategie e criteri di copertura}
 
 \paragraph{Black box: classi di equivalenza e valori limite.} I casi sono derivati dalla specifica, non dal codice. Per i metodi con più dimensioni (\code{check}, \code{remaining}) si è usata la copertura \emph{weak} delle classi valide più un caso per ogni classe non valida, con le altre dimensioni fissate su valori validi; i valori limite sono presi a $\pm 1$ unità (secondo, grado decimale, punto) dagli estremi.
 
 \paragraph{White box: copertura delle decisioni.} Dopo aver scritto i casi black box si è controllato, confrontandoli con il codice, che ogni decisione dei quattro metodi fosse percorsa in entrambi i rami. In \code{check}, ognuno dei cinque \code{if} ha almeno un caso che lo rende vero (il codice corrispondente) e almeno uno che lo supera; in \code{remaining} sono coperti i rami ``limite non positivo'', ``istante precedente'' e ``residuo negativo riportato a zero''. Non sono coperti dai test di unità i controlli \codebr{requireNonNull} sugli argomenti nulli: sono difese contro errori di programmazione, i service non passano mai valori nulli e i test di integrazione lo confermano indirettamente. A livello di progetto la copertura misurata da SonarQube è del 95,2\,\% delle righe e dell'83,9\,\% dei rami.
 
-\paragraph{Isolamento.} I metodi scelti sono funzioni pure: non servono mock, il tempo è un parametro e gli oggetti di dominio si costruiscono con le factory di test (\code{Fixtures}). In tutta la suite non si usano mock: per ciò che tocca il database si è preferito un PostgreSQL reale, che dà risultati più affidabili di un repository simulato, e il tempo si controlla con un \codebr{MutableClock} al posto dell'orologio di sistema.
-
-\paragraph{Regressione.} I difetti trovati nelle revisioni sono stati corretti insieme a un test di regressione (ad esempio il conto alla rovescia che terminava un secondo prima e il rettangolo di ricerca alle alte latitudini). I test restano nella suite come protezione.
-
 \subsection{Usabilità}
 
-La valutazione dell'usabilità è stata fatta con una revisione euristica su tutte le rotte, da anonimo e con ciascun ruolo, a 1280 e a 375 pixel di larghezza, confrontando le pagine con gli scenari dei casi d'uso. I problemi trovati e corretti sono stati concreti: il menu che si apriva al passaggio del mouse (inutilizzabile al tatto), le conferme con \code{window.\allowbreak confirm()} chiuse in automatico da alcuni browser integrati, parole lunghe tagliate su mobile, messaggi con i nomi interni degli stati, singolari sbagliati (``1 missioni''), il luogo che si poteva inserire solo cliccando sulla mappa. Lo scenario mobile è anche coperto da un test E2E a 375 pixel.
+L'usabilità è stata valutata con una revisione euristica di tutte le pagine, con ciascun ruolo e su schermi da computer e da telefono, confrontandole con gli scenari dei casi d'uso. I problemi trovati sono stati corretti: per esempio il menu dell'account che si apriva solo al passaggio del mouse, inutilizzabile al tatto, e il luogo della missione che si poteva indicare solo cliccando sulla mappa, ora cercabile per indirizzo.
 
 \end{document}
