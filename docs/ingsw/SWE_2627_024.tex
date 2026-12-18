@@ -2,8 +2,7 @@
 % SideQuest - Documentazione di Ingegneria del Software
 % Gruppo 2627_024 - Federico Caiazzo (N86004990)
 % Compilazione: pdflatex SWE_2627_024.tex (due passaggi per l'indice).
-% I diagrammi sono file TikZ in diagrammi/ (compilati con diagrammi/build.sh),
-% le schermate dell'interfaccia sono catturate dall'app in esecuzione con schermate.py.
+% I diagrammi in diagrammi/ e le immagini in img/ sono gia' compilati in PDF, JPG e PNG.
 % =====================================================================
 \documentclass[a4paper,12pt]{article}
 \usepackage[utf8]{inputenc}
@@ -16,17 +15,13 @@
 \usepackage{fancyhdr}
 \usepackage{graphicx}
 \usepackage{tabularx}
-\usepackage{longtable}
-\usepackage{booktabs}
 \usepackage{array}
-\usepackage{multirow}
 \usepackage{caption}
 \usepackage{float}
 \usepackage[table]{xcolor}
 \usepackage{enumitem}
 \usepackage{listings}
 \usepackage{tcolorbox}
-\usepackage{amssymb}
 \usepackage[hidelinks]{hyperref}
 
 % Impaginazione e caratteri come nel documento di riferimento: Latin Modern 12 pt,
@@ -61,9 +56,6 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \usepackage{seqsplit}
 \newcommand{\codebr}[1]{\texttt{\seqsplit{#1}}}
-\definecolor{sqwarm}{HTML}{B5562F}
-
-
 
 % Scheda CRC: tabella a due colonne (piu' veloce da compilare di un riquadro tcolorbox)
 \newcommand{\crc}[4]{% nome, tipo, responsabilita', collaboratori
@@ -90,7 +82,7 @@
 {\LARGE \textbf{UNIVERSITÀ DEGLI STUDI DI NAPOLI FEDERICO II}}\\[0.2cm]
 
 {\large SCUOLA POLITECNICA E DELLE SCIENZE DI BASE}\\[0.2cm]
-{\large DIPARTIMENTO DI INGEGNERIA ELETTRICA E TECNOLOGIE DELL'INFORMAZIONE}\\[0.8cm]
+{\large DIPARTIMENTO DI INGEGNERIA ELETTRICA E DELLE TECNOLOGIE DELL'INFORMAZIONE}\\[0.8cm]
 \includegraphics[width=0.3\textwidth]{img/logo-federicoII.png}\\[0.8cm]
 
 {\Large \textbf{CORSO DI LAUREA IN INFORMATICA}}\\[0.3cm]
@@ -278,8 +270,9 @@ I requisiti non-funzionali descrivono le caratteristiche qualitative del sistema
 
 \begin{table}[H]
 \centering
+\small
 \caption{Requisiti Non-Funzionali del Sistema SideQuest}\label{tab:rnf}
-\begin{tabular}{|p{1.6cm}|p{12.4cm}|}
+\begin{tabular}{|p{1.2cm}|p{12.8cm}|}
 \hline
 \textbf{ID} & \textbf{Descrizione} \\
 \hline
@@ -673,8 +666,6 @@ La Figura \ref{fig:mockup_uc3} mostra la pagina della partecipazione di UC-3, co
 \end{figure}
 
 \newpage
-
-\newpage
 % =====================================================================
 \section{Design del sistema}\label{sec:design-sistema}
 % =====================================================================
@@ -725,7 +716,7 @@ La scelta di \textbf{Angular 22} con TypeScript è guidata da modularità e tipi
 \subsubsection{Containerizzazione: Docker e Docker Compose}
 Docker Compose avvia tre container: \code{postgres}, \code{backend} e \code{frontend} (nginx). I vantaggi principali sono la \textbf{portabilità} (basta Docker, nessun runtime da installare), l'\textbf{isolamento} dal sistema ospite e un \textbf{avvio con un solo comando}.
 
-\subsection{Back-end}
+\subsection{Back-end}\label{sec:backend}
 Il back-end adotta un'architettura \textbf{a livelli} (Layered Architecture):
 \begin{itemize}
 \item \textbf{api}: controller REST e DTO; ricevono la richiesta e chiamano il service;
@@ -1090,7 +1081,7 @@ Questa sezione descrive i pattern e le scelte di design adottati per favorire mo
 \subsubsection{Pattern architetturali}
 
 \paragraph{Architettura a livelli dentro moduli funzionali.}
-Il back-end è diviso in moduli per area funzionale (\code{mission}, \codebr{participation}, \code{explore}, \codebr{notification}, \codebr{exploration}, \ldots) e ogni modulo ha gli stessi quattro livelli: \code{api} (controller e DTO), \code{service} (un metodo per caso d'uso), \code{domain} (entità e regole) e \code{repository} (accesso ai dati). Ogni livello chiama solo quello sottostante: i controller non contengono logica e le classi del dominio non conoscono HTTP.
+Ogni modulo funzionale del back-end ripete i quattro livelli descritti nella Sezione~\ref{sec:backend} (\code{api}, \code{service}, \code{domain}, \code{repository}). Un livello chiama solo quello sottostante: i controller non contengono logica e le classi del dominio non conoscono HTTP.
 
 \emph{Vantaggi:}
 \begin{itemize}
@@ -1204,7 +1195,7 @@ if (filters.onlyAvailable() && viewer != null) {
 \subsubsection{Altre scelte per modularità, estensibilità e riutilizzo}
 
 \begin{itemize}
-\item \textbf{Inversione delle dipendenze tra moduli.} Il modulo \code{mission} deve sapere se una missione ha partecipanti, ma non può dipendere da \codebr{participation}, che dipende già da lui. Per questo definisce l'interfaccia \codebr{MissionUsage}, implementata nel modulo \codebr{participation}: le dipendenze tra moduli restano in un solo verso.
+\item \textbf{Inversione delle dipendenze tra moduli.} Il modulo \code{mission} deve sapere se una missione ha partecipanti, ma non può dipendere da \codebr{participation}, che dipende già da \code{mission}. Per questo definisce l'interfaccia \codebr{MissionUsage}, implementata nel modulo \codebr{participation}: le dipendenze tra moduli restano in un solo verso.
 \item \textbf{DTO come confine delle API.} Le API restituiscono \emph{record} costruiti apposta e mai le entità: le risposte attese e gli obiettivi delle missioni segrete non possono uscire per errore, e il modello interno può cambiare senza cambiare il contratto delle API.
 \item \textbf{Gestione centralizzata degli errori.} \codebr{GlobalExceptionHandler} traduce eccezioni applicative (\code{ApiException}) e di dominio (\codebr{DomainRuleException}) in risposte \emph{Problem Details} con un codice stabile, uguali per tutti i moduli.
 \item \textbf{Regole come funzioni pure.} \codebr{AcceptancePolicy}, \codebr{TimerCalculator}, \codebr{ScoreCalculator} e \code{GeoDistance} non hanno stato né dipendenze: sono riusate da dominio e service e verificate con tabelle di casi (Sezione~\ref{sec:unit}).
@@ -1226,6 +1217,7 @@ Il flusso di lavoro usa un ramo principale stabile e un ramo breve per ogni atti
 \item \textbf{\code{main}}: contiene solo lavoro completato e verificato; in qualunque momento si può avviare e consegnare;
 \item \textbf{rami \code{feat/\ldots}}: una nuova funzionalità ciascuno (per esempio \code{feat/\allowbreak ricerca-indirizzo});
 \item \textbf{rami \code{fix/\ldots}}: correzioni emerse dalle revisioni complete dell'applicazione;
+\item \textbf{rami \code{docs/\ldots}, \code{refactor/\ldots} e \code{chore/\ldots}}: documentazione, riorganizzazione del codice e pulizia del progetto.
 \end{itemize}
 Ogni ramo viene unito in \code{main} con un merge esplicito (\code{--no-ff}) solo quando tutte le suite di test sono verdi. I messaggi seguono la convenzione \emph{Conventional Commits}: un tipo (per esempio \code{feat} o \code{fix}) seguito da una descrizione breve.
 
@@ -1248,9 +1240,9 @@ Questo workflow garantisce:
 \begin{tabularx}{\textwidth}{|l|X|}
 \hline
 \textbf{Dato} & \textbf{Valore}\\ \hline
-Commit & 123\\ \hline
+Commit & 151\\ \hline
 Contributori & 1\\ \hline
-Rami di attività uniti in \code{main} & 21\\ \hline
+Rami di attività uniti in \code{main} & 35\\ \hline
 Pull request & nessuna (un solo sviluppatore)\\ \hline
 \end{tabularx}
 \end{center}
@@ -1290,14 +1282,14 @@ Sono state eseguite quattro analisi, una per ogni fase dello sviluppo:
 \centering
 \small\renewcommand{\arraystretch}{1.2}
 \caption{Analisi SonarQube eseguite durante lo sviluppo}
-\begin{tabular}{|c|l|c|c|c|c|}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|c|c|c|c|}
 \hline
  & \textbf{Fase} & \textbf{Issue aperte} & \textbf{Righe} & \textbf{Copertura} & \textbf{Duplicazioni}\\ \hline
-A & Nucleo funzionale, prima analisi & 7 & 3.871 & -- & 0,0\,\%\\ \hline
-B & Nucleo dopo le correzioni & 0 & 3.871 & 91,2\,\% & 0,0\,\%\\ \hline
-C & Dopo l'esplorazione avanzata & 0 & 4.649 & 91,8\,\% & 1,0\,\%\\ \hline
-D & Revisioni e versione finale & 0 & 4.964 & 92,2\,\% & 0,9\,\%\\ \hline
-\end{tabular}
+A & Nucleo, prima analisi & 7 & 3.871 & -- & 0,0\,\%\\ \hline
+B & Nucleo corretto & 0 & 3.871 & 91,2\,\% & 0,0\,\%\\ \hline
+C & Esplorazione avanzata & 0 & 4.649 & 91,8\,\% & 1,0\,\%\\ \hline
+D & Versione finale & 0 & 4.964 & 92,2\,\% & 0,9\,\%\\ \hline
+\end{tabularx}
 \end{table}
 
 \begin{figure}[H]
@@ -1356,7 +1348,7 @@ Questo capitolo riporta il test plan di una funzionalità significativa, i test 
 \begin{table}[H]
 \centering
 \footnotesize\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|l|L{7.6cm}|l|L{4.6cm}|}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|l|L{4.3cm}|}
 \hline
 \textbf{ID} & \textbf{Scenario e risultato atteso} & \textbf{F} & \textbf{Implementazione}\\ \hline
 TP-01 & Combinazioni ammesse e non ammesse di stato, proprietà, tentativi e modalità: eccezione con il codice previsto. & F1 & Unità: \codebr{AcceptancePolicyTest} (20 casi)\\ \hline
@@ -1371,7 +1363,7 @@ TP-09 & Molte letture simultanee allo scadere: tutte rispondono 200 e la chiusur
 TP-10 & Un'accettazione durante il salvataggio di una modifica aspetta la fine della modifica. & F5 & Integrazione: \codebr{AcceptWhileEditingIntegrationTest}\\ \hline
 TP-11 & La risposta HTTP grezza del dettaglio di una segreta non contiene gli obiettivi. & F3 & E2E: \code{01-catalog}\\ \hline
 TP-12 & Dopo il ricaricamento il conto alla rovescia continua dal valore del server. & F6 & E2E: \code{04-participation}\\ \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{Test di unità automatici}\label{sec:unit}

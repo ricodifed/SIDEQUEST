@@ -29,7 +29,7 @@ Applicazione web per creare, scoprire e completare missioni esplorative sul terr
 
 ## Prerequisiti
 
-Docker Desktop, oppure Docker Engine con Compose v2. Non serve altro.
+Docker Desktop, oppure Docker Engine con Compose v2. Per avviare l'applicazione e i test end-to-end non serve altro. I test di back-end e front-end si eseguono fuori da Docker: richiedono JDK 21 e Node.js 22.22 o 24.15 (o successivi).
 
 ## Avvio
 
