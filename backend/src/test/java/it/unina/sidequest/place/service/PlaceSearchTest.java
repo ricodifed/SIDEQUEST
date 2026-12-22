@@ -43,7 +43,7 @@ class PlaceSearchTest {
     @Test
     void identifiesTheAppAndReturnsShortNameFullLabelAndCoordinates() {
         server.expect(requestTo(startsWith("https://nominatim.test/search")))
-                .andExpect(queryParam("q", "via%20toledo,%20napoli"))
+                .andExpect(queryParam("q", "via%20toledo%2C%20napoli"))
                 .andExpect(queryParam("format", "jsonv2"))
                 .andExpect(queryParam("addressdetails", "1"))
                 .andExpect(header(HttpHeaders.USER_AGENT, "SideQuest-test"))
@@ -67,6 +67,16 @@ class PlaceSearchTest {
 
         assertThat(search.search("Castel dell'Ovo")).extracting(Place::name)
                 .containsExactly("Castel dell'Ovo, Napoli", "Golfo di Napoli, Campania, Italia");
+    }
+
+    /** Le graffe sono testo da cercare, non segnaposto dell'URL. */
+    @Test
+    void curlyBracesAreSearchedAsPlainText() {
+        server.expect(queryParam("q", "bar%20%7Broma%7D"))
+                .andRespond(withSuccess(TOLEDO, MediaType.APPLICATION_JSON));
+
+        assertThat(search.search("Bar {Roma}")).hasSize(1);
+        server.verify();
     }
 
     @Test

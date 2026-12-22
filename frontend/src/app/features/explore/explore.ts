@@ -78,6 +78,10 @@ export class Explore {
   }
 
   protected resetFilters(): void {
+    // Un testo scritto ma non ancora cercato non e' nell'URL: la navigazione da sola non lo toglierebbe.
+    this.text = '';
+    this.selectedCategory = '';
+    this.onlyAvailable = false;
     void this.router.navigate([], { queryParams: { view: this.view() ?? null } });
   }
 

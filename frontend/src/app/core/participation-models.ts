@@ -46,6 +46,8 @@ export interface ParticipationView {
   status: ParticipationStatus;
   missionId: number;
   missionTitle: string;
+  /** Falso se la missione e' stata archiviata: non ha piu' una pagina nel catalogo. */
+  missionAvailable: boolean;
   missionSummary: string;
   mode: MissionMode;
   durationMinutes: number | null;

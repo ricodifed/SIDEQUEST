@@ -2,6 +2,7 @@ package it.unina.sidequest.participation.api;
 
 import it.unina.sidequest.mission.domain.Mission;
 import it.unina.sidequest.mission.domain.MissionMode;
+import it.unina.sidequest.mission.domain.MissionStatus;
 import it.unina.sidequest.mission.domain.Objective;
 import it.unina.sidequest.mission.domain.VerificationType;
 import it.unina.sidequest.participation.domain.ObjectiveProgress;
@@ -39,7 +40,7 @@ public final class ParticipationDtos {
 
     /** Vista completa per il partecipante (e per l'autore della missione). */
     public record ParticipationView(Long id, ParticipationStatus status, Long missionId, String missionTitle,
-                                    String missionSummary, MissionMode mode, Integer durationMinutes,
+                                    boolean missionAvailable, String missionSummary, MissionMode mode, Integer durationMinutes,
                                     Long participantId, String participantNickname, Instant acceptedAt, Instant deadline,
                                     Instant closedAt, Instant serverNow, Long remainingSeconds, int score,
                                     int maxScore, boolean acceptsProofs, List<ParticipantObjective> objectives) {
@@ -49,7 +50,8 @@ public final class ParticipationDtos {
             List<ParticipantObjective> objectives = m.getObjectives().stream()
                     .map(o -> ParticipantObjective.of(o, p.progressFor(o)))
                     .toList();
-            return new ParticipationView(p.getId(), p.getStatus(), m.getId(), m.getTitle(), m.getSummary(),
+            return new ParticipationView(p.getId(), p.getStatus(), m.getId(), m.getTitle(),
+                    m.getStatus() == MissionStatus.PUBLISHED, m.getSummary(),
                     m.getMode(), m.getDurationMinutes(), p.getParticipant().getId(),
                     p.getParticipant().getNickname(), p.getAcceptedAt(),
                     p.getDeadline(), p.getClosedAt(), now, secondsLeft(p, now), p.getScore(), m.maxScore(),
