@@ -73,12 +73,12 @@ public class PlaceSearch {
         try {
             NominatimPlace[] found = client.get()
                     .uri(uri -> uri.path("/search")
-                            .queryParam("q", key)
+                            .queryParam("q", "{q}")
                             .queryParam("format", "jsonv2")
                             .queryParam("limit", MAX_RESULTS)
                             .queryParam("addressdetails", 1)
                             .queryParam("accept-language", "it")
-                            .build())
+                            .build(key))
                     .retrieve()
                     .body(NominatimPlace[].class);
             List<Place> places = found == null ? List.of() : Arrays.stream(found).map(PlaceSearch::toPlace).toList();
