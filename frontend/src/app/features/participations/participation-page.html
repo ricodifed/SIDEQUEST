@@ -11,7 +11,10 @@
         <span class="badge" [attr.data-pstatus]="v.status" data-testid="participation-status">{{ statusLabels[v.status] }}</span>
         @if (v.mode === 'TIMED_SECRET') { <span class="badge secret">Segreta &middot; {{ v.durationMinutes }} min</span> }
       </div>
-      <h1><a [routerLink]="['/missions', v.missionId]">{{ v.missionTitle }}</a></h1>
+      <h1>
+        @if (v.missionAvailable) { <a [routerLink]="['/missions', v.missionId]">{{ v.missionTitle }}</a> }
+        @else { {{ v.missionTitle }} }
+      </h1>
       <p class="byline">
         Accettata il {{ v.acceptedAt | date: 'dd/MM/yyyy HH:mm' }}
         @if (v.deadline) { &middot; scadenza {{ v.deadline | date: 'HH:mm:ss' }} }

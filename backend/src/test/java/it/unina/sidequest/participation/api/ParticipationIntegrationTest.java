@@ -78,6 +78,21 @@ class ParticipationIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void theParticipationTellsWhetherTheMissionIsStillInTheCatalogue() throws Exception {
+        Cookie author = register().session();
+        long missionId = publish(author, "ORDINARY", null);
+        Cookie player = register().session();
+        MvcResult accepted = accept(player, missionId);
+        assertThat(read(accepted, "$.missionAvailable")).isEqualTo("true");
+
+        mvc.perform(post("/api/missions/{id}/archive", missionId).cookie(author)).andExpect(status().isOk());
+
+        mvc.perform(get("/api/participations/{id}", read(accepted, "$.id")).cookie(player))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.missionAvailable").value(false));
+    }
+
+    @Test
     void theClientCannotExtendTheTimer() throws Exception {
         long missionId = publishSecret(register().session());
         Account player = register();

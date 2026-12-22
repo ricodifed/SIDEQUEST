@@ -14,7 +14,7 @@ const PLAYER_ID = 2;
 
 function view(status: ParticipationStatus): ParticipationView {
   return {
-    id: 7, status, missionId: 1, missionTitle: 'Missione', missionSummary: '', mode: 'ORDINARY', durationMinutes: null,
+    id: 7, status, missionId: 1, missionTitle: 'Missione', missionAvailable: true, missionSummary: '', mode: 'ORDINARY', durationMinutes: null,
     participantId: PLAYER_ID, participantNickname: 'marco.russo', acceptedAt: '2026-12-10T10:00:00Z', deadline: null,
     closedAt: null, serverNow: '2026-12-10T10:00:00Z', remainingSeconds: null, score: 0, maxScore: 10,
     acceptsProofs: status === 'IN_PROGRESS',
@@ -26,7 +26,7 @@ function view(status: ParticipationStatus): ParticipationView {
   };
 }
 
-async function render(userId: number, status: ParticipationStatus): Promise<HTMLElement> {
+async function render(userId: number, status: ParticipationStatus, change: object = {}): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
   });
@@ -34,7 +34,7 @@ async function render(userId: number, status: ParticipationStatus): Promise<HTML
   const fixture = TestBed.createComponent(ParticipationPage);
   fixture.componentRef.setInput('id', '7');
   fixture.detectChanges();
-  TestBed.inject(HttpTestingController).expectOne('/api/participations/7').flush(view(status));
+  TestBed.inject(HttpTestingController).expectOne('/api/participations/7').flush({ ...view(status), ...change });
   await settle(fixture);
   return fixture.nativeElement as HTMLElement;
 }
@@ -48,6 +48,14 @@ describe('ParticipationPage', () => {
     const page = await render(1, 'ABANDONED');
     expect(page.textContent).toContain('marco.russo ha abbandonato questa missione');
     expect(page.querySelector('[data-testid="approve"]')).toBeNull();
+  });
+
+  it('links the mission only while it is in the catalogue', async () => {
+    expect((await render(PLAYER_ID, 'COMPLETED')).querySelector('h1 a')?.getAttribute('href')).toBe('/missions/1');
+    TestBed.resetTestingModule();
+    const archived = await render(PLAYER_ID, 'COMPLETED', { missionAvailable: false });
+    expect(archived.querySelector('h1')?.textContent).toContain('Missione');
+    expect(archived.querySelector('h1 a')).toBeNull();
   });
 
   it('ignores a reading that started before an action and arrives after it', async () => {
